@@ -7093,14 +7093,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@nestjs/throttler@npm:6.7.1":
-  version: 6.7.1
-  resolution: "@nestjs/throttler@npm:6.7.1"
+"@nestjs/throttler@npm:6.8.0":
+  version: 6.8.0
+  resolution: "@nestjs/throttler@npm:6.8.0"
   peerDependencies:
     "@nestjs/common": ^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0
     "@nestjs/core": ^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0
     reflect-metadata: ^0.1.13 || ^0.2.0
-  checksum: 10c0/c91ab43a7c5301862db24401ce84144c15c28c0f525de459da8c495cad4adf5e7aa14710b8dbe4a8b47fa564fbbc44784da90181c975978ed3ab56d794841ebb
+  checksum: 10c0/290144bab8aa106f5ed1c8b75a013089abaa6bb24cf98871ff55913c43380613e0b5702592fb3bd9ab73ddd6e339ab0d38f987995b851f6888d799462bef37cc
   languageName: node
   linkType: hard
 
@@ -18963,15 +18963,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"i18next@npm:27.1.2":
-  version: 27.1.2
-  resolution: "i18next@npm:27.1.2"
+"i18next@npm:27.1.3":
+  version: 27.1.3
+  resolution: "i18next@npm:27.1.3"
   peerDependencies:
     typescript: ^5 || ^6 || ^7
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: 10c0/0e00683d816db2c6c4c4d6151d8ac9d1f0be79b25c7562689ba9690fcb445319c69a6f411806f27b62c552fe5a2cbd047974e301172bb0e51c1a6ffa590e3586
+  checksum: 10c0/3c4f1ae3ee43f2dfdc721c5677d9676ea9dec46a1d640f62f02ee44f05cc9ec7ee55db48c86042851d8213caf2c5644e1b3273463a575cf696ce232bad6c6974
   languageName: node
   linkType: hard
 
@@ -24003,7 +24003,7 @@ __metadata:
     "@nestjs/swagger": "npm:12.1.2"
     "@nestjs/terminus": "npm:12.1.0"
     "@nestjs/testing": "npm:12.5.0"
-    "@nestjs/throttler": "npm:6.7.1"
+    "@nestjs/throttler": "npm:6.8.0"
     "@nx/cypress": "npm:24.0.6"
     "@nx/devkit": "npm:24.0.6"
     "@nx/eslint": "npm:24.0.6"
@@ -24085,7 +24085,7 @@ __metadata:
     graphql: "npm:17.1.0"
     happy-dom: "npm:21.0.4"
     husky: "npm:9.1.7"
-    i18next: "npm:27.1.2"
+    i18next: "npm:27.1.3"
     i18next-browser-languagedetector: "npm:8.3.0"
     i18next-cli: "npm:1.88.0"
     i18next-http-backend: "npm:4.0.10"
@@ -24119,7 +24119,7 @@ __metadata:
     react-dom: "npm:19.3.1"
     react-error-boundary: "npm:6.1.6"
     react-hook-form: "npm:7.92.0"
-    react-i18next: "npm:18.0.1"
+    react-i18next: "npm:18.0.2"
     react-router-dom: "npm:7.18.5"
     reflect-metadata: "npm:0.2.2"
     rss-parser: "npm:3.13.0"
@@ -25106,7 +25106,26 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-i18next@npm:18.0.1, react-i18next@npm:^18.0.0":
+"react-i18next@npm:18.0.2":
+  version: 18.0.2
+  resolution: "react-i18next@npm:18.0.2"
+  dependencies:
+    html-parse-stringify: "npm:^4.0.1"
+  peerDependencies:
+    "@types/react": "*"
+    i18next: ">= 27.0.1"
+    react: ">= 18.0.0"
+    typescript: ^5 || ^6 || ^7
+  peerDependenciesMeta:
+    "@types/react":
+      optional: true
+    typescript:
+      optional: true
+  checksum: 10c0/e6d3baf95c04a8fcde07d742d03ab02862488147128a7a4f9036b8909863e3be1803025d4fb5158f6467c3c48fcf525f27a82d1dbed04110f1da6a332da244ec
+  languageName: node
+  linkType: hard
+
+"react-i18next@npm:^18.0.0":
   version: 18.0.1
   resolution: "react-i18next@npm:18.0.1"
   dependencies:
