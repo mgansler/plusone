@@ -74,34 +74,10 @@ export const UpdateDeviceSettingsResponse = zod.strictObject({
 })
 
 export const GetHealthStatusResponse = zod.strictObject({
-  status: zod.enum(['ok', 'degraded']).optional(),
-  info: zod
-    .record(
-      zod.string(),
-      zod.looseObject({
-        status: zod.enum(['up', 'degraded', 'down']),
-        responseTime: zod.number().optional().describe('Time the health indicator took to respond, in ms'),
-      }),
-    )
-    .nullish(),
-  error: zod
-    .record(
-      zod.string(),
-      zod.looseObject({
-        status: zod.enum(['up', 'degraded', 'down']),
-        responseTime: zod.number().optional().describe('Time the health indicator took to respond, in ms'),
-      }),
-    )
-    .nullish(),
-  details: zod
-    .record(
-      zod.string(),
-      zod.looseObject({
-        status: zod.enum(['up', 'degraded', 'down']),
-        responseTime: zod.number().optional().describe('Time the health indicator took to respond, in ms'),
-      }),
-    )
-    .optional(),
+  details: zod.looseObject({}),
+  error: zod.looseObject({}),
+  info: zod.looseObject({}),
+  status: zod.enum(['error', 'ok', 'degraded', 'shutting_down']),
 })
 
 export const UpdateLocationResponse = zod.void()

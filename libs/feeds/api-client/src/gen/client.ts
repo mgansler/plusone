@@ -167,6 +167,25 @@ export interface TagInputDto {
   name: string
 }
 
+export type HealthCheckResultDtoDetails = { [key: string]: unknown }
+
+export type HealthCheckResultDtoError = { [key: string]: unknown }
+
+export type HealthCheckResultDtoInfo = { [key: string]: unknown }
+
+export enum HealthCheckResultDtoStatus {
+  error = 'error',
+  ok = 'ok',
+  degraded = 'degraded',
+  shutting_down = 'shutting_down',
+}
+export interface HealthCheckResultDto {
+  details: HealthCheckResultDtoDetails
+  error: HealthCheckResultDtoError
+  info: HealthCheckResultDtoInfo
+  status: HealthCheckResultDtoStatus
+}
+
 export type MarkArticlesReadParams = {
   /** The string that the article should match. */
   s?: string
@@ -192,108 +211,6 @@ export type FindArticlesParams = {
 export type DiscoverFeedParams = {
   /** URL of the website where a feed should be discovered. */
   url: string
-}
-
-export enum GetHealthStatus200Status {
-  ok = 'ok',
-  degraded = 'degraded',
-}
-/**
- * @nullable
- */
-export type GetHealthStatus200Info = {
-  [key: string]: {
-    status: 'up' | 'degraded' | 'down'
-    /** Time the health indicator took to respond, in ms */
-    responseTime?: number
-    [key: string]: unknown
-  }
-} | null
-
-/**
- * @nullable
- */
-export type GetHealthStatus200Error = {
-  [key: string]: {
-    status: 'up' | 'degraded' | 'down'
-    /** Time the health indicator took to respond, in ms */
-    responseTime?: number
-    [key: string]: unknown
-  }
-} | null
-
-export enum GetHealthStatus200DetailsStatus {
-  up = 'up',
-  degraded = 'degraded',
-  down = 'down',
-}
-export type GetHealthStatus200Details = {
-  [key: string]: {
-    status: GetHealthStatus200DetailsStatus
-    /** Time the health indicator took to respond, in ms */
-    responseTime?: number
-    [key: string]: unknown
-  }
-}
-
-export type GetHealthStatus200 = {
-  status?: GetHealthStatus200Status
-  /** @nullable */
-  info?: GetHealthStatus200Info
-  /** @nullable */
-  error?: GetHealthStatus200Error
-  details?: GetHealthStatus200Details
-}
-
-export enum GetHealthStatus503Status {
-  error = 'error',
-  shutting_down = 'shutting_down',
-}
-/**
- * @nullable
- */
-export type GetHealthStatus503Info = {
-  [key: string]: {
-    status: 'up' | 'degraded' | 'down'
-    /** Time the health indicator took to respond, in ms */
-    responseTime?: number
-    [key: string]: unknown
-  }
-} | null
-
-/**
- * @nullable
- */
-export type GetHealthStatus503Error = {
-  [key: string]: {
-    status: 'up' | 'degraded' | 'down'
-    /** Time the health indicator took to respond, in ms */
-    responseTime?: number
-    [key: string]: unknown
-  }
-} | null
-
-export enum GetHealthStatus503DetailsStatus {
-  up = 'up',
-  degraded = 'degraded',
-  down = 'down',
-}
-export type GetHealthStatus503Details = {
-  [key: string]: {
-    status: GetHealthStatus503DetailsStatus
-    /** Time the health indicator took to respond, in ms */
-    responseTime?: number
-    [key: string]: unknown
-  }
-}
-
-export type GetHealthStatus503 = {
-  status?: GetHealthStatus503Status
-  /** @nullable */
-  info?: GetHealthStatus503Info
-  /** @nullable */
-  error?: GetHealthStatus503Error
-  details?: GetHealthStatus503Details
 }
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -1890,7 +1807,7 @@ export const useRemoveTag = <TError = unknown, TContext = unknown>(
 }
 
 export const getHealthStatus = (signal?: AbortSignal) => {
-  return customAxiosInstance<GetHealthStatus200>({ url: `/api/health`, method: 'GET', signal })
+  return customAxiosInstance<HealthCheckResultDto>({ url: `/api/health`, method: 'GET', signal })
 }
 
 export const getGetHealthStatusQueryKey = () => {
@@ -1899,7 +1816,7 @@ export const getGetHealthStatusQueryKey = () => {
 
 export const getGetHealthStatusQueryOptions = <
   TData = Awaited<ReturnType<typeof getHealthStatus>>,
-  TError = GetHealthStatus503,
+  TError = HealthCheckResultDto,
 >(options?: {
   query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getHealthStatus>>, TError, TData>>
 }) => {
@@ -1917,9 +1834,9 @@ export const getGetHealthStatusQueryOptions = <
 }
 
 export type GetHealthStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getHealthStatus>>>
-export type GetHealthStatusQueryError = GetHealthStatus503
+export type GetHealthStatusQueryError = HealthCheckResultDto
 
-export function useGetHealthStatus<TData = Awaited<ReturnType<typeof getHealthStatus>>, TError = GetHealthStatus503>(
+export function useGetHealthStatus<TData = Awaited<ReturnType<typeof getHealthStatus>>, TError = HealthCheckResultDto>(
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getHealthStatus>>, TError, TData>> &
       Pick<
@@ -1933,7 +1850,7 @@ export function useGetHealthStatus<TData = Awaited<ReturnType<typeof getHealthSt
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetHealthStatus<TData = Awaited<ReturnType<typeof getHealthStatus>>, TError = GetHealthStatus503>(
+export function useGetHealthStatus<TData = Awaited<ReturnType<typeof getHealthStatus>>, TError = HealthCheckResultDto>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getHealthStatus>>, TError, TData>> &
       Pick<
@@ -1947,11 +1864,11 @@ export function useGetHealthStatus<TData = Awaited<ReturnType<typeof getHealthSt
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetHealthStatus<TData = Awaited<ReturnType<typeof getHealthStatus>>, TError = GetHealthStatus503>(
+export function useGetHealthStatus<TData = Awaited<ReturnType<typeof getHealthStatus>>, TError = HealthCheckResultDto>(
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getHealthStatus>>, TError, TData>> },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetHealthStatus<TData = Awaited<ReturnType<typeof getHealthStatus>>, TError = GetHealthStatus503>(
+export function useGetHealthStatus<TData = Awaited<ReturnType<typeof getHealthStatus>>, TError = HealthCheckResultDto>(
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getHealthStatus>>, TError, TData>> },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
