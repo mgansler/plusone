@@ -6803,9 +6803,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@nestjs/common@npm:12.5.1":
-  version: 12.5.1
-  resolution: "@nestjs/common@npm:12.5.1"
+"@nestjs/common@npm:12.6.0":
+  version: 12.6.0
+  resolution: "@nestjs/common@npm:12.6.0"
   dependencies:
     "@standard-schema/spec": "npm:1.1.0"
     file-type: "npm:22.3.0"
@@ -6823,7 +6823,7 @@ __metadata:
       optional: true
     class-validator:
       optional: true
-  checksum: 10c0/c7822caa48e9be0716fd5e647c8dd80b25a2d209542e0710c75a3775833e52ea53ba4f77160ad960f5647fa271d8701bdf83bd8b8622cb16b879810369148b07
+  checksum: 10c0/7cede093e6d88b089366f94248c01c98bc5457fe30f2e4b56d64c4ab108d1ef918967bc70470393ad5e732cded4669292be54bf72586153ee7e26eafc28e71ad
   languageName: node
   linkType: hard
 
@@ -6842,9 +6842,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@nestjs/core@npm:12.5.1":
-  version: 12.5.1
-  resolution: "@nestjs/core@npm:12.5.1"
+"@nestjs/core@npm:12.6.0":
+  version: 12.6.0
+  resolution: "@nestjs/core@npm:12.6.0"
   dependencies:
     fast-safe-stringify: "npm:2.1.1"
     iterare: "npm:1.2.1"
@@ -6865,7 +6865,7 @@ __metadata:
       optional: true
     "@nestjs/websockets":
       optional: true
-  checksum: 10c0/7ce18a8f4cc365e23bae6650379e78712adc73b89392c38cfa5431dbd4b8bcf57ead2050345b315e3d5b1b18457490c0f550bd7d4a83d4de98d9f953eba10634
+  checksum: 10c0/f0a45a02723aaf5572f4568005add90debb380e048c8c397194ad73460d15ff8d73174c4f6df369dd804f33e6e2091dbc8d3959277529aa8e5fcdec9ce16e67a
   languageName: node
   linkType: hard
 
@@ -6908,9 +6908,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@nestjs/platform-express@npm:12.5.1":
-  version: 12.5.1
-  resolution: "@nestjs/platform-express@npm:12.5.1"
+"@nestjs/platform-express@npm:12.6.0":
+  version: 12.6.0
+  resolution: "@nestjs/platform-express@npm:12.6.0"
   dependencies:
     cors: "npm:2.8.6"
     express: "npm:5.3.0"
@@ -6921,7 +6921,7 @@ __metadata:
     "@nestjs/common": ^12.0.0
     "@nestjs/core": ^12.0.0
     rxjs: ^7.1.0
-  checksum: 10c0/5dd2c03315f259ffe4bff3c67d4d5b2450e9942514d7591fb14d30db9a01cf12f15e455c0beb844263fe34e71a0a484756ca59c2724ad065542049ad2bfb4076
+  checksum: 10c0/d68ab63ee390dfe905b47619711da114e71e3f6ddf8d2357e3b62c18d9b9e91c22fa479589e471b6a359e6016b86e885f40b692b7385b8008a8fe3dc40a5c02c
   languageName: node
   linkType: hard
 
@@ -6937,9 +6937,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@nestjs/schematics@npm:12.0.14":
-  version: 12.0.14
-  resolution: "@nestjs/schematics@npm:12.0.14"
+"@nestjs/schematics@npm:12.0.16":
+  version: 12.0.16
+  resolution: "@nestjs/schematics@npm:12.0.16"
   dependencies:
     "@angular-devkit/core": "npm:22.2.7"
     "@angular-devkit/schematics": "npm:22.2.7"
@@ -6952,7 +6952,7 @@ __metadata:
   peerDependenciesMeta:
     prettier:
       optional: true
-  checksum: 10c0/f4e12cb6ea583c427333ba728eb6ced3fabff6dbae78e3658a415d10ed85c0e38dfbe2ec5faa7dc81b85faaa49a72e30e6c9c52726e55b91f5ea4dee6ace0bb8
+  checksum: 10c0/8f6ce583847158efa291d0a635a9814d11e9c2cd4378b311e3cebad9af7d1ecb009b8998c9ca1c664ed6a7bd588d418453731a2de691ecdff29aa27aa59ad60e
   languageName: node
   linkType: hard
 
@@ -7087,9 +7087,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@nestjs/testing@npm:12.5.1":
-  version: 12.5.1
-  resolution: "@nestjs/testing@npm:12.5.1"
+"@nestjs/testing@npm:12.6.0":
+  version: 12.6.0
+  resolution: "@nestjs/testing@npm:12.6.0"
   dependencies:
     tslib: "npm:2.9.1"
   peerDependencies:
@@ -7102,7 +7102,7 @@ __metadata:
       optional: true
     "@nestjs/platform-express":
       optional: true
-  checksum: 10c0/9c8e2ffd0c9c497468730c1840baee88d6ebe9df59fc9611fb93c7c0f6e76ed54e7ec60c0494c11c8217eadba092f34272c907f934a7ffd686fb47a8a119dcb5
+  checksum: 10c0/7d590bb9a263548be835352973e0d00102fd54c13470e74bf93f6cb23dfae2f6be9dd1542bafc1200b5855086e305ec17300e330323b4d1de6d77c66bcece44e
   languageName: node
   linkType: hard
 
@@ -10260,61 +10260,59 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/query-core@npm:5.108.1":
-  version: 5.108.1
-  resolution: "@tanstack/query-core@npm:5.108.1"
-  checksum: 10c0/f0ae485a157dbeb6ebb987c6ccce056a076216cf38ee903dcd36ac501540ef523bea4e943ffa30de2c2b978750a525b19c3af09978b32457ed17f908f05f918f
+"@tanstack/query-core@npm:5.108.2":
+  version: 5.108.2
+  resolution: "@tanstack/query-core@npm:5.108.2"
+  checksum: 10c0/22f5618cfd98858cd7ec47900992c505b287fde162edebcbf4448647194ff9330080b8911e2a2670e5f4f6ea1bd867a56071596f418977c5d2482cf4f710d90a
   languageName: node
   linkType: hard
 
-"@tanstack/query-devtools@npm:5.108.1":
-  version: 5.108.1
-  resolution: "@tanstack/query-devtools@npm:5.108.1"
+"@tanstack/query-devtools@npm:5.108.2":
+  version: 5.108.2
+  resolution: "@tanstack/query-devtools@npm:5.108.2"
   dependencies:
     "@kobalte/core": "npm:^0.13.14"
     "@solid-primitives/keyed": "npm:^1.5.3"
     "@solid-primitives/resize-observer": "npm:^2.2.0"
     "@solid-primitives/storage": "npm:^1.3.11"
     "@tanstack/match-sorter-utils": "npm:^9.1.2"
-    "@tanstack/query-core": "npm:5.108.1"
+    "@tanstack/query-core": "npm:5.108.2"
     "@tanstack/solid-virtual": "npm:^3.13.52"
-    clsx: "npm:^2.1.1"
-    goober: "npm:^2.1.19"
-    solid-js: "npm:^1.9.15"
+    solid-js: "npm:^1.9.20"
     solid-transition-group: "npm:^0.2.3"
     superjson: "npm:^2.2.6"
-  checksum: 10c0/401410755b5c75da80b447fb9594321ed4aeaee5247f47625d15f5ea9c86aa4377230779187088852e56b517197d1f89238f4d33f7824f0cb5a77969c4974720
+  checksum: 10c0/f600f5a424511ccbacda413f38603d6ec883c5355f74b6e291f0cf012678c69210d5a4efa298eab92a44192c9947852097499dc2d9a9600e86429273b4e6410b
   languageName: node
   linkType: hard
 
-"@tanstack/react-query-devtools@npm:5.108.1":
-  version: 5.108.1
-  resolution: "@tanstack/react-query-devtools@npm:5.108.1"
+"@tanstack/react-query-devtools@npm:5.108.2":
+  version: 5.108.2
+  resolution: "@tanstack/react-query-devtools@npm:5.108.2"
   dependencies:
-    "@tanstack/query-devtools": "npm:5.108.1"
+    "@tanstack/query-devtools": "npm:5.108.2"
   peerDependencies:
-    "@tanstack/react-query": ^5.108.1
+    "@tanstack/react-query": ^5.108.2
     "@types/react": ^18 || ^19
     react: ^18 || ^19
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10c0/3b4ce3fd5d3c65a1af47a88b2c720fa5229de308010bcefec2b7138cfa1af2d47b39bd7b09b52b424349e77813295f8fb3fad31a0a9c0f3f3590006222d3f73f
+  checksum: 10c0/07eaafb117ddffe6d1f32df0c9a62a3f3ee45d9f47c464891206bceb0c89bf18f3c5ad994a166eae6ec7314bda475f91994f300ec6ab4e059037643faad6c301
   languageName: node
   linkType: hard
 
-"@tanstack/react-query@npm:5.108.1":
-  version: 5.108.1
-  resolution: "@tanstack/react-query@npm:5.108.1"
+"@tanstack/react-query@npm:5.108.2":
+  version: 5.108.2
+  resolution: "@tanstack/react-query@npm:5.108.2"
   dependencies:
-    "@tanstack/query-core": "npm:5.108.1"
+    "@tanstack/query-core": "npm:5.108.2"
   peerDependencies:
     "@types/react": ^18 || ^19
     react: ^18 || ^19
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10c0/f80d2c6f935f8958572b6e3e25a151f816afe02e722276ce9139821254deb6f5a1c5829d1f07d67ee081d0473d7d64a27c219c0ba36ab598869f202854d9207d
+  checksum: 10c0/db33301c719dd78ac89cea754e394dbb47cb269b82db4b2edb4e2c1a95a171a14476ffec8f1e3ca474d2d03bcc7cdfa56cba53772c52f4c118c184bb44191c50
   languageName: node
   linkType: hard
 
@@ -18306,15 +18304,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"goober@npm:^2.1.19":
-  version: 2.1.19
-  resolution: "goober@npm:2.1.19"
-  peerDependencies:
-    csstype: ^3.0.10
-  checksum: 10c0/f6a01f2e8abfef571ac539f96e650dcde964e7c0bef6c9055a8c8e110624ccd7b51ab90706a806ca570a56141ea689d355fb1cec3ee9209499c249638883990d
-  languageName: node
-  linkType: hard
-
 "gopd@npm:^1.0.1, gopd@npm:^1.2.0":
   version: 1.2.0
   resolution: "gopd@npm:1.2.0"
@@ -18916,9 +18905,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"i18next-cli@npm:1.91.3":
-  version: 1.91.3
-  resolution: "i18next-cli@npm:1.91.3"
+"i18next-cli@npm:1.92.0":
+  version: 1.92.0
+  resolution: "i18next-cli@npm:1.92.0"
   dependencies:
     "@croct/json5-parser": "npm:^0.2.2"
     "@formatjs/icu-messageformat-parser": "npm:3.5.23"
@@ -18944,7 +18933,7 @@ __metadata:
     yocto-spinner: "npm:^1.2.2"
   bin:
     i18next-cli: dist/esm/cli.js
-  checksum: 10c0/1eb6b33351af4cbbe4a1d294fc486152403c65c334f1e7767e5546992a712840b58682143d3408b3f5ed500695cdcf8c9ac3d33248440298e5a69876625cbbd2
+  checksum: 10c0/4714007b495a4510aed9c8cf36dd43c52336208a0fe2315670d20b69ea1537cbb449e7dfca8bd8abcbdd9b2a620746deb7b256966f9dd1263270b910e65479f3
   languageName: node
   linkType: hard
 
@@ -23985,18 +23974,18 @@ __metadata:
     "@mui/icons-material": "npm:9.5.0"
     "@mui/material": "npm:9.5.0"
     "@nestjs/axios": "npm:12.0.2"
-    "@nestjs/common": "npm:12.5.1"
+    "@nestjs/common": "npm:12.6.0"
     "@nestjs/config": "npm:12.1.1"
-    "@nestjs/core": "npm:12.5.1"
+    "@nestjs/core": "npm:12.6.0"
     "@nestjs/jwt": "npm:12.0.5"
     "@nestjs/passport": "npm:12.0.2"
-    "@nestjs/platform-express": "npm:12.5.1"
+    "@nestjs/platform-express": "npm:12.6.0"
     "@nestjs/schedule": "npm:12.0.4"
-    "@nestjs/schematics": "npm:12.0.14"
+    "@nestjs/schematics": "npm:12.0.16"
     "@nestjs/serve-static": "npm:12.1.1"
     "@nestjs/swagger": "npm:12.1.2"
     "@nestjs/terminus": "npm:12.2.0"
-    "@nestjs/testing": "npm:12.5.1"
+    "@nestjs/testing": "npm:12.6.0"
     "@nestjs/throttler": "npm:6.8.0"
     "@nx/cypress": "npm:24.0.6"
     "@nx/devkit": "npm:24.0.6"
@@ -24025,8 +24014,8 @@ __metadata:
     "@swc/core": "npm:1.16.22"
     "@swc/helpers": "npm:0.5.24"
     "@tailwindcss/vite": "npm:4.3.5"
-    "@tanstack/react-query": "npm:5.108.1"
-    "@tanstack/react-query-devtools": "npm:5.108.1"
+    "@tanstack/react-query": "npm:5.108.2"
+    "@tanstack/react-query-devtools": "npm:5.108.2"
     "@tanstack/react-router": "npm:1.170.46"
     "@tanstack/router-plugin": "npm:1.169.0"
     "@testing-library/cypress": "npm:10.1.3"
@@ -24081,7 +24070,7 @@ __metadata:
     husky: "npm:9.1.7"
     i18next: "npm:27.2.2"
     i18next-browser-languagedetector: "npm:8.3.1"
-    i18next-cli: "npm:1.91.3"
+    i18next-cli: "npm:1.92.0"
     i18next-http-backend: "npm:4.1.0"
     isbot: "npm:5.2.3"
     isomorphic-fetch: "npm:3.0.0"
@@ -26293,12 +26282,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"seroval-plugins@npm:~1.5.4":
-  version: 1.5.6
-  resolution: "seroval-plugins@npm:1.5.6"
+"seroval-plugins@npm:~1.6.8":
+  version: 1.6.12
+  resolution: "seroval-plugins@npm:1.6.12"
   peerDependencies:
     seroval: ^1.0
-  checksum: 10c0/35a09f943976b146196eeed11b574b85f76f9fbbff709de682510b5790a65a45262dce3f669e1ef08082cde70cc756bd3c3e2c24d18fad2fc9e2a6641f6f2ede
+  checksum: 10c0/f51ab035070ca9886c38138b05669c5178cffe84d1cb2234d8e73a28026416ca55da9d36177b811d0557091d655881c44a7e4bea9074064a1c11ee3c7d32d2bd
   languageName: node
   linkType: hard
 
@@ -26309,10 +26298,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"seroval@npm:~1.5.4":
-  version: 1.5.6
-  resolution: "seroval@npm:1.5.6"
-  checksum: 10c0/47e4fb25305bf05fdf300cac6b0d4aaaaf1e12f15c819195afcdf512d88901a3f1f7754ac5a2de740cc0bb04e912c653fbf0129fb3e4c81ce12809e6aa5815e3
+"seroval@npm:~1.6.11":
+  version: 1.6.12
+  resolution: "seroval@npm:1.6.12"
+  checksum: 10c0/f13160fe35803d3b12fb9bc161a06deee1e5b91b2773de9ea5cec5001de4f77a3c89b25f163f2f8577f9c9eadfe6ec9ada13eaa2debdf0205553cc8cb059083c
   languageName: node
   linkType: hard
 
@@ -26629,14 +26618,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"solid-js@npm:^1.9.15":
-  version: 1.9.15
-  resolution: "solid-js@npm:1.9.15"
+"solid-js@npm:^1.9.20":
+  version: 1.9.20
+  resolution: "solid-js@npm:1.9.20"
   dependencies:
     csstype: "npm:^3.1.0"
-    seroval: "npm:~1.5.4"
-    seroval-plugins: "npm:~1.5.4"
-  checksum: 10c0/82dfdea2f8de997b096989e57e051882282c8d96c39343637d31f27a941e778b63a107669b64dd139e58ae65f58b41aa073b3d620a3a4ea5f6f361d4b686ba5c
+    seroval: "npm:~1.6.11"
+    seroval-plugins: "npm:~1.6.8"
+  checksum: 10c0/e6d887b6ffd28b4e61e5d29c9dfcd22b2231752bf41d725c42d1fd8ac6e3daff6f18d0e64f653eeb0523c892e7db3c9e2ed29386f020a05441184b1363a8988e
   languageName: node
   linkType: hard
 
