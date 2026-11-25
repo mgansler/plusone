@@ -5,6 +5,7 @@ import { AccessPasswordService } from './access-password.service'
 import { AdminController } from './admin.controller'
 import { BackupService } from './backup.service'
 import { CareNeedCategoryService } from './care-need-category.service'
+import { CareService } from './care.service'
 import { AS_ADMIN, AS_USER, createControllerTestApp } from './controller-test-app'
 import { TrailService } from './trail.service'
 
@@ -36,6 +37,9 @@ describe('AdminController', () => {
     update: vi.fn(),
     softDelete: vi.fn(),
   }
+  const careService = {
+    listAllEntries: vi.fn(),
+  }
 
   beforeAll(async () => {
     app = await createControllerTestApp({
@@ -45,6 +49,7 @@ describe('AdminController', () => {
         { provide: AccessPasswordService, useValue: accessPasswordService },
         { provide: BackupService, useValue: backupService },
         { provide: CareNeedCategoryService, useValue: careNeedCategoryService },
+        { provide: CareService, useValue: careService },
       ],
     })
   })
@@ -62,6 +67,7 @@ describe('AdminController', () => {
       ['put', '/api/admin/trails/1'],
       ['delete', '/api/admin/trails/1'],
       ['get', '/api/admin/access-passwords'],
+      ['get', '/api/admin/care-entries'],
       ['post', '/api/admin/access-passwords'],
       ['put', '/api/admin/access-passwords/1'],
       ['post', '/api/admin/access-passwords/1/rotate'],
@@ -69,6 +75,16 @@ describe('AdminController', () => {
     ] as const)('%s %s needs an admin session', async (method, url) => {
       await request(app.getHttpServer())[method](url).expect(401)
       await request(app.getHttpServer())[method](url).set('Cookie', AS_USER).expect(403)
+    })
+  })
+
+  describe('recent care entries', () => {
+    it('returns all care entries with their trail information', async () => {
+      const entries = [{ id: 1, trailName: 'Klabuster', trailAreaName: 'Heslach' }]
+      careService.listAllEntries.mockResolvedValue(entries)
+
+      await request(app.getHttpServer()).get('/api/admin/care-entries').set('Cookie', AS_ADMIN).expect(200, entries)
+      expect(careService.listAllEntries).toHaveBeenCalledOnce()
     })
   })
 

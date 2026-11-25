@@ -59,6 +59,32 @@ describe('CareService', () => {
     })
   })
 
+  describe('listAllEntries', () => {
+    it('returns all care entries with their trail and area, newest first', async () => {
+      prisma.careEntry.findMany.mockResolvedValue([
+        {
+          ...careEntry({ id: 2 }),
+          trail: { name: 'Klabuster', trailArea: { name: 'Heslach' } },
+        },
+        {
+          ...careEntry({ id: 1 }),
+          trail: { name: 'Saubuckel', trailArea: { name: 'Heslach' } },
+        },
+      ])
+
+      const entries = await service.listAllEntries()
+
+      expect(entries).toEqual([
+        expect.objectContaining({ id: 2, trailName: 'Klabuster', trailAreaName: 'Heslach' }),
+        expect.objectContaining({ id: 1, trailName: 'Saubuckel', trailAreaName: 'Heslach' }),
+      ])
+      expect(prisma.careEntry.findMany).toHaveBeenCalledWith({
+        include: { trail: { select: { name: true, trailArea: { select: { name: true } } } } },
+        orderBy: [{ performedAt: 'desc' }, { id: 'desc' }],
+      })
+    })
+  })
+
   describe('createEntry', () => {
     it('defaults to now and remembers the creating session', async () => {
       const before = Date.now()

@@ -1,4 +1,13 @@
-import { performedAtForDay, relativeDay, sweptLabel, toDayKey, trailCount } from './format'
+import {
+  formatDateTime,
+  formatTime,
+  formatWeekday,
+  performedAtForDay,
+  relativeDay,
+  sweptLabel,
+  toDayKey,
+  trailCount,
+} from './format'
 
 describe('format', () => {
   it('describes the last sweep', () => {
@@ -16,6 +25,15 @@ describe('format', () => {
 
   it('uses the Berlin calendar day', () => {
     expect(toDayKey(new Date('2026-11-02T23:30:00Z'))).toBe('2026-11-03')
+  })
+
+  it('formats date and time in Berlin', () => {
+    expect(formatDateTime('2026-10-30T10:00:00.000Z')).toContain('11:00')
+  })
+
+  it('formats a compact weekday and time in Berlin', () => {
+    expect(formatWeekday('2026-10-30T10:00:00.000Z')).toBe('Fr')
+    expect(formatTime('2026-10-30T10:00:00.000Z')).toBe('11:00')
   })
 
   it('sends no date for today and noon for earlier days', () => {

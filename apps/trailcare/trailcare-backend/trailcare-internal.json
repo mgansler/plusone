@@ -449,6 +449,37 @@
         ]
       }
     },
+    "/api/admin/care-entries": {
+      "get": {
+        "description": "Care entries across all trails, newest first",
+        "operationId": "getAdminCareEntries",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminCareEntryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "trailcare_session": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/admin/sweep-settings": {
       "get": {
         "description": "Traffic light thresholds for all trails",
@@ -1268,10 +1299,8 @@
           "status": {
             "type": "string",
             "enum": [
-              "error",
               "ok",
-              "degraded",
-              "shutting_down"
+              "error"
             ]
           }
         },
@@ -1603,6 +1632,58 @@
             "type": "boolean"
           }
         }
+      },
+      "AdminCareEntryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "trailId": {
+            "type": "number"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CareType"
+              }
+            ]
+          },
+          "performedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "performedBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "undoableUntil": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Set when the current session may still undo this entry"
+          },
+          "trailName": {
+            "type": "string"
+          },
+          "trailAreaName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "trailId",
+          "type",
+          "performedAt",
+          "createdAt",
+          "trailName",
+          "trailAreaName"
+        ]
       },
       "SweepSettingsDto": {
         "type": "object",

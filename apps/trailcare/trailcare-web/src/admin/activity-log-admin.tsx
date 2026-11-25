@@ -1,0 +1,82 @@
+import { Link } from '@tanstack/react-router'
+
+import { useGetAdminCareEntries } from '@plusone/trailcare-api-client'
+
+import { CARE_TYPE_LABEL } from '../lib/care-types'
+import { formatDateTime, formatTime, formatWeekday } from '../lib/format'
+
+export function ActivityLogAdmin() {
+  const { data: entries, isLoading, isError } = useGetAdminCareEntries()
+
+  if (isLoading) {
+    return <p className="hint">Aktivitäten werden geladen…</p>
+  }
+
+  if (isError) {
+    return (
+      <p className="hint" role="alert">
+        Aktivitäten konnten nicht geladen werden.
+      </p>
+    )
+  }
+
+  if (!entries?.length) {
+    return <p className="hint">Es gibt noch keine Aktivitäten.</p>
+  }
+
+  return (
+    <div className="admin-activity-log">
+      <p className="hint">Neueste Pflegeaktionen zuerst</p>
+      <div className="admin-activity-table-scroll">
+        <table className="admin-activity-table" aria-label="Letzte Aktivitäten">
+          <colgroup>
+            <col className="admin-activity-date-column" />
+            <col className="admin-activity-trail-column" />
+            <col className="admin-activity-action-column" />
+            <col className="admin-activity-note-column" />
+            <col className="admin-activity-person-column" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">Wann</th>
+              <th scope="col">Trail</th>
+              <th scope="col">Aktion</th>
+              <th scope="col">Notiz</th>
+              <th scope="col">Von</th>
+            </tr>
+          </thead>
+          <tbody>
+            {entries.map((entry) => (
+              <tr key={entry.id}>
+                <td className="admin-activity-date">
+                  <time dateTime={entry.performedAt}>
+                    <span className="admin-activity-date-full">{formatDateTime(entry.performedAt)}</span>
+                    <span className="admin-activity-date-compact">
+                      <span>{formatWeekday(entry.performedAt)}</span>
+                      <span>{formatTime(entry.performedAt)}</span>
+                    </span>
+                  </time>
+                </td>
+                <td>
+                  <Link
+                    to="/admin/trails/$trailId"
+                    params={{ trailId: String(entry.trailId) }}
+                    className="admin-activity-trail"
+                  >
+                    <span title={entry.trailName}>{entry.trailName}</span>
+                    <span className="hint">{entry.trailAreaName}</span>
+                  </Link>
+                </td>
+                <td>
+                  <span className="admin-activity-action">{CARE_TYPE_LABEL[entry.type]}</span>
+                </td>
+                <td>{entry.comment || '—'}</td>
+                <td>{entry.performedBy || '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}

@@ -30,6 +30,14 @@ export class CareEntryDto {
   undoableUntil?: Date
 }
 
+export class AdminCareEntryDto extends CareEntryDto {
+  @ApiProperty()
+  trailName: string
+
+  @ApiProperty()
+  trailAreaName: string
+}
+
 export class CreateCareEntryDto {
   @ApiProperty({ enum: CareType, enumName: 'CareType' })
   @IsEnum(CareType)

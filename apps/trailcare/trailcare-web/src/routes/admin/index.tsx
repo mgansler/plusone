@@ -3,6 +3,8 @@ import { useMemo, useState } from 'react'
 
 import { useGetTrailAreas } from '@plusone/trailcare-api-client'
 
+import { AdminSection } from '../../admin/admin-section'
+import { ActivityLogAdmin } from '../../admin/activity-log-admin'
 import { AccessPasswordAdmin } from '../../admin/access-password-admin'
 import { BackupAdmin } from '../../admin/backup-admin'
 import { CareNeedCategoryAdmin } from '../../admin/care-need-category-admin'
@@ -35,9 +37,12 @@ function AdminPage() {
   return (
     <div className="page">
       <AppHeader back={back} title="Verwaltung" />
-      <main className="content">
-        <section>
-          <h2 className="section-title">Trailgebiete und Trails</h2>
+      <main className="content admin-content">
+        <AdminSection id="activity-log" title="Letzte Aktivitäten">
+          <ActivityLogAdmin />
+        </AdminSection>
+
+        <AdminSection id="trail-areas" title="Trailgebiete und Trails">
           {areas && areas.length > 0 && (
             <SearchField
               value={query}
@@ -63,27 +68,23 @@ function AdminPage() {
             )
           })}
           {!isSearching && <CreateTrailAreaForm />}
-        </section>
+        </AdminSection>
 
-        <section>
-          <h2 className="section-title">Ampel für alle Trails</h2>
+        <AdminSection id="sweep-settings" title="Ampel für alle Trails">
           <SweepSettingsAdmin />
-        </section>
+        </AdminSection>
 
-        <section>
-          <h2 className="section-title">Zugangspasswörter</h2>
+        <AdminSection id="access-passwords" title="Zugangspasswörter">
           <AccessPasswordAdmin />
-        </section>
+        </AdminSection>
 
-        <section>
-          <h2 className="section-title">Pflegebedarf-Kategorien</h2>
+        <AdminSection id="care-need-categories" title="Pflegebedarf-Kategorien">
           <CareNeedCategoryAdmin />
-        </section>
+        </AdminSection>
 
-        <section>
-          <h2 className="section-title">Datenbank-Backups</h2>
+        <AdminSection id="database-backups" title="Datenbank-Backups">
           <BackupAdmin />
-        </section>
+        </AdminSection>
       </main>
     </div>
   )

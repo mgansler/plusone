@@ -4,7 +4,7 @@ import { PrismaService, Role } from '@plusone/trailcare-persistence'
 
 import { ActiveSession } from './auth/session.service'
 import { toCareEntryDto, undoableUntil } from './care-entry.mapper'
-import { CareEntryDto, CreateCareEntryDto, UpdateCareEntryDto } from './dto/care-entry.dto'
+import { AdminCareEntryDto, CareEntryDto, CreateCareEntryDto, UpdateCareEntryDto } from './dto/care-entry.dto'
 
 /** Allow some clock skew between phone and server */
 const MAX_FUTURE_MS = 5 * 60 * 1000
@@ -20,6 +20,18 @@ export class CareService {
       orderBy: [{ performedAt: 'desc' }, { id: 'desc' }],
     })
     return entries.map((entry) => toCareEntryDto(entry, session))
+  }
+
+  async listAllEntries(): Promise<Array<AdminCareEntryDto>> {
+    const entries = await this.prisma.careEntry.findMany({
+      include: { trail: { select: { name: true, trailArea: { select: { name: true } } } } },
+      orderBy: [{ performedAt: 'desc' }, { id: 'desc' }],
+    })
+    return entries.map((entry) => ({
+      ...toCareEntryDto(entry),
+      trailName: entry.trail.name,
+      trailAreaName: entry.trail.trailArea.name,
+    }))
   }
 
   async createEntry(trailId: number, input: CreateCareEntryDto, session: ActiveSession): Promise<CareEntryDto> {

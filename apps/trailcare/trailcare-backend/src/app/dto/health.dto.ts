@@ -11,6 +11,6 @@ export class HealthCheckResultDto implements HealthCheckResult {
   @ApiProperty()
   info?: HealthIndicatorResult
 
-  @ApiProperty({ enum: HealthCheckStatus })
+  @ApiProperty({ enum: ['ok', 'error'] })
   status: HealthCheckStatus
 }

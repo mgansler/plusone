@@ -6,6 +6,7 @@ import { AccessPasswordService } from './access-password.service'
 import { AdminOnly } from './auth/auth.decorators'
 import { BackupService } from './backup.service'
 import { CareNeedCategoryService } from './care-need-category.service'
+import { CareService } from './care.service'
 import { SESSION_COOKIE } from './auth/session-cookie'
 import {
   AccessPasswordDto,
@@ -15,6 +16,7 @@ import {
   UpdateAccessPasswordDto,
 } from './dto/access-password.dto'
 import { CareNeedCategoryDto, CreateCareNeedCategoryDto, UpdateCareNeedCategoryDto } from './dto/care-need-category.dto'
+import { AdminCareEntryDto } from './dto/care-entry.dto'
 import { BackupInfoDto } from './dto/backup.dto'
 import { SweepSettingsDto } from './dto/sweep-settings.dto'
 import { CreateTrailDto, TrailAreaInputDto, TrailAreaResponseDto, TrailDto, UpdateTrailDto } from './dto/trail.dto'
@@ -30,7 +32,15 @@ export class AdminController {
     private readonly accessPasswordService: AccessPasswordService,
     private readonly backupService: BackupService,
     private readonly careNeedCategoryService: CareNeedCategoryService,
+    private readonly careService: CareService,
   ) {}
+
+  @Get('care-entries')
+  @ApiOperation({ operationId: 'getAdminCareEntries', description: 'Care entries across all trails, newest first' })
+  @ApiOkResponse({ type: [AdminCareEntryDto] })
+  getCareEntries() {
+    return this.careService.listAllEntries()
+  }
 
   @Get('sweep-settings')
   @ApiOperation({ operationId: 'getSweepSettings', description: 'Traffic light thresholds for all trails' })

@@ -7,6 +7,17 @@ const dateFormat = new Intl.DateTimeFormat('de-DE', {
   month: 'short',
   year: 'numeric',
 })
+const dateTimeFormat = new Intl.DateTimeFormat('de-DE', {
+  timeZone: TIME_ZONE,
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+const weekdayFormat = new Intl.DateTimeFormat('de-DE', { timeZone: TIME_ZONE, weekday: 'short' })
+const timeFormat = new Intl.DateTimeFormat('de-DE', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' })
 const dayKeyFormat = new Intl.DateTimeFormat('en-CA', {
   timeZone: TIME_ZONE,
   year: 'numeric',
@@ -16,6 +27,18 @@ const dayKeyFormat = new Intl.DateTimeFormat('en-CA', {
 
 export function formatDate(iso: string): string {
   return dateFormat.format(new Date(iso))
+}
+
+export function formatDateTime(iso: string): string {
+  return dateTimeFormat.format(new Date(iso))
+}
+
+export function formatWeekday(iso: string): string {
+  return weekdayFormat.format(new Date(iso))
+}
+
+export function formatTime(iso: string): string {
+  return timeFormat.format(new Date(iso))
 }
 
 /** `YYYY-MM-DD` in the trail's time zone, as used by `<input type="date">` */

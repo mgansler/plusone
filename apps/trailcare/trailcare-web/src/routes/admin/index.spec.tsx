@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 
-import type { AccessPasswordDto } from '@plusone/trailcare-api-client'
+import type { AccessPasswordDto, AdminCareEntryDto } from '@plusone/trailcare-api-client'
+import { CareType } from '@plusone/trailcare-api-client'
 
 import { fakeApi, httpError } from '../../test/fake-api'
 import { ADMIN, AREAS } from '../../test/fixtures'
@@ -26,10 +27,11 @@ const PASSWORDS: Array<AccessPasswordDto> = [
   },
 ]
 
-function setup(areas = AREAS) {
+function setup(areas = AREAS, activityEntries: Array<AdminCareEntryDto> = []) {
   fakeApi
     .on('GET', '/api/auth/session', ADMIN)
     .on('GET', '/api/trail-areas', areas)
+    .on('GET', '/api/admin/care-entries', activityEntries)
     .on('GET', '/api/admin/access-passwords', PASSWORDS)
     .on('GET', '/api/admin/sweep-settings', { sweepGreenMaxDays: 2, sweepYellowMaxDays: 4 })
   return renderApp('/admin')
@@ -44,6 +46,77 @@ function passwordItem(label: string) {
 }
 
 describe('admin page', () => {
+  describe('collapsible sections', () => {
+    it('collapses and expands admin sections independently', async () => {
+      setup()
+
+      const activityToggle = await screen.findByRole('button', { name: 'Letzte Aktivitäten' })
+      const activitySection = activityToggle.closest('section') as HTMLElement
+      expect(await within(activitySection).findByText('Es gibt noch keine Aktivitäten.')).toBeTruthy()
+
+      fireEvent.click(activityToggle)
+      expect(activityToggle.getAttribute('aria-expanded')).toBe('false')
+      expect(within(activitySection).queryByText('Es gibt noch keine Aktivitäten.')).toBeNull()
+
+      const trailsToggle = screen.getByRole('button', { name: 'Trailgebiete und Trails' })
+      fireEvent.click(trailsToggle)
+      expect(trailsToggle.getAttribute('aria-expanded')).toBe('false')
+      expect(screen.queryByRole('searchbox', { name: 'Gebiete und Trails durchsuchen' })).toBeNull()
+      expect(activityToggle.getAttribute('aria-expanded')).toBe('false')
+
+      fireEvent.click(activityToggle)
+      expect(activityToggle.getAttribute('aria-expanded')).toBe('true')
+      expect(await within(activitySection).findByText('Es gibt noch keine Aktivitäten.')).toBeTruthy()
+    })
+  })
+
+  describe('recent activity', () => {
+    it('lists care entries across trails newest first', async () => {
+      setup(AREAS, [
+        {
+          id: 2,
+          trailId: 2,
+          trailName: 'Saubuckel',
+          trailAreaName: 'Heslach',
+          type: CareType.REPAIR,
+          performedAt: '2026-10-30T10:00:00.000Z',
+          createdAt: '2026-10-30T10:00:00.000Z',
+          performedBy: 'Mika',
+          comment: 'Wurzel freigelegt',
+        },
+        {
+          id: 1,
+          trailId: 1,
+          trailName: 'Klabuster',
+          trailAreaName: 'Heslach',
+          type: CareType.SWEPT,
+          performedAt: '2026-10-29T10:00:00.000Z',
+          createdAt: '2026-10-29T10:00:00.000Z',
+          performedBy: 'Alex',
+          comment: 'Laub entfernt',
+        },
+      ])
+
+      const section = (await screen.findByRole('heading', { name: 'Letzte Aktivitäten' })).closest(
+        'section',
+      ) as HTMLElement
+      const rows = await within(section).findAllByRole('row')
+
+      expect(rows).toHaveLength(3)
+      expect(
+        within(rows[0])
+          .getAllByRole('columnheader')
+          .map((header) => header.textContent),
+      ).toEqual(['Wann', 'Trail', 'Aktion', 'Notiz', 'Von'])
+      expect(rows[1].textContent).toContain('Saubuckel')
+      expect(rows[1].textContent).toContain('Repariert')
+      expect(rows[1].textContent).toContain('Wurzel freigelegt')
+      expect(within(rows[1]).getByRole('link').getAttribute('href')).toBe('/admin/trails/2')
+      expect(rows[2].textContent).toContain('Klabuster')
+      expect(rows[2].textContent).toContain('Gefegt')
+    })
+  })
+
   describe('traffic light for all trails', () => {
     it('shows and saves the global thresholds', async () => {
       fakeApi.on('PUT', '/api/admin/sweep-settings', { sweepGreenMaxDays: 4, sweepYellowMaxDays: 8 })

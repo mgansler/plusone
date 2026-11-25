@@ -879,6 +879,166 @@ fieldset.field-row > legend {
 
 /* ── Admin ───────────────────────────────────────────────────────────── */
 
+.admin-content {
+  max-width: 68rem;
+}
+
+.admin-activity-log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-activity-log > .hint {
+  margin: 0;
+}
+
+.admin-activity-table-scroll {
+  overflow-x: auto;
+  border-block: 1px solid var(--line);
+}
+
+.admin-activity-table {
+  width: 100%;
+  min-width: 42rem;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.admin-activity-table th {
+  padding: 10px 12px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.admin-activity-table td {
+  padding: 12px;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.admin-activity-date {
+  white-space: nowrap;
+}
+
+.admin-activity-date-compact {
+  display: none;
+}
+
+.admin-activity-trail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.admin-activity-trail > span:first-child {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.admin-activity-trail > .hint {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-activity-action {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--status-green) 14%, transparent);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 40rem) {
+  .admin-activity-table {
+    min-width: 29rem;
+    table-layout: fixed;
+    font-size: 0.78rem;
+  }
+
+  .admin-activity-table th,
+  .admin-activity-table td {
+    padding-inline: 4px;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-activity-table th {
+    padding-block: 8px;
+    font-size: 0.65rem;
+    letter-spacing: 0.02em;
+    white-space: normal;
+  }
+
+  .admin-activity-table td {
+    padding-block: 8px;
+  }
+
+  .admin-activity-date-column {
+    width: 13%;
+  }
+
+  .admin-activity-trail-column {
+    width: 22%;
+  }
+
+  .admin-activity-action-column {
+    width: 22%;
+  }
+
+  .admin-activity-note-column {
+    width: 30%;
+  }
+
+  .admin-activity-person-column {
+    width: 13%;
+  }
+
+  .admin-activity-date {
+    white-space: normal;
+  }
+
+  .admin-activity-date-full {
+    display: none;
+  }
+
+  .admin-activity-date-compact {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .admin-activity-action {
+    box-sizing: border-box;
+    padding-inline: 4px;
+    white-space: nowrap;
+  }
+}
+
 .admin-area {
   display: flex;
   flex-direction: column;

@@ -10,13 +10,23 @@ type AreaToggleProps = {
   /** Searching keeps every area open, the toggle is disabled then */
   disabled?: boolean
   level?: 2 | 3
+  className?: string
 }
 
 /** Heading of a trail area that folds its trails in and out */
-export function AreaToggle({ name, expanded, controls, onToggle, summary, disabled, level = 2 }: AreaToggleProps) {
+export function AreaToggle({
+  name,
+  expanded,
+  controls,
+  onToggle,
+  summary,
+  disabled,
+  level = 2,
+  className = 'area-name',
+}: AreaToggleProps) {
   const Heading = level === 2 ? 'h2' : 'h3'
   return (
-    <Heading className="area-name">
+    <Heading className={className}>
       <button
         type="button"
         className="area-toggle"
