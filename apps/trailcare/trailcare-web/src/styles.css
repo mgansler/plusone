@@ -898,6 +898,30 @@ fieldset.field-row > legend {
   border-block: 1px solid var(--line);
 }
 
+.admin-activity-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.admin-activity-pagination button {
+  min-height: var(--tap);
+  padding-inline: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.admin-activity-pagination button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 .admin-activity-table {
   width: 100%;
   min-width: 42rem;
@@ -973,6 +997,23 @@ fieldset.field-row > legend {
 }
 
 @media (max-width: 40rem) {
+  .admin-activity-pagination {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding-inline: 8px;
+  }
+
+  .admin-activity-pagination button {
+    padding-inline: 6px;
+    font-size: 0.85rem;
+  }
+
+  .admin-activity-pagination > span {
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
   .admin-activity-table {
     min-width: 29rem;
     table-layout: fixed;

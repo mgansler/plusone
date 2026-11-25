@@ -115,6 +115,45 @@ describe('admin page', () => {
       expect(rows[2].textContent).toContain('Klabuster')
       expect(rows[2].textContent).toContain('Gefegt')
     })
+
+    it('shows activity entries in pages of 20', async () => {
+      const entries = Array.from({ length: 25 }, (_, index): AdminCareEntryDto => ({
+        id: index + 1,
+        trailId: 1,
+        trailName: `Trail ${index + 1}`,
+        trailAreaName: 'Heslach',
+        type: CareType.SWEPT,
+        performedAt: '2026-10-30T10:00:00.000Z',
+        createdAt: '2026-10-30T10:00:00.000Z',
+        performedBy: `Person ${index + 1}`,
+        comment: `Notiz ${index + 1}`,
+      }))
+      setup(AREAS, entries)
+
+      const section = (await screen.findByRole('heading', { name: 'Letzte Aktivitäten' })).closest(
+        'section',
+      ) as HTMLElement
+      const table = await within(section).findByRole('table', { name: 'Letzte Aktivitäten' })
+
+      expect(within(table).getAllByRole('row')).toHaveLength(21)
+      expect(within(table).getByText('Notiz 20')).toBeTruthy()
+      expect(within(table).queryByText('Notiz 21')).toBeNull()
+      expect(within(section).getByText('Seite 1 von 2')).toBeTruthy()
+
+      fireEvent.click(within(section).getByRole('button', { name: 'Nächste Seite' }))
+
+      expect(within(table).getAllByRole('row')).toHaveLength(6)
+      expect(within(table).getByText('Notiz 21')).toBeTruthy()
+      expect(within(table).getByText('Notiz 25')).toBeTruthy()
+      expect(within(table).queryByText('Notiz 20')).toBeNull()
+      expect(within(section).getByText('Seite 2 von 2')).toBeTruthy()
+      expect((within(section).getByRole('button', { name: 'Nächste Seite' }) as HTMLButtonElement).disabled).toBe(true)
+
+      fireEvent.click(within(section).getByRole('button', { name: 'Vorherige Seite' }))
+
+      expect(within(table).getByText('Notiz 1')).toBeTruthy()
+      expect(within(section).getByText('Seite 1 von 2')).toBeTruthy()
+    })
   })
 
   describe('traffic light for all trails', () => {

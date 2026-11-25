@@ -1,12 +1,16 @@
 import { Link } from '@tanstack/react-router'
+import { useState } from 'react'
 
 import { useGetAdminCareEntries } from '@plusone/trailcare-api-client'
 
 import { CARE_TYPE_LABEL } from '../lib/care-types'
 import { formatDateTime, formatTime, formatWeekday } from '../lib/format'
 
+const ACTIVITY_PAGE_SIZE = 20
+
 export function ActivityLogAdmin() {
   const { data: entries, isLoading, isError } = useGetAdminCareEntries()
+  const [currentPage, setCurrentPage] = useState(0)
 
   if (isLoading) {
     return <p className="hint">Aktivitäten werden geladen…</p>
@@ -23,6 +27,10 @@ export function ActivityLogAdmin() {
   if (!entries?.length) {
     return <p className="hint">Es gibt noch keine Aktivitäten.</p>
   }
+
+  const pageCount = Math.ceil(entries.length / ACTIVITY_PAGE_SIZE)
+  const pageIndex = Math.min(currentPage, pageCount - 1)
+  const pageEntries = entries.slice(pageIndex * ACTIVITY_PAGE_SIZE, (pageIndex + 1) * ACTIVITY_PAGE_SIZE)
 
   return (
     <div className="admin-activity-log">
@@ -46,7 +54,7 @@ export function ActivityLogAdmin() {
             </tr>
           </thead>
           <tbody>
-            {entries.map((entry) => (
+            {pageEntries.map((entry) => (
               <tr key={entry.id}>
                 <td className="admin-activity-date">
                   <time dateTime={entry.performedAt}>
@@ -77,6 +85,19 @@ export function ActivityLogAdmin() {
           </tbody>
         </table>
       </div>
+      {pageCount > 1 && (
+        <nav className="admin-activity-pagination" aria-label="Seitennavigation für Aktivitäten">
+          <button type="button" disabled={pageIndex === 0} onClick={() => setCurrentPage(pageIndex - 1)}>
+            Vorherige Seite
+          </button>
+          <span aria-live="polite">
+            Seite {pageIndex + 1} von {pageCount}
+          </span>
+          <button type="button" disabled={pageIndex === pageCount - 1} onClick={() => setCurrentPage(pageIndex + 1)}>
+            Nächste Seite
+          </button>
+        </nav>
+      )}
     </div>
   )
 }
