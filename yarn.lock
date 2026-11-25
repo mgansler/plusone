@@ -18971,9 +18971,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"i18next-cli@npm:1.93.0":
-  version: 1.93.0
-  resolution: "i18next-cli@npm:1.93.0"
+"i18next-cli@npm:1.93.1":
+  version: 1.93.1
+  resolution: "i18next-cli@npm:1.93.1"
   dependencies:
     "@croct/json5-parser": "npm:^0.2.2"
     "@formatjs/icu-messageformat-parser": "npm:3.5.23"
@@ -18999,7 +18999,7 @@ __metadata:
     yocto-spinner: "npm:^1.2.2"
   bin:
     i18next-cli: dist/esm/cli.js
-  checksum: 10c0/e2f043122aacce29547dae8c4acfff0d019aa7878a56e560225156c4d2a8a555a483eaefc5db89f8b88dc882fdf4e6839d4dfe57fd87ed74ddb7e2f3bf922240
+  checksum: 10c0/c6e9980c84e940a1b81f33cb4f7e6a510d4f52a4601d63debc7b363b4dfcb89ebdebb3f11f5054a6b3568ff233a5fc52a1a68d55f72a1b7ae2be9066cd026758
   languageName: node
   linkType: hard
 
@@ -19033,6 +19033,18 @@ __metadata:
     typescript:
       optional: true
   checksum: 10c0/97cb1992b8cba47b428f7065c5bdde71a7bcf63667b648ff147ccac175b10a6860d4a3f2d3e605040e7c18432e9cf6867aaa649671c42526b6e7e2761acc6e75
+  languageName: node
+  linkType: hard
+
+"i18next@npm:27.2.3":
+  version: 27.2.3
+  resolution: "i18next@npm:27.2.3"
+  peerDependencies:
+    typescript: ^5 || ^6 || ^7
+  peerDependenciesMeta:
+    typescript:
+      optional: true
+  checksum: 10c0/11d73c284c8902a5bee8d9f015a2b5f35e59e9f2bfa4880432642c7652bedcbf8b475182a8dbb1b2379d060e651c08eb31e1ce9bd0f425c926844b32fc39058d
   languageName: node
   linkType: hard
 
@@ -24134,9 +24146,9 @@ __metadata:
     graphql: "npm:17.1.0"
     happy-dom: "npm:21.0.4"
     husky: "npm:9.1.7"
-    i18next: "npm:27.2.2"
+    i18next: "npm:27.2.3"
     i18next-browser-languagedetector: "npm:8.3.1"
-    i18next-cli: "npm:1.93.0"
+    i18next-cli: "npm:1.93.1"
     i18next-http-backend: "npm:4.1.0"
     isbot: "npm:5.2.3"
     isomorphic-fetch: "npm:3.0.0"
