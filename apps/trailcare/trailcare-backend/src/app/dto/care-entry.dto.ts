@@ -38,6 +38,20 @@ export class AdminCareEntryDto extends CareEntryDto {
   trailAreaName: string
 }
 
+export class PaginatedAdminCareEntriesDto {
+  @ApiProperty({ type: [AdminCareEntryDto] })
+  content: Array<AdminCareEntryDto>
+
+  @ApiProperty()
+  pageSize: number
+
+  @ApiProperty()
+  totalCount: number
+
+  @ApiPropertyOptional()
+  lastCursor?: number
+}
+
 export class CreateCareEntryDto {
   @ApiProperty({ enum: CareType, enumName: 'CareType' })
   @IsEnum(CareType)

@@ -4,16 +4,20 @@
  * Trailcare API
  * OpenAPI spec version: 0.1
  */
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query'
 import type {
   DataTag,
   DefinedInitialDataOptions,
+  DefinedUseInfiniteQueryResult,
   DefinedUseQueryResult,
+  InfiniteData,
   MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseInfiniteQueryOptions,
+  UseInfiniteQueryResult,
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
@@ -160,6 +164,13 @@ export interface AdminCareEntryDto {
   trailAreaName: string
 }
 
+export interface PaginatedAdminCareEntriesDto {
+  content: AdminCareEntryDto[]
+  pageSize: number
+  totalCount: number
+  lastCursor?: number
+}
+
 export interface SweepSettingsDto {
   /** Global traffic light: green while days since last sweep <= this value */
   sweepGreenMaxDays: number
@@ -281,6 +292,11 @@ export interface SessionResponseDto {
 
 export interface LoginDto {
   password: string
+}
+
+export type GetAdminCareEntriesParams = {
+  /** ID of the last entry from the previous page */
+  cursor?: number
 }
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -1170,26 +1186,178 @@ export const useDeleteCareNeed = <TError = unknown, TContext = unknown>(
 /**
  * Care entries across all trails, newest first
  */
-export const getAdminCareEntries = (signal?: AbortSignal) => {
-  return customAxiosInstance<AdminCareEntryDto[]>({ url: `/api/admin/care-entries`, method: 'GET', signal })
+export const getAdminCareEntries = (params?: GetAdminCareEntriesParams, signal?: AbortSignal) => {
+  return customAxiosInstance<PaginatedAdminCareEntriesDto>({
+    url: `/api/admin/care-entries`,
+    method: 'GET',
+    params,
+    signal,
+  })
 }
 
-export const getGetAdminCareEntriesQueryKey = () => {
-  return [`/api/admin/care-entries`] as const
+export const getGetAdminCareEntriesInfiniteQueryKey = (params?: GetAdminCareEntriesParams) => {
+  return ['infinite', `/api/admin/care-entries`, ...(params ? [params] : [])] as const
+}
+
+export const getGetAdminCareEntriesQueryKey = (params?: GetAdminCareEntriesParams) => {
+  return [`/api/admin/care-entries`, ...(params ? [params] : [])] as const
+}
+
+export const getGetAdminCareEntriesInfiniteQueryOptions = <
+  TData = InfiniteData<Awaited<ReturnType<typeof getAdminCareEntries>>, GetAdminCareEntriesParams['cursor']>,
+  TError = unknown,
+>(
+  params?: GetAdminCareEntriesParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof getAdminCareEntries>>,
+        TError,
+        TData,
+        QueryKey,
+        GetAdminCareEntriesParams['cursor']
+      >
+    >
+  },
+) => {
+  const { query: queryOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getGetAdminCareEntriesInfiniteQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getAdminCareEntries>>,
+    QueryKey,
+    GetAdminCareEntriesParams['cursor']
+  > = ({ signal, pageParam }) => getAdminCareEntries({ ...params, cursor: pageParam ?? params?.['cursor'] }, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseInfiniteQueryOptions<
+    Awaited<ReturnType<typeof getAdminCareEntries>>,
+    TError,
+    TData,
+    QueryKey,
+    GetAdminCareEntriesParams['cursor']
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAdminCareEntriesInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminCareEntries>>>
+export type GetAdminCareEntriesInfiniteQueryError = unknown
+
+/** Care entries across all trails, newest first */
+export function useGetAdminCareEntriesInfinite<
+  TData = InfiniteData<Awaited<ReturnType<typeof getAdminCareEntries>>, GetAdminCareEntriesParams['cursor']>,
+  TError = unknown,
+>(
+  params: undefined | GetAdminCareEntriesParams,
+  options: {
+    query: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof getAdminCareEntries>>,
+        TError,
+        TData,
+        QueryKey,
+        GetAdminCareEntriesParams['cursor']
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminCareEntries>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminCareEntries>>,
+          QueryKey
+        >,
+        'initialData'
+      >
+  },
+  queryClient?: QueryClient,
+): DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Care entries across all trails, newest first */
+export function useGetAdminCareEntriesInfinite<
+  TData = InfiniteData<Awaited<ReturnType<typeof getAdminCareEntries>>, GetAdminCareEntriesParams['cursor']>,
+  TError = unknown,
+>(
+  params?: GetAdminCareEntriesParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof getAdminCareEntries>>,
+        TError,
+        TData,
+        QueryKey,
+        GetAdminCareEntriesParams['cursor']
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminCareEntries>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminCareEntries>>,
+          QueryKey
+        >,
+        'initialData'
+      >
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Care entries across all trails, newest first */
+export function useGetAdminCareEntriesInfinite<
+  TData = InfiniteData<Awaited<ReturnType<typeof getAdminCareEntries>>, GetAdminCareEntriesParams['cursor']>,
+  TError = unknown,
+>(
+  params?: GetAdminCareEntriesParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof getAdminCareEntries>>,
+        TError,
+        TData,
+        QueryKey,
+        GetAdminCareEntriesParams['cursor']
+      >
+    >
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Care entries across all trails, newest first */
+export function useGetAdminCareEntriesInfinite<
+  TData = InfiniteData<Awaited<ReturnType<typeof getAdminCareEntries>>, GetAdminCareEntriesParams['cursor']>,
+  TError = unknown,
+>(
+  params?: GetAdminCareEntriesParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof getAdminCareEntries>>,
+        TError,
+        TData,
+        QueryKey,
+        GetAdminCareEntriesParams['cursor']
+      >
+    >
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetAdminCareEntriesInfiniteQueryOptions(params, options)
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as UseInfiniteQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
 }
 
 export const getGetAdminCareEntriesQueryOptions = <
   TData = Awaited<ReturnType<typeof getAdminCareEntries>>,
   TError = unknown,
->(options?: {
-  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminCareEntries>>, TError, TData>>
-}) => {
+>(
+  params?: GetAdminCareEntriesParams,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminCareEntries>>, TError, TData>> },
+) => {
   const { query: queryOptions } = options ?? {}
 
-  const queryKey = queryOptions?.queryKey ?? getGetAdminCareEntriesQueryKey()
+  const queryKey = queryOptions?.queryKey ?? getGetAdminCareEntriesQueryKey(params)
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminCareEntries>>> = ({ signal }) =>
-    getAdminCareEntries(signal)
+    getAdminCareEntries(params, signal)
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof getAdminCareEntries>>,
@@ -1203,6 +1371,7 @@ export type GetAdminCareEntriesQueryError = unknown
 
 /** Care entries across all trails, newest first */
 export function useGetAdminCareEntries<TData = Awaited<ReturnType<typeof getAdminCareEntries>>, TError = unknown>(
+  params: undefined | GetAdminCareEntriesParams,
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminCareEntries>>, TError, TData>> &
       Pick<
@@ -1218,6 +1387,7 @@ export function useGetAdminCareEntries<TData = Awaited<ReturnType<typeof getAdmi
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** Care entries across all trails, newest first */
 export function useGetAdminCareEntries<TData = Awaited<ReturnType<typeof getAdminCareEntries>>, TError = unknown>(
+  params?: GetAdminCareEntriesParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminCareEntries>>, TError, TData>> &
       Pick<
@@ -1233,15 +1403,17 @@ export function useGetAdminCareEntries<TData = Awaited<ReturnType<typeof getAdmi
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** Care entries across all trails, newest first */
 export function useGetAdminCareEntries<TData = Awaited<ReturnType<typeof getAdminCareEntries>>, TError = unknown>(
+  params?: GetAdminCareEntriesParams,
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminCareEntries>>, TError, TData>> },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** Care entries across all trails, newest first */
 export function useGetAdminCareEntries<TData = Awaited<ReturnType<typeof getAdminCareEntries>>, TError = unknown>(
+  params?: GetAdminCareEntriesParams,
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminCareEntries>>, TError, TData>> },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetAdminCareEntriesQueryOptions(options)
+  const queryOptions = getGetAdminCareEntriesQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>

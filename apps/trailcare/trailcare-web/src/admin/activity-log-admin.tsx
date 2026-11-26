@@ -1,22 +1,23 @@
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 
-import { useGetAdminCareEntries } from '@plusone/trailcare-api-client'
+import { useGetAdminCareEntriesInfinite } from '@plusone/trailcare-api-client'
 
 import { CARE_TYPE_LABEL } from '../lib/care-types'
 import { formatDateTime, formatTime, formatWeekday } from '../lib/format'
 
-const ACTIVITY_PAGE_SIZE = 20
-
 export function ActivityLogAdmin() {
-  const { data: entries, isLoading, isError } = useGetAdminCareEntries()
+  const { data, fetchNextPage, hasNextPage, isError, isFetchingNextPage, isLoading } = useGetAdminCareEntriesInfinite(
+    undefined,
+    { query: { getNextPageParam: (lastPage) => lastPage.lastCursor } },
+  )
   const [currentPage, setCurrentPage] = useState(0)
 
   if (isLoading) {
     return <p className="hint">Aktivitäten werden geladen…</p>
   }
 
-  if (isError) {
+  if (isError && !data) {
     return (
       <p className="hint" role="alert">
         Aktivitäten konnten nicht geladen werden.
@@ -24,13 +25,31 @@ export function ActivityLogAdmin() {
     )
   }
 
-  if (!entries?.length) {
+  if (!data) {
+    return <p className="hint">Aktivitäten werden geladen…</p>
+  }
+
+  const firstPage = data.pages[0]
+  if (!firstPage.totalCount) {
     return <p className="hint">Es gibt noch keine Aktivitäten.</p>
   }
 
-  const pageCount = Math.ceil(entries.length / ACTIVITY_PAGE_SIZE)
+  const pageCount = Math.ceil(firstPage.totalCount / firstPage.pageSize)
   const pageIndex = Math.min(currentPage, pageCount - 1)
-  const pageEntries = entries.slice(pageIndex * ACTIVITY_PAGE_SIZE, (pageIndex + 1) * ACTIVITY_PAGE_SIZE)
+  const pageEntries = data.pages[pageIndex]?.content ?? []
+
+  const goToNextPage = async () => {
+    const nextPageIndex = pageIndex + 1
+    if (nextPageIndex < data.pages.length) {
+      setCurrentPage(nextPageIndex)
+      return
+    }
+
+    const result = await fetchNextPage()
+    if (result.isSuccess && result.data.pages[nextPageIndex]) {
+      setCurrentPage(nextPageIndex)
+    }
+  }
 
   return (
     <div className="admin-activity-log">
@@ -93,7 +112,13 @@ export function ActivityLogAdmin() {
           <span aria-live="polite">
             Seite {pageIndex + 1} von {pageCount}
           </span>
-          <button type="button" disabled={pageIndex === pageCount - 1} onClick={() => setCurrentPage(pageIndex + 1)}>
+          <button
+            type="button"
+            disabled={
+              pageIndex === pageCount - 1 || (pageIndex === data.pages.length - 1 && !hasNextPage) || isFetchingNextPage
+            }
+            onClick={goToNextPage}
+          >
             Nächste Seite
           </button>
         </nav>

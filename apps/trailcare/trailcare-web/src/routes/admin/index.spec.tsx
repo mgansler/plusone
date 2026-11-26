@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import type { AxiosRequestConfig } from 'axios'
 
-import type { AccessPasswordDto, AdminCareEntryDto } from '@plusone/trailcare-api-client'
+import type { AccessPasswordDto, AdminCareEntryDto, PaginatedAdminCareEntriesDto } from '@plusone/trailcare-api-client'
 import { CareType } from '@plusone/trailcare-api-client'
 
 import { fakeApi, httpError } from '../../test/fake-api'
@@ -27,11 +28,19 @@ const PASSWORDS: Array<AccessPasswordDto> = [
   },
 ]
 
-function setup(areas = AREAS, activityEntries: Array<AdminCareEntryDto> = []) {
+function setup(
+  areas = AREAS,
+  activityEntries: Array<AdminCareEntryDto> | ((cursor?: number) => PaginatedAdminCareEntriesDto) = [],
+) {
   fakeApi
     .on('GET', '/api/auth/session', ADMIN)
     .on('GET', '/api/trail-areas', areas)
-    .on('GET', '/api/admin/care-entries', activityEntries)
+    .on('GET', '/api/admin/care-entries', (config: AxiosRequestConfig) => {
+      const cursor = (config.params as { cursor?: number } | undefined)?.cursor
+      return typeof activityEntries === 'function'
+        ? activityEntries(cursor)
+        : { content: activityEntries, pageSize: 20, totalCount: activityEntries.length }
+    })
     .on('GET', '/api/admin/access-passwords', PASSWORDS)
     .on('GET', '/api/admin/sweep-settings', { sweepGreenMaxDays: 2, sweepYellowMaxDays: 4 })
   return renderApp('/admin')
@@ -116,7 +125,7 @@ describe('admin page', () => {
       expect(rows[2].textContent).toContain('Gefegt')
     })
 
-    it('shows activity entries in pages of 20', async () => {
+    it('fetches activity entries in pages of 20 on demand', async () => {
       const entries = Array.from({ length: 25 }, (_, index): AdminCareEntryDto => ({
         id: index + 1,
         trailId: 1,
@@ -128,7 +137,16 @@ describe('admin page', () => {
         performedBy: `Person ${index + 1}`,
         comment: `Notiz ${index + 1}`,
       }))
-      setup(AREAS, entries)
+      setup(AREAS, (cursor) => {
+        const start = cursor ?? 0
+        const content = entries.slice(start, start + 20)
+        return {
+          content,
+          pageSize: 20,
+          totalCount: entries.length,
+          lastCursor: start + content.length < entries.length ? content[content.length - 1]?.id : undefined,
+        }
+      })
 
       const section = (await screen.findByRole('heading', { name: 'Letzte Aktivitäten' })).closest(
         'section',
@@ -142,16 +160,17 @@ describe('admin page', () => {
 
       fireEvent.click(within(section).getByRole('button', { name: 'Nächste Seite' }))
 
-      expect(within(table).getAllByRole('row')).toHaveLength(6)
+      await waitFor(() => expect(within(table).getAllByRole('row')).toHaveLength(6))
       expect(within(table).getByText('Notiz 21')).toBeTruthy()
       expect(within(table).getByText('Notiz 25')).toBeTruthy()
       expect(within(table).queryByText('Notiz 20')).toBeNull()
       expect(within(section).getByText('Seite 2 von 2')).toBeTruthy()
       expect((within(section).getByRole('button', { name: 'Nächste Seite' }) as HTMLButtonElement).disabled).toBe(true)
+      expect(fakeApi.calls('GET', '/api/admin/care-entries')[1].params).toEqual({ cursor: 20 })
 
       fireEvent.click(within(section).getByRole('button', { name: 'Vorherige Seite' }))
 
-      expect(within(table).getByText('Notiz 1')).toBeTruthy()
+      await waitFor(() => expect(within(table).getByText('Notiz 1')).toBeTruthy())
       expect(within(section).getByText('Seite 1 von 2')).toBeTruthy()
     })
   })

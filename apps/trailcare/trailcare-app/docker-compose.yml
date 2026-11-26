@@ -4,7 +4,7 @@ services:
     restart: on-failure
     environment:
       TZ: 'Europe/Berlin'
-      TRAILCARE_DATABASE_URL: 'file:/usr/trailcare/sqlite/trailcare.db'
+      TRAILCARE_DATABASE_URL: 'file:/usr/trailcare/sqlite/trailcare-local.db'
       TRAILCARE_ADMIN_PASSWORD: ${TRAILCARE_ADMIN_PASSWORD}
       # Only used on the very first start, change it in the admin area afterwards
       TRAILCARE_INITIAL_ACCESS_PASSWORD: ${TRAILCARE_INITIAL_ACCESS_PASSWORD}

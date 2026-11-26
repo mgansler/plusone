@@ -1,5 +1,5 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Post, Put, Res } from '@nestjs/common'
-import { ApiCookieAuth, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger'
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Post, Put, Query, Res } from '@nestjs/common'
+import { ApiCookieAuth, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger'
 import { Response } from 'express'
 
 import { AccessPasswordService } from './access-password.service'
@@ -16,7 +16,7 @@ import {
   UpdateAccessPasswordDto,
 } from './dto/access-password.dto'
 import { CareNeedCategoryDto, CreateCareNeedCategoryDto, UpdateCareNeedCategoryDto } from './dto/care-need-category.dto'
-import { AdminCareEntryDto } from './dto/care-entry.dto'
+import { PaginatedAdminCareEntriesDto } from './dto/care-entry.dto'
 import { BackupInfoDto } from './dto/backup.dto'
 import { SweepSettingsDto } from './dto/sweep-settings.dto'
 import { CreateTrailDto, TrailAreaInputDto, TrailAreaResponseDto, TrailDto, UpdateTrailDto } from './dto/trail.dto'
@@ -37,9 +37,15 @@ export class AdminController {
 
   @Get('care-entries')
   @ApiOperation({ operationId: 'getAdminCareEntries', description: 'Care entries across all trails, newest first' })
-  @ApiOkResponse({ type: [AdminCareEntryDto] })
-  getCareEntries() {
-    return this.careService.listAllEntries()
+  @ApiQuery({
+    name: 'cursor',
+    description: 'ID of the last entry from the previous page',
+    type: Number,
+    required: false,
+  })
+  @ApiOkResponse({ type: PaginatedAdminCareEntriesDto })
+  getCareEntries(@Query('cursor', new ParseIntPipe({ optional: true })) cursor?: number) {
+    return this.careService.listAllEntries(cursor)
   }
 
   @Get('sweep-settings')

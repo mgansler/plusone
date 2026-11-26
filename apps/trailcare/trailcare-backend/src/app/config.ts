@@ -6,6 +6,7 @@ export const TRAILCARE_SECURE_COOKIE = 'TRAILCARE_SECURE_COOKIE'
 export const TRAILCARE_LOGIN_ATTEMPTS_PER_MINUTE = 'TRAILCARE_LOGIN_ATTEMPTS_PER_MINUTE'
 export const TRAILCARE_BACKUP_DIR = 'TRAILCARE_BACKUP_DIR'
 export const TRAILCARE_BACKUP_MAX = 'TRAILCARE_BACKUP_MAX'
+export const TRAILCARE_ADMIN_ACTIVITY_PAGE_SIZE = 'TRAILCARE_ADMIN_ACTIVITY_PAGE_SIZE'
 
 export const configSchema = z.object({
   // Generated and logged on startup when missing
@@ -21,6 +22,8 @@ export const configSchema = z.object({
   [TRAILCARE_BACKUP_DIR]: z.string().min(1).optional(),
   // Maximum number of backup files to keep (oldest are deleted first)
   [TRAILCARE_BACKUP_MAX]: z.coerce.number().int().positive().default(7),
+  // Number of admin activity entries returned per page
+  [TRAILCARE_ADMIN_ACTIVITY_PAGE_SIZE]: z.coerce.number().int().positive().default(20),
 })
 
 export type ValidatedConfig = z.infer<typeof configSchema>

@@ -79,12 +79,27 @@ describe('AdminController', () => {
   })
 
   describe('recent care entries', () => {
-    it('returns all care entries with their trail information', async () => {
-      const entries = [{ id: 1, trailName: 'Klabuster', trailAreaName: 'Heslach' }]
-      careService.listAllEntries.mockResolvedValue(entries)
+    it('returns a page of care entries and forwards the cursor', async () => {
+      const page = {
+        content: [{ id: 1, trailName: 'Klabuster', trailAreaName: 'Heslach' }],
+        pageSize: 20,
+        totalCount: 21,
+      }
+      careService.listAllEntries.mockResolvedValue(page)
 
-      await request(app.getHttpServer()).get('/api/admin/care-entries').set('Cookie', AS_ADMIN).expect(200, entries)
-      expect(careService.listAllEntries).toHaveBeenCalledOnce()
+      await request(app.getHttpServer())
+        .get('/api/admin/care-entries?cursor=20')
+        .set('Cookie', AS_ADMIN)
+        .expect(200, page)
+      expect(careService.listAllEntries).toHaveBeenCalledWith(20)
+    })
+
+    it('rejects a non-numeric cursor', async () => {
+      await request(app.getHttpServer())
+        .get('/api/admin/care-entries?cursor=invalid')
+        .set('Cookie', AS_ADMIN)
+        .expect(400)
+      expect(careService.listAllEntries).not.toHaveBeenCalled()
     })
   })
 

@@ -1,4 +1,5 @@
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
 import { Test } from '@nestjs/testing'
 
 import { CareType, PrismaService } from '@plusone/trailcare-persistence'
@@ -24,18 +25,35 @@ function careEntry(overrides: Record<string, unknown> = {}) {
 
 describe('CareService', () => {
   let service: CareService
+  const config = { get: vi.fn() }
   const prisma = {
     trail: { count: vi.fn() },
-    careEntry: { findMany: vi.fn(), findUnique: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
+    careEntry: {
+      count: vi.fn(),
+      findMany: vi.fn(),
+      findUnique: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+      delete: vi.fn(),
+    },
+    $transaction: vi.fn(),
   }
 
   beforeEach(async () => {
     vi.resetAllMocks()
+    config.get.mockReturnValue(20)
     prisma.trail.count.mockResolvedValue(1)
+    prisma.careEntry.count.mockResolvedValue(0)
+    prisma.careEntry.findMany.mockResolvedValue([])
+    prisma.$transaction.mockImplementation((queries) => Promise.all(queries))
     prisma.careEntry.create.mockImplementation(async ({ data }) => careEntry(data))
     prisma.careEntry.update.mockImplementation(async ({ data }) => careEntry(data))
     const module = await Test.createTestingModule({
-      providers: [CareService, { provide: PrismaService, useValue: prisma }],
+      providers: [
+        CareService,
+        { provide: PrismaService, useValue: prisma },
+        { provide: ConfigService, useValue: config },
+      ],
     }).compile()
     service = module.get(CareService)
   })
@@ -71,17 +89,72 @@ describe('CareService', () => {
           trail: { name: 'Saubuckel', trailArea: { name: 'Heslach' } },
         },
       ])
+      prisma.careEntry.count.mockResolvedValue(2)
 
       const entries = await service.listAllEntries()
 
-      expect(entries).toEqual([
-        expect.objectContaining({ id: 2, trailName: 'Klabuster', trailAreaName: 'Heslach' }),
-        expect.objectContaining({ id: 1, trailName: 'Saubuckel', trailAreaName: 'Heslach' }),
-      ])
+      expect(entries).toEqual({
+        content: [
+          expect.objectContaining({ id: 2, trailName: 'Klabuster', trailAreaName: 'Heslach' }),
+          expect.objectContaining({ id: 1, trailName: 'Saubuckel', trailAreaName: 'Heslach' }),
+        ],
+        pageSize: 20,
+        totalCount: 2,
+        lastCursor: undefined,
+      })
       expect(prisma.careEntry.findMany).toHaveBeenCalledWith({
+        take: 21,
         include: { trail: { select: { name: true, trailArea: { select: { name: true } } } } },
         orderBy: [{ performedAt: 'desc' }, { id: 'desc' }],
       })
+    })
+
+    it('trims the extra row and returns a cursor when another page exists', async () => {
+      prisma.careEntry.findMany.mockResolvedValue(
+        Array.from({ length: 21 }, (_, index) => ({
+          ...careEntry({ id: 40 - index }),
+          trail: { name: 'Klabuster', trailArea: { name: 'Heslach' } },
+        })),
+      )
+      prisma.careEntry.count.mockResolvedValue(25)
+
+      const page = await service.listAllEntries()
+
+      expect(page.content).toHaveLength(20)
+      expect(page).toMatchObject({ pageSize: 20, totalCount: 25, lastCursor: 21 })
+    })
+
+    it('uses the configured page size', async () => {
+      config.get.mockReturnValue(5)
+      prisma.careEntry.findMany.mockResolvedValue(
+        Array.from({ length: 6 }, (_, index) => ({
+          ...careEntry({ id: 40 - index }),
+          trail: { name: 'Klabuster', trailArea: { name: 'Heslach' } },
+        })),
+      )
+
+      const page = await service.listAllEntries()
+
+      expect(page.content).toHaveLength(5)
+      expect(page).toMatchObject({ pageSize: 5, lastCursor: 36 })
+      expect(prisma.careEntry.findMany).toHaveBeenCalledWith(expect.objectContaining({ take: 6 }))
+    })
+
+    it('uses the last entry as the cursor for the next page', async () => {
+      await service.listAllEntries(20)
+
+      expect(prisma.careEntry.findMany).toHaveBeenCalledWith({
+        cursor: { id: 20 },
+        skip: 1,
+        take: 21,
+        include: { trail: { select: { name: true, trailArea: { select: { name: true } } } } },
+        orderBy: [{ performedAt: 'desc' }, { id: 'desc' }],
+      })
+    })
+
+    it('rejects a non-positive cursor', async () => {
+      await expect(service.listAllEntries(0)).rejects.toThrow(BadRequestException)
+      expect(prisma.careEntry.findMany).not.toHaveBeenCalled()
     })
   })
 

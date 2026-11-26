@@ -11,6 +11,10 @@ module.exports = {
           path: './src/custom-axios.ts',
           name: 'customAxiosInstance',
         },
+        query: {
+          useInfinite: true,
+          useInfiniteQueryParam: 'cursor',
+        },
       },
     },
     hooks: {

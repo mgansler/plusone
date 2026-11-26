@@ -1,17 +1,27 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
 
 import { PrismaService, Role } from '@plusone/trailcare-persistence'
 
 import { ActiveSession } from './auth/session.service'
 import { toCareEntryDto, undoableUntil } from './care-entry.mapper'
-import { AdminCareEntryDto, CareEntryDto, CreateCareEntryDto, UpdateCareEntryDto } from './dto/care-entry.dto'
+import {
+  CareEntryDto,
+  CreateCareEntryDto,
+  PaginatedAdminCareEntriesDto,
+  UpdateCareEntryDto,
+} from './dto/care-entry.dto'
+import { TRAILCARE_ADMIN_ACTIVITY_PAGE_SIZE, ValidatedConfig } from './config'
 
 /** Allow some clock skew between phone and server */
 const MAX_FUTURE_MS = 5 * 60 * 1000
 
 @Injectable()
 export class CareService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly config: ConfigService<ValidatedConfig, true>,
+  ) {}
 
   async listEntries(trailId: number, session?: ActiveSession): Promise<Array<CareEntryDto>> {
     await this.requireTrail(trailId)
@@ -22,16 +32,34 @@ export class CareService {
     return entries.map((entry) => toCareEntryDto(entry, session))
   }
 
-  async listAllEntries(): Promise<Array<AdminCareEntryDto>> {
-    const entries = await this.prisma.careEntry.findMany({
-      include: { trail: { select: { name: true, trailArea: { select: { name: true } } } } },
-      orderBy: [{ performedAt: 'desc' }, { id: 'desc' }],
-    })
-    return entries.map((entry) => ({
+  async listAllEntries(cursor?: number): Promise<PaginatedAdminCareEntriesDto> {
+    if (cursor !== undefined && cursor < 1) {
+      throw new BadRequestException('Der Cursor muss eine positive ID sein')
+    }
+
+    const pageSize = this.config.get(TRAILCARE_ADMIN_ACTIVITY_PAGE_SIZE)
+    const [totalCount, entries] = await this.prisma.$transaction([
+      this.prisma.careEntry.count(),
+      this.prisma.careEntry.findMany({
+        ...(cursor === undefined ? {} : { cursor: { id: cursor }, skip: 1 }),
+        take: pageSize + 1,
+        include: { trail: { select: { name: true, trailArea: { select: { name: true } } } } },
+        orderBy: [{ performedAt: 'desc' }, { id: 'desc' }],
+      }),
+    ])
+    const hasMore = entries.length > pageSize
+    const content = entries.slice(0, pageSize).map((entry) => ({
       ...toCareEntryDto(entry),
       trailName: entry.trail.name,
       trailAreaName: entry.trail.trailArea.name,
     }))
+
+    return {
+      content,
+      pageSize,
+      totalCount,
+      lastCursor: hasMore ? content[content.length - 1]?.id : undefined,
+    }
   }
 
   async createEntry(trailId: number, input: CreateCareEntryDto, session: ActiveSession): Promise<CareEntryDto> {

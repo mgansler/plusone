@@ -453,17 +453,24 @@
       "get": {
         "description": "Care entries across all trails, newest first",
         "operationId": "getAdminCareEntries",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "ID of the last entry from the previous page",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/AdminCareEntryDto"
-                  }
+                  "$ref": "#/components/schemas/PaginatedAdminCareEntriesDto"
                 }
               }
             }
@@ -1683,6 +1690,31 @@
           "createdAt",
           "trailName",
           "trailAreaName"
+        ]
+      },
+      "PaginatedAdminCareEntriesDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminCareEntryDto"
+            }
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "totalCount": {
+            "type": "number"
+          },
+          "lastCursor": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "content",
+          "pageSize",
+          "totalCount"
         ]
       },
       "SweepSettingsDto": {
