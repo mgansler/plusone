@@ -62,7 +62,7 @@ describe('trail care', () => {
   })
 
   it('records a fallen tree from yesterday on the trail page', () => {
-    trailRow('Saubuckel').findByText('Saubuckel').click()
+    trailRow('Saubuckel').findByRole('link', { name: 'Saubuckel' }).click()
     cy.findByRole('heading', { name: 'Saubuckel' }).should('be.visible')
 
     cy.findByText('Anderes Datum oder andere Arbeit eintragen').click()
@@ -93,7 +93,7 @@ describe('trail care', () => {
   })
 
   it('sweeps from the trail page', () => {
-    trailRow('Schwälblesklinge').findByText('Schwälblesklinge').click()
+    trailRow('Schwälblesklinge').findByRole('link', { name: 'Schwälblesklinge' }).click()
     cy.findByRole('button', { name: 'Heute gefegt' }).click()
 
     cy.findByRole('img', { name: 'frisch gefegt' }).should('have.text', '0')

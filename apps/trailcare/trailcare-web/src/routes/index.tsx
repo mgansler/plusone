@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 
-import type { TrailDto } from '@plusone/trailcare-api-client'
+import type { TrailAreaDto, TrailDto } from '@plusone/trailcare-api-client'
 import { SweepStatus, useGetTrailAreas } from '@plusone/trailcare-api-client'
 
 import { AppHeader } from '../components/app-header'
@@ -16,6 +16,9 @@ import { trailCount } from '../lib/format'
 import { filterTrailAreas } from '../lib/search'
 import { useSession } from '../lib/session'
 import { useCollapsedAreas } from '../lib/use-collapsed-areas'
+import { useFavoriteTrails } from '../lib/use-favorite-trails'
+
+const FAVORITES_AREA_ID = -1
 
 export const Route = createFileRoute('/')({
   component: HomePage,
@@ -35,9 +38,19 @@ function HomePage() {
   const [isSorting, setIsSorting] = useState(false)
   const areaOrder = useAreaOrder('trailcare-area-order')
   const sortedAreas = useMemo(() => areaOrder.sort(areas ?? []), [areaOrder, areas])
+  const favorites = useFavoriteTrails('trailcare-favorite-trails')
+  const displayAreas = useMemo(() => {
+    const favoriteTrails = sortedAreas
+      .flatMap((area) => area.trails.filter((trail) => favorites.favoriteIds.has(trail.id)))
+      .sort((a, b) => a.name.localeCompare(b.name, 'de'))
+    const favoriteArea: TrailAreaDto | undefined = favoriteTrails.length
+      ? { id: FAVORITES_AREA_ID, name: 'Favoriten', trails: favoriteTrails }
+      : undefined
+    return favoriteArea ? [favoriteArea, ...sortedAreas] : sortedAreas
+  }, [sortedAreas, favorites.favoriteIds])
   const result = useMemo(
-    () => filterTrailAreas(sortedAreas, { query, careNeedsOnly }),
-    [sortedAreas, query, careNeedsOnly],
+    () => filterTrailAreas(displayAreas, { query, careNeedsOnly }),
+    [displayAreas, query, careNeedsOnly],
   )
   const { isCollapsed, toggle } = useCollapsedAreas('trailcare-collapsed-areas')
   const isSearching = query.trim().length > 0
@@ -100,7 +113,7 @@ function HomePage() {
           result.areas.map((area) => {
             // Search results are never hidden in a collapsed area
             const expanded = isSearching || !isCollapsed(area.id)
-            const panelId = `area-${area.id}-trails`
+            const panelId = area.id === FAVORITES_AREA_ID ? 'favorites-trails' : `area-${area.id}-trails`
             return (
               <section key={area.id} className="area">
                 <AreaToggle
@@ -118,7 +131,12 @@ function HomePage() {
                     <ul className="trail-list">
                       {area.trails.map((trail) => (
                         <li key={trail.id}>
-                          <TrailRow trail={trail} matchedAlias={result.matches.get(trail.id)?.matchedAlias} />
+                          <TrailRow
+                            trail={trail}
+                            matchedAlias={result.matches.get(trail.id)?.matchedAlias}
+                            isFavorite={favorites.isFavorite(trail.id)}
+                            onToggleFavorite={() => favorites.toggle(trail.id)}
+                          />
                           {trail.careNeeds && trail.careNeeds.length > 0 && (
                             <CareNeedPreview careNeeds={trail.careNeeds} />
                           )}

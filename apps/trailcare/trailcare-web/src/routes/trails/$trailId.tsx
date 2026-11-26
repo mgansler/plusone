@@ -7,10 +7,11 @@ import { Blaze } from '../../components/blaze'
 import { CareEntryForm } from '../../components/care-entry-form'
 import { CareLog } from '../../components/care-log'
 import { CareNeedChecklist } from '../../components/care-need-checklist'
-import { BackIcon, BroomIcon } from '../../components/icons'
+import { BackIcon, BroomIcon, StarIcon } from '../../components/icons'
 import { errorMessage } from '../../lib/api-error'
 import { sweptLabel } from '../../lib/format'
 import { useSession } from '../../lib/session'
+import { useFavoriteTrails } from '../../lib/use-favorite-trails'
 import { useRecordCare } from '../../lib/use-record-care'
 
 export const Route = createFileRoute('/trails/$trailId')({
@@ -21,6 +22,7 @@ function TrailPage() {
   const trailId = Number(Route.useParams().trailId)
   const { isAdmin, isCareTeamOrAdmin } = useSession()
   const router = useRouter()
+  const favorites = useFavoriteTrails('trailcare-favorite-trails')
   const { data: trail, error } = useGetTrail(trailId)
   const { data: entries } = useGetCareEntries(trailId)
   const { sweepNow, isPending } = useRecordCare(trailId, trail?.name ?? '')
@@ -41,7 +43,18 @@ function TrailPage() {
             <section className="trail-hero" data-status={trail.sweepStatus}>
               <Blaze status={trail.sweepStatus} value={trail.daysSinceSwept ?? '–'} size="large" />
               <div className="trail-hero-text">
-                <h1>{trail.name}</h1>
+                <div className="trail-hero-heading">
+                  <h1>{trail.name}</h1>
+                  <button
+                    type="button"
+                    className="favorite-button trail-hero-favorite-button"
+                    aria-label={`${trail.name} ${favorites.isFavorite(trail.id) ? 'aus Favoriten entfernen' : 'als Favorit markieren'}`}
+                    aria-pressed={favorites.isFavorite(trail.id)}
+                    onClick={() => favorites.toggle(trail.id)}
+                  >
+                    <StarIcon className="favorite-icon" filled={favorites.isFavorite(trail.id)} />
+                  </button>
+                </div>
                 {trail.aliases.length > 0 && <p className="trail-aliases">auch {trail.aliases.join(', ')}</p>}
                 <p className="trail-hero-status">{sweptLabel(trail.daysSinceSwept)}</p>
                 <p className="hint">

@@ -300,16 +300,40 @@ textarea {
 .trail-row {
   display: flex;
   align-items: stretch;
+  position: relative;
+  isolation: isolate;
 }
 
-.trail-row-link {
+.trail-row > .blaze {
+  align-self: center;
+  margin-right: 8px;
+}
+
+.trail-row-content {
   flex: 1;
   min-width: 0;
   display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4px 0;
+}
+
+.trail-row-heading {
+  min-width: 0;
+  display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 12px 0;
+}
+
+.trail-row-link {
+  flex: 0 1 auto;
+  min-width: 0;
   text-decoration: none;
+}
+
+.trail-row-link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
 }
 
 .trail-row-text {
@@ -319,11 +343,14 @@ textarea {
 }
 
 .trail-row-name {
+  display: block;
   font-family: var(--sign);
   font-size: 1.3rem;
   font-weight: 700;
   line-height: 1.15;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .trail-row-alias,
@@ -354,13 +381,54 @@ textarea {
   color: var(--tree);
 }
 
+.favorite-button {
+  flex-shrink: 0;
+  align-self: center;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center end;
+  width: 30px;
+  height: 30px;
+  margin-left: -6px;
+  padding: 0 4px 0 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    transform 120ms ease-out,
+    color 200ms,
+    border-color 200ms;
+}
+
+.favorite-button[aria-pressed='true'] {
+  border-color: var(--status-yellow);
+  color: var(--status-yellow);
+}
+
+.favorite-button:active {
+  transform: scale(0.92);
+}
+
+.favorite-icon {
+  width: 1.3rem;
+  height: 1.3rem;
+  transform: translateY(-1px);
+}
+
 .sweep-button {
   flex-shrink: 0;
   align-self: center;
+  position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
   width: 60px;
   height: 60px;
+  margin-block: 8px;
   margin-left: 8px;
   border: 2px solid var(--line);
   border-radius: 50%;
@@ -420,6 +488,29 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.trail-hero-heading {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.trail-hero-heading h1 {
+  min-width: 0;
+}
+
+.trail-hero-favorite-button {
+  width: 40px;
+  height: 40px;
+  margin-left: 0;
+  padding: 0;
+  place-items: center;
+}
+
+.trail-hero-favorite-button .favorite-icon {
+  width: 2.1rem;
+  height: 2.1rem;
 }
 
 .trail-hero h1 {

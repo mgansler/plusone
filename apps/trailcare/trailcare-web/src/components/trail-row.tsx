@@ -7,11 +7,11 @@ import { relativeDay, sweptLabel } from '../lib/format'
 import { useRecordCare } from '../lib/use-record-care'
 
 import { Blaze } from './blaze'
-import { BroomIcon, CheckIcon } from './icons'
+import { BroomIcon, CheckIcon, StarIcon } from './icons'
 
-type TrailRowProps = { trail: TrailDto; matchedAlias?: string }
+type TrailRowProps = { trail: TrailDto; matchedAlias?: string; isFavorite: boolean; onToggleFavorite: () => void }
 
-export function TrailRow({ trail, matchedAlias }: TrailRowProps) {
+export function TrailRow({ trail, matchedAlias, isFavorite, onToggleFavorite }: TrailRowProps) {
   const { sweepNow, isPending, isSuccess, reset } = useRecordCare(trail.id, trail.name, () =>
     window.setTimeout(reset, 1_500),
   )
@@ -27,10 +27,23 @@ export function TrailRow({ trail, matchedAlias }: TrailRowProps) {
 
   return (
     <div className="trail-row" data-status={trail.sweepStatus} data-just-swept={isSuccess || undefined}>
-      <Link to="/trails/$trailId" params={{ trailId: String(trail.id) }} className="trail-row-link">
-        <Blaze status={trail.sweepStatus} value={trail.daysSinceSwept ?? '–'} />
+      <Blaze status={trail.sweepStatus} value={trail.daysSinceSwept ?? '–'} />
+      <div className="trail-row-content">
+        <div className="trail-row-heading">
+          <button
+            type="button"
+            className="favorite-button"
+            aria-label={`${trail.name} ${isFavorite ? 'aus Favoriten entfernen' : 'als Favorit markieren'}`}
+            aria-pressed={isFavorite}
+            onClick={onToggleFavorite}
+          >
+            <StarIcon className="favorite-icon" filled={isFavorite} />
+          </button>
+          <Link to="/trails/$trailId" params={{ trailId: String(trail.id) }} className="trail-row-link">
+            <span className="trail-row-name">{trail.name}</span>
+          </Link>
+        </div>
         <span className="trail-row-text">
-          <span className="trail-row-name">{trail.name}</span>
           {matchedAlias && <span className="trail-row-alias">auch „{matchedAlias}“</span>}
           <span className="trail-row-meta">
             {sweptLabel(trail.daysSinceSwept)}
@@ -43,8 +56,9 @@ export function TrailRow({ trail, matchedAlias }: TrailRowProps) {
             </span>
           )}
         </span>
-      </Link>
+      </div>
       <button
+        type="button"
         className="sweep-button"
         onClick={sweepNow}
         disabled={isPending}

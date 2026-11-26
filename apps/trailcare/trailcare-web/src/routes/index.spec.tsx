@@ -12,6 +12,14 @@ function row(name: string) {
   return screen.getByText(name).closest('.trail-row') as HTMLElement
 }
 
+function favoritesSection() {
+  const section = screen.getByRole('heading', { name: 'Favoriten' }).closest('section')
+  if (!section) {
+    throw new Error('Favorites area section not found')
+  }
+  return within(section)
+}
+
 describe('trail list', () => {
   beforeEach(() => {
     fakeApi.on('GET', '/api/auth/session', USER).on('GET', '/api/trail-areas', AREAS)
@@ -28,6 +36,70 @@ describe('trail list', () => {
     expect(within(row('Saubuckel')).getByText('Vor 3 Tagen gefegt')).toBeTruthy()
     expect(within(row('Schwälblesklinge')).getByText('Noch nie gefegt')).toBeTruthy()
     expect(within(row('Schwälblesklinge')).getByRole('img').textContent).toBe('–')
+  })
+
+  it('places the favorite toggle beside the trail name, not beside the status or details', async () => {
+    renderApp('/')
+
+    await screen.findByText('Klabuster')
+    const trailRow = row('Klabuster')
+    const nameLink = within(trailRow).getByRole('link', { name: 'Klabuster' })
+    const favoriteButton = within(trailRow).getByRole('button', { name: 'Klabuster als Favorit markieren' })
+
+    expect(nameLink.parentElement?.classList.contains('trail-row-heading')).toBe(true)
+    expect(favoriteButton.parentElement).toBe(nameLink.parentElement)
+    expect(trailRow.firstElementChild?.classList.contains('blaze')).toBe(true)
+  })
+
+  it('navigates to a trail while keeping the favorite button independent', async () => {
+    const { router } = renderApp('/')
+
+    await screen.findByText('Klabuster')
+    const trailRow = row('Klabuster')
+    const nameLink = within(trailRow).getByRole('link', { name: 'Klabuster' })
+    const favoriteButton = within(trailRow).getByRole('button', { name: 'Klabuster als Favorit markieren' })
+
+    fireEvent.click(favoriteButton)
+    expect(router.state.location.pathname).toBe('/')
+    expect(favoriteButton.getAttribute('aria-pressed')).toBe('true')
+
+    fireEvent.click(nameLink)
+    await waitFor(() => expect(router.state.location.pathname).toBe(nameLink.getAttribute('href')))
+  })
+
+  it('marks trails as favorites and shows the saved trails in a virtual area first', async () => {
+    const { unmount } = renderApp('/')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Klabuster als Favorit markieren' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Jojo als Favorit markieren' }))
+
+    expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
+      'Favoriten',
+      'Heslach',
+      'Solitude',
+    ])
+    expect(favoritesSection().getByText('Klabuster')).toBeTruthy()
+    expect(favoritesSection().getByText('Jojo')).toBeTruthy()
+    expect(
+      favoritesSection()
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Jojo', 'Klabuster'])
+    expect(localStorage.getItem('trailcare-favorite-trails')).toBe('[1,4]')
+
+    unmount()
+    renderApp('/')
+
+    await screen.findByRole('heading', { name: 'Favoriten' })
+    const removeFavorite = favoritesSection().getByRole('button', { name: 'Klabuster aus Favoriten entfernen' })
+    expect(removeFavorite.getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(removeFavorite)
+    expect(screen.queryByRole('heading', { name: 'Favoriten' })).toBeTruthy()
+    expect(localStorage.getItem('trailcare-favorite-trails')).toBe('[4]')
+
+    fireEvent.click(favoritesSection().getByRole('button', { name: 'Jojo aus Favoriten entfernen' }))
+    expect(screen.queryByRole('heading', { name: 'Favoriten' })).toBeNull()
+    expect(localStorage.getItem('trailcare-favorite-trails')).toBeNull()
   })
 
   it('highlights the latest work if it was not sweeping', async () => {

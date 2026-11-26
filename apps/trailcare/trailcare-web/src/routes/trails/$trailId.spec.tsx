@@ -58,6 +58,22 @@ describe('trail page', () => {
     expect(within(items[0]).getByText('Do., 29. Okt. 2026')).toBeTruthy()
   })
 
+  it('shows and toggles the favorite status beside the trail name', async () => {
+    localStorage.setItem('trailcare-favorite-trails', '[4]')
+    setup()
+
+    const favoriteButton = await screen.findByRole('button', { name: 'Jojo aus Favoriten entfernen' })
+    expect(favoriteButton.getAttribute('aria-pressed')).toBe('true')
+    expect(favoriteButton.parentElement?.classList.contains('trail-hero-heading')).toBe(true)
+
+    fireEvent.click(favoriteButton)
+
+    expect(screen.getByRole('button', { name: 'Jojo als Favorit markieren' }).getAttribute('aria-pressed')).toBe(
+      'false',
+    )
+    expect(localStorage.getItem('trailcare-favorite-trails')).toBeNull()
+  })
+
   it('invites to add the first entry', async () => {
     setup(USER, [])
     expect(await screen.findByText('Noch keine Einträge. Trag ein, was du am Trail gemacht hast.')).toBeTruthy()
