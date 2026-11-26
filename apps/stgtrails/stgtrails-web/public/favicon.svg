@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="15" fill="#173b36" />
+  <circle cx="17" cy="19" r="6" fill="#f6c85f" />
+  <defs>
+    <clipPath id="mountain">
+      <path d="M4 47 20 29l8 9 14-21 18 24v19H4z" />
+    </clipPath>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M52 5v5" stroke="#173b36" stroke-width="3.5" />
+    <path d="M52 5v5" stroke="#dce8d5" stroke-width="1.5" />
+    <path d="M52 17v21" stroke="#173b36" stroke-width="4" />
+    <path d="M52 17v21" stroke="#8ecbd3" stroke-width="1.5" />
+    <path
+      d="M47 11c0-2.5 2.2-4 5-4s5 1.5 5 4v2.5c0 2.5-2.2 4-5 4s-5-1.5-5-4z"
+      fill="#8ecbd3"
+      stroke="#173b36"
+      stroke-width="1.5"
+    />
+    <path d="M48 13.5h8" stroke="#dce8d5" stroke-width="1" />
+    <path d="M49 38h6" stroke="#173b36" stroke-width="1.5" />
+  </g>
+  <path d="M4 47 20 29l8 9 14-21 18 24v19H4z" fill="#dce8d5" />
+  <g clip-path="url(#mountain)" fill="none" stroke="#afc7b5" stroke-width="1.5" opacity=".8">
+    <path d="M7 48c8-8 14-8 20-3s13 3 21-7" />
+    <path d="M8 55c8-6 14-6 20-2s12 2 22-5" />
+  </g>
+  <path
+    d="M42 18c-6 5 6 8-3 13s5 7-2 13-1 7-2 14"
+    fill="none"
+    stroke="#173b36"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="6"
+  />
+  <path
+    d="M42 18c-6 5 6 8-3 13s5 7-2 13-1 7-2 14"
+    fill="none"
+    stroke="#f0784a"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="3.5"
+  />
+  <circle cx="42" cy="18" r="3" fill="#f0784a" stroke="#173b36" stroke-width="1.5" />
+</svg>
