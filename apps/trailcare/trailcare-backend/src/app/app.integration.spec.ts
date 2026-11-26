@@ -26,7 +26,7 @@ describe('Trailcare API', () => {
 
   beforeAll(async () => {
     directory = mkdtempSync(join(tmpdir(), 'trailcare-'))
-    process.env.TRAILCARE_DATABASE_URL = `file:${join(directory, 'trailcare-local.db')}`
+    process.env.TRAILCARE_DATABASE_URL = `file:${join(directory, 'trailcare.db')}`
     process.env[TRAILCARE_ADMIN_PASSWORD] = ADMIN_PASSWORD
     process.env[TRAILCARE_INITIAL_ACCESS_PASSWORD] = USER_PASSWORD
 
