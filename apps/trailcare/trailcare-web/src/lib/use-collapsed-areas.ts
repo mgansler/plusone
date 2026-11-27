@@ -1,15 +1,19 @@
 import { useCallback, useState } from 'react'
 
-function readIds(key: string): Set<number> {
+type Id = number | string
+
+function readIds(key: string): Set<Id> {
   try {
     const ids: unknown = JSON.parse(localStorage.getItem(key) ?? '[]')
-    return new Set(Array.isArray(ids) ? ids.filter((id): id is number => typeof id === 'number') : [])
+    return new Set(
+      Array.isArray(ids) ? ids.filter((id): id is Id => typeof id === 'number' || typeof id === 'string') : [],
+    )
   } catch {
     return new Set()
   }
 }
 
-function storeIds(key: string, ids: Set<number>) {
+function storeIds(key: string, ids: Set<Id>) {
   try {
     localStorage.setItem(key, JSON.stringify([...ids]))
   } catch {
@@ -17,16 +21,16 @@ function storeIds(key: string, ids: Set<number>) {
   }
 }
 
-/** Which trail areas are collapsed, remembered per device under the given key */
+/** Which IDs are collapsed, remembered per device under the given key */
 export function useCollapsedAreas(storageKey: string) {
   const [collapsed, setCollapsed] = useState(() => readIds(storageKey))
 
   const toggle = useCallback(
-    (areaId: number) => {
+    (id: Id) => {
       setCollapsed((current) => {
         const next = new Set(current)
-        if (!next.delete(areaId)) {
-          next.add(areaId)
+        if (!next.delete(id)) {
+          next.add(id)
         }
         storeIds(storageKey, next)
         return next
@@ -35,7 +39,7 @@ export function useCollapsedAreas(storageKey: string) {
     [storageKey],
   )
 
-  const isCollapsed = useCallback((areaId: number) => collapsed.has(areaId), [collapsed])
+  const isCollapsed = useCallback((id: Id) => collapsed.has(id), [collapsed])
 
   return { isCollapsed, toggle }
 }

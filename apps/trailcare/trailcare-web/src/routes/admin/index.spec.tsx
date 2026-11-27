@@ -56,6 +56,10 @@ function passwordItem(label: string) {
 
 describe('admin page', () => {
   describe('collapsible sections', () => {
+    beforeEach(() => {
+      localStorage.removeItem('trailcare-admin-collapsed-sections')
+    })
+
     it('collapses and expands admin sections independently', async () => {
       setup()
 
@@ -76,6 +80,21 @@ describe('admin page', () => {
       fireEvent.click(activityToggle)
       expect(activityToggle.getAttribute('aria-expanded')).toBe('true')
       expect(await within(activitySection).findByText('Es gibt noch keine Aktivitäten.')).toBeTruthy()
+    })
+
+    it('remembers collapsed sections after remounting', async () => {
+      const { unmount } = setup()
+      const activityToggle = await screen.findByRole('button', { name: 'Letzte Aktivitäten' })
+
+      fireEvent.click(activityToggle)
+      expect(localStorage.getItem('trailcare-admin-collapsed-sections')).toBe(JSON.stringify(['activity-log']))
+
+      unmount()
+      setup()
+
+      const restoredToggle = await screen.findByRole('button', { name: 'Letzte Aktivitäten' })
+      expect(restoredToggle.getAttribute('aria-expanded')).toBe('false')
+      expect(screen.queryByText('Es gibt noch keine Aktivitäten.')).toBeNull()
     })
   })
 

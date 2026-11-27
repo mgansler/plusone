@@ -24,7 +24,10 @@ function AdminPage() {
   const { data: areas } = useGetTrailAreas()
   const [query, setQuery] = useState('')
   const result = useMemo(() => filterTrailAreas(areas ?? [], { query }), [areas, query])
-  const { isCollapsed, toggle } = useCollapsedAreas('trailcare-admin-collapsed-areas')
+  const { isCollapsed: isAreaCollapsed, toggle: toggleArea } = useCollapsedAreas('trailcare-admin-collapsed-areas')
+  const { isCollapsed: isSectionCollapsed, toggle: toggleSection } = useCollapsedAreas(
+    'trailcare-admin-collapsed-sections',
+  )
   const isSearching = query.trim().length > 0
   const router = useRouter()
 
@@ -38,11 +41,21 @@ function AdminPage() {
     <div className="page">
       <AppHeader back={back} title="Verwaltung" />
       <main className="content admin-content">
-        <AdminSection id="activity-log" title="Letzte Aktivitäten">
+        <AdminSection
+          id="activity-log"
+          title="Letzte Aktivitäten"
+          expanded={!isSectionCollapsed('activity-log')}
+          onToggle={() => toggleSection('activity-log')}
+        >
           <ActivityLogAdmin />
         </AdminSection>
 
-        <AdminSection id="trail-areas" title="Trailgebiete und Trails">
+        <AdminSection
+          id="trail-areas"
+          title="Trailgebiete und Trails"
+          expanded={!isSectionCollapsed('trail-areas')}
+          onToggle={() => toggleSection('trail-areas')}
+        >
           {areas && areas.length > 0 && (
             <SearchField
               value={query}
@@ -62,27 +75,47 @@ function AdminPage() {
                 key={area.id}
                 area={area}
                 visibleTrails={visible.trails}
-                expanded={isSearching || !isCollapsed(area.id)}
-                onToggle={isSearching ? undefined : () => toggle(area.id)}
+                expanded={isSearching || !isAreaCollapsed(area.id)}
+                onToggle={isSearching ? undefined : () => toggleArea(area.id)}
               />
             )
           })}
           {!isSearching && <CreateTrailAreaForm />}
         </AdminSection>
 
-        <AdminSection id="sweep-settings" title="Ampel für alle Trails">
+        <AdminSection
+          id="sweep-settings"
+          title="Ampel für alle Trails"
+          expanded={!isSectionCollapsed('sweep-settings')}
+          onToggle={() => toggleSection('sweep-settings')}
+        >
           <SweepSettingsAdmin />
         </AdminSection>
 
-        <AdminSection id="access-passwords" title="Zugangspasswörter">
+        <AdminSection
+          id="access-passwords"
+          title="Zugangspasswörter"
+          expanded={!isSectionCollapsed('access-passwords')}
+          onToggle={() => toggleSection('access-passwords')}
+        >
           <AccessPasswordAdmin />
         </AdminSection>
 
-        <AdminSection id="care-need-categories" title="Pflegebedarf-Kategorien">
+        <AdminSection
+          id="care-need-categories"
+          title="Pflegebedarf-Kategorien"
+          expanded={!isSectionCollapsed('care-need-categories')}
+          onToggle={() => toggleSection('care-need-categories')}
+        >
           <CareNeedCategoryAdmin />
         </AdminSection>
 
-        <AdminSection id="database-backups" title="Datenbank-Backups">
+        <AdminSection
+          id="database-backups"
+          title="Datenbank-Backups"
+          expanded={!isSectionCollapsed('database-backups')}
+          onToggle={() => toggleSection('database-backups')}
+        >
           <BackupAdmin />
         </AdminSection>
       </main>
