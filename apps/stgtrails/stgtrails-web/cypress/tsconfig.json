@@ -5,7 +5,7 @@
     "outDir": "../../../dist/out-tsc",
     "module": "commonjs",
     "moduleResolution": "node",
-    "types": ["cypress", "node", "@testing-library/cypress"],
+    "types": ["cypress", "node", "@testing-library/cypress", "vite/client"],
     "sourceMap": false,
     "ignoreDeprecations": "6.0"
   },

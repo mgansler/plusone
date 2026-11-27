@@ -332,6 +332,10 @@ Cypress Component Testing für Frontend-Komponenten (`*.cy.tsx`).
 - `config.ts` mit Zod-Schema für Validierung
 - `requireEnv()` für erforderliche Variablen
 
+### 8.5 Commit-Nachrichten
+
+- Commit-Nachrichten sind immer auf Englisch zu verfassen, unabhängig von der Sprache der Unterhaltung.
+
 ## 9. Wichtige Nx-Commands
 
 ### Backend
