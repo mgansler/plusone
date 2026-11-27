@@ -108,6 +108,7 @@ export const GetWeatherDataForTrailAreaResponseItem = zod.strictObject({
   time: zod.iso.datetime({ offset: true }),
   temperature2m: zod.number(),
   rain: zod.number(),
+  snowfall: zod.number(),
   soilMoisture0To1cm: zod.number(),
   soilMoisture1To3cm: zod.number(),
   soilMoisture3To9cm: zod.number(),

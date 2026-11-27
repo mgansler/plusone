@@ -131,6 +131,7 @@ export interface WeatherDataResponseDto {
   time: string
   temperature2m: number
   rain: number
+  snowfall: number
   soilMoisture0To1cm: number
   soilMoisture1To3cm: number
   soilMoisture3To9cm: number

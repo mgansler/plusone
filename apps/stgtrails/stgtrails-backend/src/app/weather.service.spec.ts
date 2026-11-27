@@ -21,6 +21,7 @@ describe('WeatherService', () => {
               findMany: vi.fn().mockResolvedValue([{ id: 1, name: 'TrailAreaOne', latitude: 1, longitude: 2 }]),
             },
             weatherData: {
+              findMany: vi.fn(),
               upsert: vi.fn(),
             },
             $transaction: vi.fn(),
@@ -51,6 +52,32 @@ describe('WeatherService', () => {
     weatherService = moduleRef.get<WeatherService, WeatherService>(WeatherService)
     prismaService = moduleRef.get<PrismaService, PrismaService>(PrismaService)
     weatherApiService = moduleRef.get<WeatherApiService, WeatherApiService>(WeatherApiService)
+  })
+
+  describe('getWeatherDataForTrailArea', () => {
+    it('should return snowfall separately from rain', async () => {
+      const weatherData = [
+        {
+          time: new Date(1_000),
+          rain: 1,
+          snowfall: 0.5,
+          temperature2m: 10,
+          soilMoisture0To1cm: 0.2,
+          soilMoisture1To3cm: 0.3,
+          soilMoisture3To9cm: 0.4,
+          soilMoisture9To27cm: 0.5,
+          soilTemperature0cm: -0.1,
+          soilTemperature6cm: -1,
+          windGusts10m: 30,
+        },
+      ]
+      vi.mocked(prismaService.weatherData.findMany).mockResolvedValue(weatherData as never)
+
+      await expect(weatherService.getWeatherDataForTrailArea(1, 24, 0)).resolves.toEqual(weatherData)
+      expect(prismaService.weatherData.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ select: expect.objectContaining({ snowfall: true }) }),
+      )
+    })
   })
 
   describe('updateWeatherForecast', () => {

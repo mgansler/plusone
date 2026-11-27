@@ -11,6 +11,9 @@ export class WeatherDataResponseDto {
   rain: number
 
   @ApiProperty()
+  snowfall: number
+
+  @ApiProperty()
   soilMoisture0To1cm: number
 
   @ApiProperty()

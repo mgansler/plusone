@@ -28,6 +28,7 @@ export class WeatherService {
           select: {
             time: true,
             rain: true,
+            snowfall: true,
             temperature2m: true,
             soilMoisture0To1cm: true,
             soilMoisture1To3cm: true,

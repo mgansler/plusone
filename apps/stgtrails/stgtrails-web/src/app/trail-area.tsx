@@ -47,13 +47,19 @@ export function TrailArea({ trailAreaId, threshold = 0.3, hours }: Readonly<Trai
     return <div>{t(['app.noData'])}</div>
   }
 
-  const rainPast24h = weather.reduce((previousValue, currentValue) => {
-    const currentTs = new Date(currentValue.time)
-    if (currentTs.valueOf() <= now && currentTs.valueOf() >= now - 24 * 60 * 60 * 1_000) {
-      return previousValue + currentValue.rain
-    }
-    return previousValue
-  }, 0)
+  const precipitationPast24h = weather.reduce(
+    (previousValue, currentValue) => {
+      const currentTs = new Date(currentValue.time)
+      if (currentTs.valueOf() <= now && currentTs.valueOf() >= now - 24 * 60 * 60 * 1_000) {
+        return {
+          rain: previousValue.rain + currentValue.rain,
+          snowfall: previousValue.snowfall + currentValue.snowfall,
+        }
+      }
+      return previousValue
+    },
+    { rain: 0, snowfall: 0 },
+  )
 
   return (
     <>
@@ -65,7 +71,10 @@ export function TrailArea({ trailAreaId, threshold = 0.3, hours }: Readonly<Trai
         </ul>
       ) : null}
 
-      <div style={{ marginLeft: '5px' }}>{t(['rainPast24h'], { amount: rainPast24h.toFixed(1) })}</div>
+      <div style={{ marginLeft: '5px' }}>{t(['rainPast24h'], { amount: precipitationPast24h.rain.toFixed(1) })}</div>
+      <div style={{ marginLeft: '5px' }}>
+        {t(['snowfallPast24h'], { amount: precipitationPast24h.snowfall.toFixed(1) })}
+      </div>
 
       {isDesktop ? (
         <DesktopView threshold={threshold} weather={weather} sunriseSunset={sunriseSunset} key={weather.length} />
