@@ -11366,13 +11366,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/passport-jwt@npm:4.0.1":
-  version: 4.0.1
-  resolution: "@types/passport-jwt@npm:4.0.1"
+"@types/passport-jwt@npm:4.0.2":
+  version: 4.0.2
+  resolution: "@types/passport-jwt@npm:4.0.2"
   dependencies:
     "@types/jsonwebtoken": "npm:*"
     "@types/passport-strategy": "npm:*"
-  checksum: 10c0/0ced0eaa7bb379d674821108d9bc6758223f1a5f2b9790ec78d3eaaccce6a58a424cf8ed22b53d813740ec53d929e21d92cf794ef0fb30c732866750763c0d7a
+  checksum: 10c0/33bc859e6db83faace50454cf45f7fba4ef6d0dd958b3628842014957ba6513876e2fa87f4db24a723529ce6afaa0d8be0e8fe2df3799d48668f215ebb8520a7
   languageName: node
   linkType: hard
 
@@ -11465,12 +11465,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/react@npm:19.3.0":
-  version: 19.3.0
-  resolution: "@types/react@npm:19.3.0"
+"@types/react@npm:19.3.1":
+  version: 19.3.1
+  resolution: "@types/react@npm:19.3.1"
   dependencies:
     csstype: "npm:^3.2.2"
-  checksum: 10c0/fbcabf303f935ca9f36ed2dcf81751cf84744098c5a683c8a62a0fa7edd31714b48d5c46b12fd0014f7f2dfe4d9ec6de428a850748eec719a70294e51029551b
+  checksum: 10c0/c008307c9e11bdf69d81073fb1814169ee8373193fc09e7582663ee8c66afb1d3572de2cd5b7a23a7077f66ad0a7114a116579d908f62b3d11aed579c2a5ceaa
   languageName: node
   linkType: hard
 
@@ -19116,9 +19116,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"i18next-cli@npm:1.94.3":
-  version: 1.94.3
-  resolution: "i18next-cli@npm:1.94.3"
+"i18next-cli@npm:1.95.2":
+  version: 1.95.2
+  resolution: "i18next-cli@npm:1.95.2"
   dependencies:
     "@croct/json5-parser": "npm:^0.2.2"
     "@formatjs/icu-messageformat-parser": "npm:3.5.23"
@@ -19144,7 +19144,7 @@ __metadata:
     yocto-spinner: "npm:^1.2.2"
   bin:
     i18next-cli: dist/esm/cli.js
-  checksum: 10c0/dcce704bcca60037ecacaf9e4063352b485202e8595046fb44c7ef0c217827b760025be427d00874cabec1e3ba8042dfde67c420febb277209610f80b1c5993f
+  checksum: 10c0/a23859ad93341f144010f47a02bdb25fdc7f056bf32fef992020ffc7484290f84af6ce7e045008231d8e1aa1e778dbf17b1dc620631d7e892c4020752a78750c
   languageName: node
   linkType: hard
 
@@ -19181,15 +19181,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"i18next@npm:27.2.6":
-  version: 27.2.6
-  resolution: "i18next@npm:27.2.6"
+"i18next@npm:27.2.7":
+  version: 27.2.7
+  resolution: "i18next@npm:27.2.7"
   peerDependencies:
     typescript: ^5 || ^6 || ^7
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: 10c0/3b6355b61219ba78899f53b312be51197bbac6510b691eced43d0366a8b7d97d9b7a729ff66b2678dafabc6f9e5508a99441be1e4b214a1c75bcf1d69d8610ba
+  checksum: 10c0/a6b3348db290dc74070f8862d927aaa63b0b192d470fed27ec170e5487c7b2a37e70eaa7e0e2ae0d4f2cf2df2e5c608db657165a2ed4b47f793aef646c519126
   languageName: node
   linkType: hard
 
@@ -19996,10 +19996,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"isbot@npm:5.2.3":
-  version: 5.2.3
-  resolution: "isbot@npm:5.2.3"
-  checksum: 10c0/41f50ca62a91325731e781cc2d68a151953e50acaf0311f6a495603ec29ceb7bfe181278463c154022e9430ccf1567453714d7ded2c5d09f9cb56b63ca610a61
+"isbot@npm:5.2.4":
+  version: 5.2.4
+  resolution: "isbot@npm:5.2.4"
+  checksum: 10c0/b117f48d3260c722e39477060004e71f452963fc03a37b94ba49d07e1bd87a0e33d3fb43ff2ca12d05c0aa347fd3ac7ab08a75a79da87558462d8da1393ee6c5
   languageName: node
   linkType: hard
 
@@ -24321,9 +24321,9 @@ __metadata:
     "@types/lodash": "npm:4.17.27"
     "@types/node": "npm:24.19.2"
     "@types/passport-http": "npm:0.3.11"
-    "@types/passport-jwt": "npm:4.0.1"
+    "@types/passport-jwt": "npm:4.0.2"
     "@types/passport-local": "npm:1.0.38"
-    "@types/react": "npm:19.3.0"
+    "@types/react": "npm:19.3.1"
     "@types/react-dom": "npm:19.3.0"
     "@types/supertest": "npm:7.2.1"
     "@typescript-eslint/rule-tester": "npm:8.74.0"
@@ -24358,11 +24358,11 @@ __metadata:
     graphql: "npm:17.1.0"
     happy-dom: "npm:21.0.4"
     husky: "npm:9.1.7"
-    i18next: "npm:27.2.6"
+    i18next: "npm:27.2.7"
     i18next-browser-languagedetector: "npm:8.3.1"
-    i18next-cli: "npm:1.94.3"
+    i18next-cli: "npm:1.95.2"
     i18next-http-backend: "npm:4.1.1"
-    isbot: "npm:5.2.3"
+    isbot: "npm:5.2.4"
     isomorphic-fetch: "npm:3.0.0"
     jest: "npm:30.5.2"
     jest-environment-node: "npm:30.5.2"
@@ -24393,7 +24393,7 @@ __metadata:
     react-error-boundary: "npm:6.1.6"
     react-hook-form: "npm:7.92.0"
     react-i18next: "npm:18.0.3"
-    react-router-dom: "npm:7.18.6"
+    react-router-dom: "npm:7.18.7"
     reflect-metadata: "npm:0.2.2"
     rss-parser: "npm:3.13.0"
     rxjs: "npm:7.8.2"
@@ -25426,31 +25426,34 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-router-dom@npm:7.18.6":
-  version: 7.18.6
-  resolution: "react-router-dom@npm:7.18.6"
+"react-router-dom@npm:7.18.7":
+  version: 7.18.7
+  resolution: "react-router-dom@npm:7.18.7"
   dependencies:
-    react-router: "npm:7.18.6"
+    react-router: "npm:7.18.7"
   peerDependencies:
     react: ">=18"
     react-dom: ">=18"
-  checksum: 10c0/6a564a97e4bbd5278673c7fa4fd8c66722abecc783bd57fd41a3bde7585b3312ead7cb31ba5cf8fc6e0e5989791e3c01ab40f7d92c96706db48559983871a202
+  checksum: 10c0/3fab30eca16a629d379c166d51f541fd710facc38a344931dd4ee9889f47100fe011a34a10eec00d6f39eb3a9b7a21beeea541896597311cba28d31a4480d077
   languageName: node
   linkType: hard
 
-"react-router@npm:7.18.6":
-  version: 7.18.6
-  resolution: "react-router@npm:7.18.6"
+"react-router@npm:7.18.7":
+  version: 7.18.7
+  resolution: "react-router@npm:7.18.7"
   dependencies:
     cookie: "npm:^1.0.1"
     set-cookie-parser: "npm:^2.6.0"
   peerDependencies:
+    "@types/react": ">=18"
     react: ">=18"
     react-dom: ">=18"
   peerDependenciesMeta:
+    "@types/react":
+      optional: true
     react-dom:
       optional: true
-  checksum: 10c0/1227a7fc566f47799a2f157213e07dcafff584b08454ec46c74ff05babe3c2adf10c25701ce546141be1b328675b658312af3ae6dcca5c551ee9a5c88732067c
+  checksum: 10c0/6c7010ae75e15d55c663921f7e7083ec2bbb4859d70158f11e24f28f97132317abf9aaa4a2545b34da35623ee26a67f0367016c1d10a9c261f5c7ae518e352d0
   languageName: node
   linkType: hard
 
