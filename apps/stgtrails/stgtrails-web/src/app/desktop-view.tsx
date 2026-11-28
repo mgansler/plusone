@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import type { SunriseSunsetResponseDto, WeatherDataResponseDto } from '@plusone/stgtrails-api-client'
 
@@ -19,6 +20,7 @@ type DesktopViewProps = {
 }
 
 export function DesktopView({ weather, sunriseSunset, threshold }: Readonly<DesktopViewProps>) {
+  const { t } = useTranslation()
   const isDesktop = useIsDesktop()
   const [sliderIndex, setSliderIndex] = useState<number>(() =>
     Math.min(
@@ -26,11 +28,12 @@ export function DesktopView({ weather, sunriseSunset, threshold }: Readonly<Desk
       Math.ceil(getXForTimestamp(Date.now(), weather, isDesktop) / (getChartWidth(isDesktop) / weather.length)) - 1,
     ),
   )
+  const selectedHour = new Date(weather[sliderIndex].time).getHours().toString().padStart(2, '0')
 
   return (
     <Fragment>
       <svg
-        style={{ width: '100%', height: 'auto', maxHeight: 1000 }}
+        style={{ width: '100%', height: 'auto', maxHeight: 1000, fontFamily: 'Inter, sans-serif' }}
         viewBox={`0 0 ${getChartWidth(isDesktop)} ${getChartHeight(isDesktop)}`}
         xmlns={'http://www.w3.org/2000/svg'}
       >
@@ -53,14 +56,18 @@ export function DesktopView({ weather, sunriseSunset, threshold }: Readonly<Desk
         />
       </svg>
 
-      <input
-        type="range"
-        style={{ width: '100%' }}
-        min={0}
-        max={weather.length - 1}
-        value={sliderIndex}
-        onChange={(event) => setSliderIndex(event.currentTarget.valueAsNumber)}
-      />
+      <label className="chart-time-control">
+        <span>{t(['app.selectedHour'], { hour: `${selectedHour}:00` })}</span>
+        <input
+          type="range"
+          aria-label={t(['app.chartTime'])}
+          style={{ width: '100%' }}
+          min={0}
+          max={weather.length - 1}
+          value={sliderIndex}
+          onChange={(event) => setSliderIndex(event.currentTarget.valueAsNumber)}
+        />
+      </label>
     </Fragment>
   )
 }

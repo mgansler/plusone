@@ -32,7 +32,9 @@ export function Frame({ timestamps, sunriseSunset }: Readonly<FrameProps>) {
         y={0}
         width={getChartWidth(isDesktop)}
         height={getChartHeight(isDesktop)}
-        stroke={'black'}
+        stroke={'#dce5e0'}
+        strokeWidth={1}
+        rx={8}
         fill={'none'}
       />
 
@@ -41,15 +43,18 @@ export function Frame({ timestamps, sunriseSunset }: Readonly<FrameProps>) {
           .filter((datetime) => datetime.getHours() === 0)
           .map((datetime) => {
             const x = getXForTimestamp(datetime, timestamps[0], timestamps[timestamps.length - 1], isDesktop)
+
             return (
               <Fragment key={datetime.toLocaleDateString()}>
-                <text x={x + 5} y={20}>
+                <text x={x + 8} y={20} fill={'#52645b'} fontSize={13} fontWeight={600}>
                   {t([WEEKDAYS[datetime.getDay()]])}, {datetime.toLocaleDateString()}
                 </text>
-                <text x={x + 5} y={36}>
+                <text x={x + 8} y={37} fill={'#829087'} fontSize={11}>
                   {getSunsetString(t, datetime, sunriseSunset)}
                 </text>
-                <line stroke={'black'} x1={x} x2={x} y1={0} y2={getChartHeight(isDesktop)} />
+                {x > 0 && x < getChartWidth(isDesktop) ? (
+                  <line stroke={'#e4ebe7'} strokeWidth={1} x1={x} x2={x} y1={0} y2={getChartHeight(isDesktop)} />
+                ) : null}
               </Fragment>
             )
           }) as ReactNode

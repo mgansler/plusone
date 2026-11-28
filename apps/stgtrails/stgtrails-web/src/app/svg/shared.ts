@@ -17,6 +17,24 @@ export const WEEKDAYS = [
   'svg.weekdays.saturday',
 ]
 
+export const CHART_COLORS = {
+  moisture: '#3f7f74',
+  moistureThreshold: '#91a99f',
+  soilTemperature: '#b87556',
+  temperatureThreshold: '#c4a18c',
+  rain: '#568da4',
+  selectedRain: '#34758d',
+  snowfall: '#c1dce5',
+  selectedSnowfall: '#8db9c8',
+  now: '#82919a',
+  slider: '#54796f',
+} as const
+
+export function isReferenceMarkerTime(timestamp: string): boolean {
+  const hour = new Date(timestamp).getHours()
+  return hour === 6 || hour === 12 || hour === 18
+}
+
 export function getXForTimestamp(ts: number, weather: Array<WeatherDataResponseDto>, isDesktop: boolean): number {
   const firstTs = new Date(weather[0].time)
   const lastTs = new Date(weather[weather.length - 1].time)

@@ -69,14 +69,23 @@ export function MobileView({ weather, sunriseSunset, threshold }: Readonly<Mobil
   }
 
   useEffect(() => {
-    if (svgContainerRef.current) {
+    const updateSvgContainerSize = () => {
+      const svgContainer = svgContainerRef.current
+      if (!svgContainer) {
+        return
+      }
+
       // @ts-expect-error global var
       window.__stgtrails = {
-        svgHeight: svgContainerRef.current.clientHeight,
-        svgWidth: svgContainerRef.current.clientWidth,
+        svgHeight: svgContainer.clientHeight,
+        svgWidth: svgContainer.clientWidth,
       }
-      setSvgContainerHeight(svgContainerRef.current.clientHeight)
+      setSvgContainerHeight(svgContainer.clientHeight)
     }
+
+    updateSvgContainerSize()
+    window.addEventListener('resize', updateSvgContainerSize)
+    return () => window.removeEventListener('resize', updateSvgContainerSize)
   }, [])
 
   const { handleTouchStart, handleTouchEnd } = useSwipeLeftRight(handlePrev, handleNext)
@@ -90,14 +99,17 @@ export function MobileView({ weather, sunriseSunset, threshold }: Readonly<Mobil
       </div>
 
       <div className="controls">
-        <input
-          type="range"
-          style={{ width: '100%' }}
-          min={0}
-          max={23}
-          value={sliderIndex}
-          onChange={(event) => setSliderIndex(event.currentTarget.valueAsNumber)}
-        />
+        <label className="mobile-time-control">
+          <span>{t(['app.selectedHour'], { hour: `${sliderIndex.toString().padStart(2, '0')}:00` })}</span>
+          <input
+            type="range"
+            aria-label={t(['app.chartTime'])}
+            min={0}
+            max={23}
+            value={sliderIndex}
+            onChange={(event) => setSliderIndex(event.currentTarget.valueAsNumber)}
+          />
+        </label>
 
         <div className={'day-controls'}>
           <button onClick={handlePrev} disabled={!canGoLeft} className="control-button">

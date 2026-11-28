@@ -1,13 +1,12 @@
 .header-controls {
-  overflow: scroll;
+  overflow: visible;
 }
 
 .svg-carousel {
   position: relative;
   width: 100%;
   margin: 0 auto;
-
-  flex-grow: 1;
+  min-height: 370px;
   display: flex;
   flex-direction: column;
 }
@@ -15,7 +14,8 @@
 .svg-container {
   position: relative;
   overflow: hidden;
-  margin: 5px;
+  min-height: 285px;
+  margin: 2px 0 0;
   flex-grow: 1;
 }
 
@@ -64,23 +64,63 @@
 .controls {
   display: flex;
   flex-direction: column;
-  margin: 0 5px 10px 5px;
+  margin: 4px 0 0;
+  gap: 8px;
+}
+
+.mobile-time-control input {
+  width: 100%;
 }
 
 .day-controls {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  grid-gap: 1rem;
-  margin-top: 5px;
+  gap: 8px;
+  margin-top: 3px;
 }
 
 .control-button {
-  -webkit-appearance: none;
-  padding: 8px 16px;
+  min-height: 42px;
+  padding: 8px 10px;
+  color: #43634c;
+  background: #f4f7f4;
+  border: 1px solid #e5ebe5;
+  border-radius: 10px;
   cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 650;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease;
+}
+
+.control-button:not(:disabled):hover {
+  background: #eaf1e9;
+  border-color: #d4e1d4;
 }
 
 .control-button:disabled {
-  opacity: 0.5;
+  color: #a2aaa4;
+  background: #fafbfa;
   cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .svg-carousel {
+    min-height: 330px;
+  }
+
+  .svg-container {
+    min-height: 245px;
+  }
+
+  .day-controls {
+    gap: 5px;
+  }
+
+  .control-button {
+    min-height: 40px;
+    padding: 7px 4px;
+    font-size: 0.7rem;
+  }
 }

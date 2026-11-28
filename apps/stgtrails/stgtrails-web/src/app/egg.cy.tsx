@@ -26,7 +26,7 @@ describe('Egg', () => {
           heading: null,
           speed: null,
         },
-        timestamp: Date.now(),
+        timestamp: new Date(2025, 0, 2, 12).getTime(),
       })
     })
 

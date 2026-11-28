@@ -20,7 +20,7 @@ export function DaySvg({ weather, sunriseSunset, threshold, sliderIndex }: DaySv
   const isDesktop = useIsDesktop()
   return (
     <svg
-      style={{ width: '100%', height: 'auto', maxHeight: 1000 }}
+      style={{ width: '100%', height: 'auto', maxHeight: 1000, fontFamily: 'Inter, sans-serif' }}
       viewBox={`0 0 ${getChartWidth(isDesktop)} ${getChartHeight(isDesktop)}`}
       xmlns={'http://www.w3.org/2000/svg'}
     >

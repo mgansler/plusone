@@ -46,7 +46,7 @@ export function WindGustWarnings({ weather, threshold = 30 }: Readonly<WindGustW
 
         return (
           <g key={`gust-warning-${date.toISOString()}`}>
-            <text x={x} y={y} fill={'#b30000'} fontSize={12} fontWeight={600}>
+            <text x={x} y={y} fill={'#9e6b5b'} fontSize={12} fontWeight={600}>
               {t(['svg.windGusts'], { amount: threshold })}
             </text>
           </g>
