@@ -17,6 +17,9 @@ function SweepSettingsForm({ settings }: { settings: SweepSettingsDto }) {
   const { data: areas } = useGetTrailAreas()
   const [green, setGreen] = useState(String(settings.sweepGreenMaxDays))
   const [yellow, setYellow] = useState(String(settings.sweepYellowMaxDays))
+  const [automaticDeteriorationEnabled, setAutomaticDeteriorationEnabled] = useState(
+    settings.automaticDeteriorationEnabled,
+  )
   const [saved, setSaved] = useState(false)
 
   useEffect(() => {
@@ -31,7 +34,13 @@ function SweepSettingsForm({ settings }: { settings: SweepSettingsDto }) {
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault()
-    update.mutate({ data: { sweepGreenMaxDays: Number(green), sweepYellowMaxDays: Number(yellow) } })
+    update.mutate({
+      data: {
+        sweepGreenMaxDays: Number(green),
+        sweepYellowMaxDays: Number(yellow),
+        automaticDeteriorationEnabled,
+      },
+    })
   }
 
   return (
@@ -42,6 +51,18 @@ function SweepSettingsForm({ settings }: { settings: SweepSettingsDto }) {
         haben
         {customTrails ? ` (${customTrails === 1 ? 'ein Trail hat' : `${customTrails} Trails haben`} eigene Werte)` : ''}
         .
+      </p>
+      <label className="checkbox">
+        <input
+          type="checkbox"
+          checked={automaticDeteriorationEnabled}
+          onChange={(event) => setAutomaticDeteriorationEnabled(event.target.checked)}
+        />
+        <span>Ampel verschlechtert sich automatisch über die Zeit</span>
+      </label>
+      <p className="hint">
+        Ausgeschaltet bleibt der aktuelle Ampelstand erhalten und die verstrichene Pausenzeit zählt nicht mit.
+        „Kontrolliert“ setzt die Ampel auf Grün; aktive Baum- und Astmeldungen bleiben bis dahin sichtbar.
       </p>
       <div className="button-row">
         <button className="button button-primary" type="submit" disabled={update.isPending}>

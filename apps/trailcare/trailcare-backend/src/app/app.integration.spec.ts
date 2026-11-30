@@ -369,7 +369,7 @@ describe('Trailcare API', () => {
       expect(entries.body.map((entry: { performedAt: string }) => entry.performedAt)).toEqual([today, yesterday])
     })
 
-    it('bases the traffic light on sweeps only and reports the latest entry', async () => {
+    it('lets an inspection reset the traffic light while reporting the latest sweep age', async () => {
       const areaId = await createArea('Ampel')
       const trail = await createTrail(areaId, 'Ampeltrail')
       const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
@@ -389,18 +389,18 @@ describe('Trailcare API', () => {
       const areas = await api().get('/api/trail-areas').set('Cookie', user).expect(200)
       const listed = areas.body.find((area: { id: number }) => area.id === areaId).trails[0]
       expect(listed).toMatchObject({
-        sweepStatus: 'YELLOW',
+        sweepStatus: 'GREEN',
         daysSinceSwept: 3,
         lastCareEntry: { type: 'INSPECTION' },
       })
 
-      // Lower thresholds turn the same trail red
+      // Lower thresholds do not invalidate a more recent inspection
       const updated = await api()
         .put(`/api/admin/trails/${trail.id}`)
         .set('Cookie', admin)
         .send({ sweepGreenMaxDays: 1, sweepYellowMaxDays: 2 })
         .expect(200)
-      expect(updated.body.sweepStatus).toBe('RED')
+      expect(updated.body.sweepStatus).toBe('GREEN')
     })
 
     it('changes the thresholds of all trails except those with their own', async () => {
@@ -440,12 +440,17 @@ describe('Trailcare API', () => {
       await api()
         .put('/api/admin/sweep-settings')
         .set('Cookie', admin)
-        .send({ sweepGreenMaxDays: 4, sweepYellowMaxDays: 8 })
-        .expect(200, { sweepGreenMaxDays: 4, sweepYellowMaxDays: 8 })
-      await api()
-        .get('/api/admin/sweep-settings')
-        .set('Cookie', admin)
-        .expect(200, { sweepGreenMaxDays: 4, sweepYellowMaxDays: 8 })
+        .send({ sweepGreenMaxDays: 4, sweepYellowMaxDays: 8, automaticDeteriorationEnabled: true })
+        .expect(200, {
+          sweepGreenMaxDays: 4,
+          sweepYellowMaxDays: 8,
+          automaticDeteriorationEnabled: true,
+        })
+      await api().get('/api/admin/sweep-settings').set('Cookie', admin).expect(200, {
+        sweepGreenMaxDays: 4,
+        sweepYellowMaxDays: 8,
+        automaticDeteriorationEnabled: true,
+      })
 
       expect(await listTrails()).toMatchObject([
         { name: 'Eigene Werte', sweepStatus: 'RED', sweepGreenMaxDays: 1 },
@@ -464,6 +469,90 @@ describe('Trailcare API', () => {
         .send({ sweepGreenMaxDays: null, sweepYellowMaxDays: null })
         .expect(200)
       expect(reset.body).toMatchObject({ sweepStatus: 'GREEN', hasCustomSweepThresholds: false })
+    })
+
+    it('pauses time-based deterioration and clears obstacle reports after resolution work', async () => {
+      const admin = await login(ADMIN_PASSWORD)
+      const user = await login(USER_PASSWORD)
+      const areaId = await createArea('Hindernisse')
+      const trail = await createTrail(areaId, 'Ast und Baum')
+
+      await api()
+        .put('/api/admin/sweep-settings')
+        .set('Cookie', admin)
+        .send({ sweepGreenMaxDays: 2, sweepYellowMaxDays: 4, automaticDeteriorationEnabled: false })
+        .expect(200, {
+          sweepGreenMaxDays: 2,
+          sweepYellowMaxDays: 4,
+          automaticDeteriorationEnabled: false,
+        })
+      await api().get('/api/admin/sweep-settings').set('Cookie', admin).expect(200, {
+        sweepGreenMaxDays: 2,
+        sweepYellowMaxDays: 4,
+        automaticDeteriorationEnabled: false,
+      })
+
+      await api().post(`/api/trails/${trail.id}/care-entries`).set('Cookie', user).send({ type: 'SWEPT' }).expect(201)
+      const branch = await api()
+        .post(`/api/trails/${trail.id}/care-entries`)
+        .set('Cookie', user)
+        .send({ type: 'BRANCH_IN_TRAIL', comment: 'Kann gerade nicht allein weggeräumt werden' })
+        .expect(201)
+      expect(branch.body.type).toBe('BRANCH_IN_TRAIL')
+      const afterBranch = await api().get(`/api/trails/${trail.id}`).set('Cookie', user).expect(200)
+      expect(afterBranch.body).toMatchObject({ sweepStatus: 'YELLOW', hasActiveObstacle: true })
+
+      await api()
+        .post(`/api/trails/${trail.id}/care-entries`)
+        .set('Cookie', user)
+        .send({ type: 'INSPECTION' })
+        .expect(201)
+      const afterBranchInspection = await api().get(`/api/trails/${trail.id}`).set('Cookie', user).expect(200)
+      expect(afterBranchInspection.body).toMatchObject({ sweepStatus: 'GREEN', hasActiveObstacle: false })
+
+      await api()
+        .post(`/api/trails/${trail.id}/care-entries`)
+        .set('Cookie', user)
+        .send({ type: 'FALLEN_TREE', comment: 'Werkzeug zum Entfernen nötig' })
+        .expect(201)
+      const afterTree = await api().get(`/api/trails/${trail.id}`).set('Cookie', user).expect(200)
+      expect(afterTree.body).toMatchObject({ sweepStatus: 'RED', hasActiveObstacle: true })
+
+      await api()
+        .post(`/api/trails/${trail.id}/care-entries`)
+        .set('Cookie', user)
+        .send({ type: 'CUT_BACK' })
+        .expect(201)
+      const afterTreeCutBack = await api().get(`/api/trails/${trail.id}`).set('Cookie', user).expect(200)
+      expect(afterTreeCutBack.body).toMatchObject({ sweepStatus: 'GREEN', hasActiveObstacle: false })
+
+      await api()
+        .post(`/api/trails/${trail.id}/care-entries`)
+        .set('Cookie', user)
+        .send({ type: 'FALLEN_TREE', comment: 'Noch ein Hindernis' })
+        .expect(201)
+      await api().post(`/api/trails/${trail.id}/care-entries`).set('Cookie', user).send({ type: 'REPAIR' }).expect(201)
+      const afterTreeRepair = await api().get(`/api/trails/${trail.id}`).set('Cookie', user).expect(200)
+      expect(afterTreeRepair.body.sweepStatus).toBe('GREEN')
+
+      await api()
+        .post(`/api/trails/${trail.id}/care-entries`)
+        .set('Cookie', user)
+        .send({ type: 'FALLEN_TREE', comment: 'Noch ein Hindernis' })
+        .expect(201)
+      await api()
+        .post(`/api/trails/${trail.id}/care-entries`)
+        .set('Cookie', user)
+        .send({ type: 'INSPECTION' })
+        .expect(201)
+      const afterTreeInspection = await api().get(`/api/trails/${trail.id}`).set('Cookie', user).expect(200)
+      expect(afterTreeInspection.body.sweepStatus).toBe('GREEN')
+
+      await api()
+        .put('/api/admin/sweep-settings')
+        .set('Cookie', admin)
+        .send({ sweepGreenMaxDays: 2, sweepYellowMaxDays: 4, automaticDeteriorationEnabled: true })
+        .expect(200)
     })
 
     it('admins can change type and date of an entry but not into the future', async () => {

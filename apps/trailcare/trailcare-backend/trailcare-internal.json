@@ -1333,7 +1333,8 @@
           "CUT_BACK",
           "REPAIR",
           "INSPECTION",
-          "FALLEN_TREE"
+          "FALLEN_TREE",
+          "BRANCH_IN_TRAIL"
         ]
       },
       "CareEntryDto": {
@@ -1474,6 +1475,10 @@
               }
             ]
           },
+          "hasActiveObstacle": {
+            "type": "boolean",
+            "description": "Whether a reported obstacle is currently affecting the traffic light"
+          },
           "lastSweptAt": {
             "format": "date-time",
             "type": "string"
@@ -1506,7 +1511,8 @@
           "sweepGreenMaxDays",
           "sweepYellowMaxDays",
           "hasCustomSweepThresholds",
-          "sweepStatus"
+          "sweepStatus",
+          "hasActiveObstacle"
         ]
       },
       "TrailAreaDto": {
@@ -1727,11 +1733,16 @@
           "sweepYellowMaxDays": {
             "type": "number",
             "description": "Global traffic light: yellow while days since last sweep <= this value"
+          },
+          "automaticDeteriorationEnabled": {
+            "type": "boolean",
+            "description": "Whether the traffic light deteriorates automatically over time"
           }
         },
         "required": [
           "sweepGreenMaxDays",
-          "sweepYellowMaxDays"
+          "sweepYellowMaxDays",
+          "automaticDeteriorationEnabled"
         ]
       },
       "TrailAreaInputDto": {

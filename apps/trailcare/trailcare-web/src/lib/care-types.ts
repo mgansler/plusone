@@ -6,6 +6,7 @@ export const CARE_TYPE_LABEL: Record<CareType, string> = {
   [CareType.REPAIR]: 'Repariert',
   [CareType.INSPECTION]: 'Kontrolliert',
   [CareType.FALLEN_TREE]: 'Baum im Trail',
+  [CareType.BRANCH_IN_TRAIL]: 'Ast im Trail',
 }
 
 /** Wording for the confirmation toast, e.g. "Gefegt eingetragen: Klabuster" */
@@ -15,6 +16,15 @@ export const CARE_TYPE_DONE: Record<CareType, string> = {
   [CareType.REPAIR]: 'Reparatur eingetragen',
   [CareType.INSPECTION]: 'Kontrolle eingetragen',
   [CareType.FALLEN_TREE]: 'Baum im Trail gemeldet',
+  [CareType.BRANCH_IN_TRAIL]: 'Ast im Trail gemeldet',
+}
+
+export const CARE_TYPE_DESCRIPTION: Partial<Record<CareType, string>> = {
+  [CareType.INSPECTION]: 'Setzt die Ampel auf Grün und bestätigt, dass der Trail kontrolliert wurde.',
+  [CareType.FALLEN_TREE]:
+    'Rot: Ein umgestürzter Baum blockiert den Trail oder braucht Werkzeug zum Entfernen. Die Ampel wechselt nach einer passenden Arbeit oder Kontrolle wieder auf Grün.',
+  [CareType.BRANCH_IN_TRAIL]:
+    'Gelb: Ein Ast, den mehrere Personen bewegen könnten, der sich aber gerade nicht allein beseitigen lässt. Die Ampel wechselt nach einer passenden Arbeit oder Kontrolle wieder auf Grün.',
 }
 
 export const CARE_TYPES: Array<CareType> = [
@@ -23,4 +33,5 @@ export const CARE_TYPES: Array<CareType> = [
   CareType.REPAIR,
   CareType.INSPECTION,
   CareType.FALLEN_TREE,
+  CareType.BRANCH_IN_TRAIL,
 ]

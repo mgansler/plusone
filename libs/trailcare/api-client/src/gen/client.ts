@@ -53,6 +53,7 @@ export enum CareType {
   REPAIR = 'REPAIR',
   INSPECTION = 'INSPECTION',
   FALLEN_TREE = 'FALLEN_TREE',
+  BRANCH_IN_TRAIL = 'BRANCH_IN_TRAIL',
 }
 export interface CareEntryDto {
   id: number
@@ -95,6 +96,8 @@ export interface TrailDto {
   /** The trail deviates from the global thresholds */
   hasCustomSweepThresholds: boolean
   sweepStatus: SweepStatus
+  /** Whether a reported obstacle is currently affecting the traffic light */
+  hasActiveObstacle: boolean
   lastSweptAt?: string
   /** Calendar days since the last sweep, 0 = today */
   daysSinceSwept?: number
@@ -176,6 +179,8 @@ export interface SweepSettingsDto {
   sweepGreenMaxDays: number
   /** Global traffic light: yellow while days since last sweep <= this value */
   sweepYellowMaxDays: number
+  /** Whether the traffic light deteriorates automatically over time */
+  automaticDeteriorationEnabled: boolean
 }
 
 export interface TrailAreaInputDto {

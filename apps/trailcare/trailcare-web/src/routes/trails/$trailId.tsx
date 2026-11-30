@@ -41,7 +41,12 @@ function TrailPage() {
         {trail && (
           <>
             <section className="trail-hero" data-status={trail.sweepStatus}>
-              <Blaze status={trail.sweepStatus} value={trail.daysSinceSwept ?? '–'} size="large" />
+              <Blaze
+                status={trail.sweepStatus}
+                value={trail.daysSinceSwept ?? '–'}
+                warning={trail.hasActiveObstacle}
+                size="large"
+              />
               <div className="trail-hero-text">
                 <div className="trail-hero-heading">
                   <h1>{trail.name}</h1>

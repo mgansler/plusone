@@ -3,7 +3,7 @@ import { useState } from 'react'
 
 import { CareType } from '@plusone/trailcare-api-client'
 
-import { CARE_TYPE_LABEL, CARE_TYPES } from '../lib/care-types'
+import { CARE_TYPE_DESCRIPTION, CARE_TYPE_LABEL, CARE_TYPES } from '../lib/care-types'
 import { performedAtForDay, toDayKey } from '../lib/format'
 import { useRecordCare } from '../lib/use-record-care'
 
@@ -31,6 +31,7 @@ export function CareEntryForm({ trailId, trailName }: { trailId: number; trailNa
   const [day, setDay] = useState(today)
   const [performedBy, setPerformedBy] = useState(readName)
   const [comment, setComment] = useState('')
+  const typeDescription = CARE_TYPE_DESCRIPTION[type]
 
   const { record, isPending } = useRecordCare(trailId, trailName, () => {
     setComment('')
@@ -65,6 +66,11 @@ export function CareEntryForm({ trailId, trailName }: { trailId: number; trailNa
           </label>
         ))}
       </fieldset>
+      {typeDescription && (
+        <p className="hint" aria-live="polite">
+          {typeDescription}
+        </p>
+      )}
 
       <div className="field-row">
         <label className="field">
@@ -95,7 +101,13 @@ export function CareEntryForm({ trailId, trailName }: { trailId: number; trailNa
           rows={2}
           value={comment}
           maxLength={1000}
-          placeholder={type === CareType.FALLEN_TREE ? 'Wo liegt der Baum? Kommt man vorbei?' : undefined}
+          placeholder={
+            type === CareType.FALLEN_TREE
+              ? 'Wo liegt der Baum? Kommt man vorbei?'
+              : type === CareType.BRANCH_IN_TRAIL
+                ? 'Wo liegt der Ast? Ist die Passage frei?'
+                : undefined
+          }
           onChange={(event) => setComment(event.target.value)}
         />
       </label>

@@ -16,6 +16,7 @@ export function trail(overrides: Partial<TrailDto> = {}): TrailDto {
     sweepYellowMaxDays: 4,
     hasCustomSweepThresholds: false,
     sweepStatus: SweepStatus.GREEN,
+    hasActiveObstacle: false,
     daysSinceSwept: 1,
     lastSweptAt: '2026-10-30T10:00:00.000Z',
     ...overrides,
@@ -60,6 +61,7 @@ export const AREAS: Array<TrailAreaDto> = [
         trailAreaName: 'Solitude',
         aliases: ['Yoyo'],
         sweepStatus: SweepStatus.RED,
+        hasActiveObstacle: true,
         daysSinceSwept: 9,
         lastCareEntry: careEntry({
           id: 400,

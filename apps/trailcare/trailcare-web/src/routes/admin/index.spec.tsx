@@ -42,7 +42,11 @@ function setup(
         : { content: activityEntries, pageSize: 20, totalCount: activityEntries.length }
     })
     .on('GET', '/api/admin/access-passwords', PASSWORDS)
-    .on('GET', '/api/admin/sweep-settings', { sweepGreenMaxDays: 2, sweepYellowMaxDays: 4 })
+    .on('GET', '/api/admin/sweep-settings', {
+      sweepGreenMaxDays: 2,
+      sweepYellowMaxDays: 4,
+      automaticDeteriorationEnabled: true,
+    })
   return renderApp('/admin')
 }
 
@@ -196,7 +200,11 @@ describe('admin page', () => {
 
   describe('traffic light for all trails', () => {
     it('shows and saves the global thresholds', async () => {
-      fakeApi.on('PUT', '/api/admin/sweep-settings', { sweepGreenMaxDays: 4, sweepYellowMaxDays: 8 })
+      fakeApi.on('PUT', '/api/admin/sweep-settings', {
+        sweepGreenMaxDays: 4,
+        sweepYellowMaxDays: 8,
+        automaticDeteriorationEnabled: false,
+      })
       setup()
 
       const section = (await screen.findByRole('heading', { name: 'Ampel für alle Trails' })).closest(
@@ -208,11 +216,17 @@ describe('admin page', () => {
 
       fireEvent.change(green, { target: { value: '4' } })
       fireEvent.change(within(section).getByLabelText('Gelb bis Tag'), { target: { value: '8' } })
+      const autoDeterioration = within(section).getByRole('checkbox', {
+        name: 'Ampel verschlechtert sich automatisch über die Zeit',
+      }) as HTMLInputElement
+      expect(autoDeterioration.checked).toBe(true)
+      fireEvent.click(autoDeterioration)
+      expect(within(section).getByText(/„Kontrolliert“ setzt die Ampel auf Grün/)).toBeTruthy()
       fireEvent.click(within(section).getByRole('button', { name: 'Ampel speichern' }))
 
       expect(await within(section).findByRole('button', { name: 'Gespeichert' })).toBeTruthy()
       expect(fakeApi.bodies('PUT', '/api/admin/sweep-settings')).toEqual([
-        { sweepGreenMaxDays: 4, sweepYellowMaxDays: 8 },
+        { sweepGreenMaxDays: 4, sweepYellowMaxDays: 8, automaticDeteriorationEnabled: false },
       ])
     })
 

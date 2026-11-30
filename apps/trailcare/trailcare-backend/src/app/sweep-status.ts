@@ -12,6 +12,11 @@ export type SweepThresholds = {
   sweepYellowMaxDays: number
 }
 
+export type SweepPauseInterval = {
+  startedAt: Date
+  endedAt: Date | null
+}
+
 /** Used until an admin saves their own thresholds */
 export const DEFAULT_SWEEP_THRESHOLDS: SweepThresholds = { sweepGreenMaxDays: 2, sweepYellowMaxDays: 4 }
 
@@ -52,4 +57,46 @@ export function computeSweepStatus(
     return { status: SweepStatus.YELLOW, daysSinceSwept }
   }
   return { status: SweepStatus.RED, daysSinceSwept }
+}
+
+/** Traffic light including the latest inspection, unresolved trail obstacles, and global pauses */
+export function computeTrailStatus(
+  lastSweptAt: Date | null | undefined,
+  statusResetAt: Date | null | undefined,
+  activeIssueStatus: Exclude<SweepStatus, typeof SweepStatus.GREEN> | undefined,
+  thresholds: SweepThresholds,
+  pauses: Array<SweepPauseInterval>,
+  now: Date = new Date(),
+): { status: SweepStatus; daysSinceSwept?: number } {
+  const statusReference = statusResetAt ?? lastSweptAt
+  const effectiveNow = statusReference ? nowWithoutPausedTime(statusReference, now, pauses) : now
+  const timeStatus = computeSweepStatus(statusReference, thresholds, effectiveNow).status
+  const status =
+    activeIssueStatus && statusPriority(activeIssueStatus) > statusPriority(timeStatus) ? activeIssueStatus : timeStatus
+  const daysSinceSwept = lastSweptAt ? Math.max(0, calendarDaysBetween(lastSweptAt, now)) : undefined
+
+  return { status, daysSinceSwept }
+}
+
+function nowWithoutPausedTime(reference: Date, now: Date, pauses: Array<SweepPauseInterval>): Date {
+  const referenceTime = reference.getTime()
+  const nowTime = now.getTime()
+  const pausedMilliseconds = pauses.reduce((total, pause) => {
+    const start = Math.max(referenceTime, pause.startedAt.getTime())
+    const end = Math.min(nowTime, pause.endedAt?.getTime() ?? nowTime)
+    return total + Math.max(0, end - start)
+  }, 0)
+
+  return new Date(nowTime - pausedMilliseconds)
+}
+
+function statusPriority(status: SweepStatus): number {
+  switch (status) {
+    case SweepStatus.GREEN:
+      return 0
+    case SweepStatus.YELLOW:
+      return 1
+    case SweepStatus.RED:
+      return 2
+  }
 }

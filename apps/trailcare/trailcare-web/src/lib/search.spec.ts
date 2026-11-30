@@ -14,6 +14,7 @@ function trail(id: number, name: string, aliases: Array<string> = []): TrailDto 
     sweepYellowMaxDays: 4,
     sweepStatus: SweepStatus.RED,
     hasCustomSweepThresholds: false,
+    hasActiveObstacle: false,
   }
 }
 

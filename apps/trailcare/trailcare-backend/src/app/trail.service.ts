@@ -9,9 +9,23 @@ import { toCareNeedDto } from './care-need.mapper'
 import { SweepSettingsDto } from './dto/sweep-settings.dto'
 import { CreateTrailDto, TrailAreaDto, TrailAreaInputDto, TrailDto, UpdateTrailDto } from './dto/trail.dto'
 import { rethrowPrismaError } from './prisma-errors'
-import { computeSweepStatus, DEFAULT_SWEEP_THRESHOLDS, SweepThresholds } from './sweep-status'
+import {
+  computeTrailStatus,
+  DEFAULT_SWEEP_THRESHOLDS,
+  SweepPauseInterval,
+  SweepStatus,
+  SweepThresholds,
+} from './sweep-status'
 
 const SWEEP_SETTINGS_ID = 1
+const STATUS_RESET_TYPES = [CareType.SWEPT, CareType.CUT_BACK, CareType.REPAIR, CareType.INSPECTION]
+const ISSUE_STATUS_TYPES = [
+  CareType.CUT_BACK,
+  CareType.REPAIR,
+  CareType.INSPECTION,
+  CareType.FALLEN_TREE,
+  CareType.BRANCH_IN_TRAIL,
+]
 
 const trailInclude = {
   trailArea: { select: { name: true } },
@@ -21,25 +35,41 @@ const trailInclude = {
 } satisfies Prisma.TrailInclude
 
 type TrailWithRelations = Prisma.TrailGetPayload<{ include: typeof trailInclude }>
+type SweepConfiguration = {
+  thresholds: SweepThresholds
+  automaticDeteriorationEnabled: boolean
+  pauses: Array<SweepPauseInterval>
+}
 
 @Injectable()
 export class TrailService {
   constructor(private readonly prisma: PrismaService) {}
 
   async listTrailAreas(session?: ActiveSession): Promise<Array<TrailAreaDto>> {
-    const [areas, lastSweeps, defaults] = await Promise.all([
+    const [areas, lastSweeps, statusResets, issueStatuses, configuration] = await Promise.all([
       this.prisma.trailArea.findMany({
         orderBy: { name: 'asc' },
         include: { trails: { orderBy: { name: 'asc' }, include: trailInclude } },
       }),
       this.lastSweptAtByTrail(),
-      this.getSweepSettings(),
+      this.lastStatusResetAtByTrail(),
+      this.latestIssueStatusByTrail(),
+      this.getSweepConfiguration(),
     ])
 
     return areas.map((area) => ({
       id: area.id,
       name: area.name,
-      trails: area.trails.map((trail) => toTrailDto(trail, lastSweeps.get(trail.id), defaults, session)),
+      trails: area.trails.map((trail) =>
+        toTrailDto(
+          trail,
+          lastSweeps.get(trail.id),
+          statusResets.get(trail.id),
+          issueStatuses.get(trail.id),
+          configuration,
+          session,
+        ),
+      ),
     }))
   }
 
@@ -48,24 +78,46 @@ export class TrailService {
     if (!trail) {
       throw new NotFoundException()
     }
-    const [lastSweeps, defaults] = await Promise.all([this.lastSweptAtByTrail(trailId), this.getSweepSettings()])
-    return toTrailDto(trail, lastSweeps.get(trailId), defaults, session)
+    const [lastSweeps, statusResets, issueStatuses, configuration] = await Promise.all([
+      this.lastSweptAtByTrail(trailId),
+      this.lastStatusResetAtByTrail(trailId),
+      this.latestIssueStatusByTrail(trailId),
+      this.getSweepConfiguration(),
+    ])
+    return toTrailDto(
+      trail,
+      lastSweeps.get(trailId),
+      statusResets.get(trailId),
+      issueStatuses.get(trailId),
+      configuration,
+      session,
+    )
   }
 
   async getSweepSettings(): Promise<SweepSettingsDto> {
-    const settings = await this.prisma.sweepSettings.findUnique({ where: { id: SWEEP_SETTINGS_ID } })
-    return toSweepSettingsDto(settings ?? DEFAULT_SWEEP_THRESHOLDS)
+    const configuration = await this.getSweepConfiguration()
+    return toSweepSettingsDto(configuration.thresholds, configuration.automaticDeteriorationEnabled)
   }
 
   async updateSweepSettings(input: SweepSettingsDto): Promise<SweepSettingsDto> {
     validateThresholds(input.sweepGreenMaxDays, input.sweepYellowMaxDays)
+    const now = new Date()
     const data = { sweepGreenMaxDays: input.sweepGreenMaxDays, sweepYellowMaxDays: input.sweepYellowMaxDays }
-    const settings = await this.prisma.sweepSettings.upsert({
-      where: { id: SWEEP_SETTINGS_ID },
-      create: { id: SWEEP_SETTINGS_ID, ...data },
-      update: data,
+    const settings = await this.prisma.$transaction(async (tx) => {
+      const openPause = await tx.sweepPause.findFirst({ where: { endedAt: null }, orderBy: { startedAt: 'desc' } })
+      if (input.automaticDeteriorationEnabled && openPause) {
+        await tx.sweepPause.update({ where: { id: openPause.id }, data: { endedAt: now } })
+      } else if (!input.automaticDeteriorationEnabled && !openPause) {
+        await tx.sweepPause.create({ data: { startedAt: now } })
+      }
+
+      return tx.sweepSettings.upsert({
+        where: { id: SWEEP_SETTINGS_ID },
+        create: { id: SWEEP_SETTINGS_ID, ...data },
+        update: data,
+      })
     })
-    return toSweepSettingsDto(settings)
+    return toSweepSettingsDto(settings, input.automaticDeteriorationEnabled)
   }
 
   async createTrailArea(input: TrailAreaInputDto) {
@@ -103,7 +155,7 @@ export class TrailService {
       })
       .catch((error) => rethrowPrismaError(error, 'Ein Trail mit diesem Namen existiert in diesem Gebiet bereits'))
 
-    return toTrailDto(trail, undefined, await this.getSweepSettings())
+    return toTrailDto(trail, undefined, undefined, undefined, await this.getSweepConfiguration())
   }
 
   async updateTrail(trailId: number, input: UpdateTrailDto): Promise<TrailDto> {
@@ -150,23 +202,73 @@ export class TrailService {
     })
     return new Map(sweeps.map((sweep) => [sweep.trailId, sweep.performedAt]))
   }
+
+  private async lastStatusResetAtByTrail(trailId?: number): Promise<Map<number, Date>> {
+    const entries = await this.prisma.careEntry.findMany({
+      where: { type: { in: STATUS_RESET_TYPES }, trailId },
+      orderBy: { id: 'desc' },
+      distinct: ['trailId'],
+      select: { trailId: true, performedAt: true },
+    })
+    return new Map(entries.map((entry) => [entry.trailId, entry.performedAt]))
+  }
+
+  private async latestIssueStatusByTrail(trailId?: number): Promise<Map<number, CareType>> {
+    const entries = await this.prisma.careEntry.findMany({
+      where: { type: { in: ISSUE_STATUS_TYPES }, trailId },
+      orderBy: { id: 'desc' },
+      distinct: ['trailId'],
+      select: { trailId: true, type: true },
+    })
+    return new Map(entries.map((entry) => [entry.trailId, entry.type]))
+  }
+
+  private async getSweepConfiguration(): Promise<SweepConfiguration> {
+    const [settings, pauses] = await Promise.all([
+      this.prisma.sweepSettings.findUnique({ where: { id: SWEEP_SETTINGS_ID } }),
+      this.prisma.sweepPause.findMany({ orderBy: { startedAt: 'asc' } }),
+    ])
+    return {
+      thresholds: settings ?? DEFAULT_SWEEP_THRESHOLDS,
+      automaticDeteriorationEnabled: !pauses.some((pause) => pause.endedAt === null),
+      pauses,
+    }
+  }
 }
 
-function toSweepSettingsDto(settings: SweepThresholds): SweepSettingsDto {
-  return { sweepGreenMaxDays: settings.sweepGreenMaxDays, sweepYellowMaxDays: settings.sweepYellowMaxDays }
+function toSweepSettingsDto(settings: SweepThresholds, automaticDeteriorationEnabled: boolean): SweepSettingsDto {
+  return {
+    sweepGreenMaxDays: settings.sweepGreenMaxDays,
+    sweepYellowMaxDays: settings.sweepYellowMaxDays,
+    automaticDeteriorationEnabled,
+  }
 }
 
 function toTrailDto(
   trail: TrailWithRelations,
   lastSweptAt: Date | undefined,
-  defaults: SweepThresholds,
+  statusResetAt: Date | undefined,
+  latestIssueType: CareType | undefined,
+  configuration: SweepConfiguration,
   session?: ActiveSession,
 ): TrailDto {
   const thresholds = {
-    sweepGreenMaxDays: trail.sweepGreenMaxDays ?? defaults.sweepGreenMaxDays,
-    sweepYellowMaxDays: trail.sweepYellowMaxDays ?? defaults.sweepYellowMaxDays,
+    sweepGreenMaxDays: trail.sweepGreenMaxDays ?? configuration.thresholds.sweepGreenMaxDays,
+    sweepYellowMaxDays: trail.sweepYellowMaxDays ?? configuration.thresholds.sweepYellowMaxDays,
   }
-  const { status, daysSinceSwept } = computeSweepStatus(lastSweptAt, thresholds)
+  const activeIssueStatus =
+    latestIssueType === CareType.FALLEN_TREE
+      ? SweepStatus.RED
+      : latestIssueType === CareType.BRANCH_IN_TRAIL
+        ? SweepStatus.YELLOW
+        : undefined
+  const { status, daysSinceSwept } = computeTrailStatus(
+    lastSweptAt,
+    statusResetAt,
+    activeIssueStatus,
+    thresholds,
+    configuration.pauses,
+  )
   const lastCareEntry = trail.careEntries[0]
 
   const result: TrailDto = {
@@ -178,6 +280,7 @@ function toTrailDto(
     ...thresholds,
     hasCustomSweepThresholds: trail.sweepGreenMaxDays !== null,
     sweepStatus: status,
+    hasActiveObstacle: activeIssueStatus !== undefined,
     lastSweptAt,
     daysSinceSwept,
     lastCareEntry: lastCareEntry && toCareEntryDto(lastCareEntry, session),

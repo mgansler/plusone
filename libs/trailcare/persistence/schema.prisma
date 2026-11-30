@@ -52,6 +52,15 @@ model SweepSettings {
   updatedAt DateTime @updatedAt
 }
 
+/// Global intervals during which the sweep traffic light does not deteriorate over time
+model SweepPause {
+  id        Int       @id @default(autoincrement())
+  startedAt DateTime  @default(now())
+  endedAt   DateTime?
+
+  @@index([startedAt])
+}
+
 model TrailAlias {
   id   Int    @id @default(autoincrement())
   name String
@@ -66,6 +75,7 @@ enum CareType {
   REPAIR
   INSPECTION
   FALLEN_TREE
+  BRANCH_IN_TRAIL
 }
 
 model CareEntry {

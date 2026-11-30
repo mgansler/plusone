@@ -50,12 +50,17 @@ describe('TrailService', () => {
     trail: { findUnique: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
     careEntry: { findMany: vi.fn() },
     sweepSettings: { findUnique: vi.fn(), upsert: vi.fn() },
+    sweepPause: { findMany: vi.fn(), findFirst: vi.fn(), create: vi.fn(), update: vi.fn() },
+    $transaction: vi.fn(),
   }
 
   beforeEach(async () => {
     vi.resetAllMocks()
     prisma.careEntry.findMany.mockResolvedValue([])
     prisma.sweepSettings.findUnique.mockResolvedValue(null)
+    prisma.sweepPause.findMany.mockResolvedValue([])
+    prisma.sweepPause.findFirst.mockResolvedValue(null)
+    prisma.$transaction.mockImplementation((callback) => callback(prisma))
     const module = await Test.createTestingModule({
       providers: [TrailService, { provide: PrismaService, useValue: prisma }],
     }).compile()
@@ -74,7 +79,10 @@ describe('TrailService', () => {
           ],
         },
       ])
-      prisma.careEntry.findMany.mockResolvedValue([{ trailId: 1, performedAt: new Date(Date.now() - 3 * DAY) }])
+      prisma.careEntry.findMany
+        .mockResolvedValueOnce([{ trailId: 1, performedAt: new Date(Date.now() - 3 * DAY) }])
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([{ trailId: 2, type: CareType.FALLEN_TREE }])
 
       const [area] = await service.listTrailAreas(USER_SESSION)
 
@@ -85,9 +93,14 @@ describe('TrailService', () => {
         aliases: ['Klabi'],
         sweepStatus: SweepStatus.YELLOW,
         daysSinceSwept: 3,
+        hasActiveObstacle: false,
         lastCareEntry: undefined,
       })
-      expect(area.trails[1]).toMatchObject({ sweepStatus: SweepStatus.RED, daysSinceSwept: undefined })
+      expect(area.trails[1]).toMatchObject({
+        sweepStatus: SweepStatus.RED,
+        daysSinceSwept: undefined,
+        hasActiveObstacle: true,
+      })
       expect(area.trails[1].lastSweptAt).toBeUndefined()
       expect(area.trails[1].lastCareEntry).toMatchObject({ id: 100, type: CareType.FALLEN_TREE })
       expect(area.trails[1].lastCareEntry?.undoableUntil).toBeInstanceOf(Date)
@@ -125,13 +138,21 @@ describe('TrailService', () => {
 
   describe('sweep settings', () => {
     it('falls back to 2/4 days until they are saved', async () => {
-      expect(await service.getSweepSettings()).toEqual({ sweepGreenMaxDays: 2, sweepYellowMaxDays: 4 })
+      expect(await service.getSweepSettings()).toEqual({
+        sweepGreenMaxDays: 2,
+        sweepYellowMaxDays: 4,
+        automaticDeteriorationEnabled: true,
+      })
     })
 
     it('saves the thresholds in the single settings row', async () => {
       prisma.sweepSettings.upsert.mockResolvedValue({ id: 1, sweepGreenMaxDays: 4, sweepYellowMaxDays: 8 })
 
-      await service.updateSweepSettings({ sweepGreenMaxDays: 4, sweepYellowMaxDays: 8 })
+      await service.updateSweepSettings({
+        sweepGreenMaxDays: 4,
+        sweepYellowMaxDays: 8,
+        automaticDeteriorationEnabled: true,
+      })
 
       expect(prisma.sweepSettings.upsert).toHaveBeenCalledWith({
         where: { id: 1 },
@@ -141,10 +162,36 @@ describe('TrailService', () => {
     })
 
     it('rejects yellow below green', async () => {
-      await expect(service.updateSweepSettings({ sweepGreenMaxDays: 5, sweepYellowMaxDays: 4 })).rejects.toThrow(
-        BadRequestException,
-      )
+      await expect(
+        service.updateSweepSettings({
+          sweepGreenMaxDays: 5,
+          sweepYellowMaxDays: 4,
+          automaticDeteriorationEnabled: true,
+        }),
+      ).rejects.toThrow(BadRequestException)
       expect(prisma.sweepSettings.upsert).not.toHaveBeenCalled()
+    })
+
+    it('opens and closes the global pause interval when automatic deterioration is toggled', async () => {
+      prisma.sweepSettings.upsert.mockResolvedValue({ id: 1, sweepGreenMaxDays: 2, sweepYellowMaxDays: 4 })
+
+      await service.updateSweepSettings({
+        sweepGreenMaxDays: 2,
+        sweepYellowMaxDays: 4,
+        automaticDeteriorationEnabled: false,
+      })
+      expect(prisma.sweepPause.create).toHaveBeenCalledWith({ data: { startedAt: expect.any(Date) } })
+
+      prisma.sweepPause.findFirst.mockResolvedValue({ id: 7, startedAt: new Date(), endedAt: null })
+      await service.updateSweepSettings({
+        sweepGreenMaxDays: 2,
+        sweepYellowMaxDays: 4,
+        automaticDeteriorationEnabled: true,
+      })
+      expect(prisma.sweepPause.update).toHaveBeenCalledWith({
+        where: { id: 7 },
+        data: { endedAt: expect.any(Date) },
+      })
     })
   })
 

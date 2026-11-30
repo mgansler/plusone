@@ -231,6 +231,15 @@ textarea {
   fill: var(--blaze-color);
 }
 
+.blaze .blaze-warning {
+  position: relative;
+  inset: auto;
+  width: 21px;
+  height: 21px;
+  fill: none;
+  color: var(--blaze-ink);
+}
+
 .blaze-value {
   position: relative;
   font-family: var(--sign);
@@ -248,6 +257,11 @@ textarea {
 
 .blaze-large .blaze-value {
   font-size: 2.6rem;
+}
+
+.blaze-large .blaze-warning {
+  width: 42px;
+  height: 42px;
 }
 
 /* ── Search ──────────────────────────────────────────────────────────── */
@@ -758,9 +772,15 @@ fieldset.field-row > legend {
 }
 
 .chip[data-type='FALLEN_TREE'] input:checked + span {
-  background: var(--tree);
-  border-color: var(--tree);
+  background: var(--status-red);
+  border-color: var(--status-red);
   color: #fff;
+}
+
+.chip[data-type='BRANCH_IN_TRAIL'] input:checked + span {
+  background: var(--status-yellow);
+  border-color: var(--status-yellow);
+  color: #17251d;
 }
 
 .chip input:focus-visible + span {

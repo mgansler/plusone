@@ -131,7 +131,7 @@ export function TrailAreaAdmin({ area, visibleTrails = area.trails, expanded = t
             {visibleTrails.map((trail) => (
               <li key={trail.id}>
                 <Link to="/admin/trails/$trailId" params={{ trailId: String(trail.id) }} className="admin-trail-link">
-                  <Blaze status={trail.sweepStatus} />
+                  <Blaze status={trail.sweepStatus} warning={trail.hasActiveObstacle} />
                   <span className="admin-trail-name">{trail.name}</span>
                   {trail.aliases.length > 0 && <span className="hint">auch {trail.aliases.join(', ')}</span>}
                   {trail.hasCustomSweepThresholds && (

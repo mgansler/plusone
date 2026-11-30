@@ -1,4 +1,4 @@
-import { calendarDaysBetween, computeSweepStatus, SweepStatus } from './sweep-status'
+import { calendarDaysBetween, computeSweepStatus, computeTrailStatus, SweepStatus } from './sweep-status'
 
 const thresholds = { sweepGreenMaxDays: 2, sweepYellowMaxDays: 4 }
 
@@ -42,6 +42,34 @@ describe('computeSweepStatus', () => {
     expect(computeSweepStatus(new Date(now.getTime() + 60_000), thresholds, now)).toEqual({
       status: SweepStatus.GREEN,
       daysSinceSwept: 0,
+    })
+  })
+})
+
+describe('computeTrailStatus', () => {
+  const now = new Date('2026-11-10T12:00:00Z')
+  const daysAgo = (days: number) => new Date(now.getTime() - days * 24 * 60 * 60 * 1000)
+
+  it('keeps reported obstacles at their severity until a later inspection', () => {
+    expect(computeTrailStatus(daysAgo(0), daysAgo(0), SweepStatus.RED, thresholds, [], now).status).toBe(
+      SweepStatus.RED,
+    )
+    expect(computeTrailStatus(daysAgo(0), daysAgo(0), SweepStatus.YELLOW, thresholds, [], now).status).toBe(
+      SweepStatus.YELLOW,
+    )
+    expect(computeTrailStatus(daysAgo(10), daysAgo(0), undefined, thresholds, [], now).status).toBe(SweepStatus.GREEN)
+    expect(computeTrailStatus(daysAgo(5), daysAgo(5), SweepStatus.YELLOW, thresholds, [], now).status).toBe(
+      SweepStatus.RED,
+    )
+  })
+
+  it('does not count globally paused time toward deterioration', () => {
+    const sweptAt = new Date('2026-11-01T12:00:00Z')
+    const pauses = [{ startedAt: new Date('2026-11-02T12:00:00Z'), endedAt: new Date('2026-11-07T12:00:00Z') }]
+
+    expect(computeTrailStatus(sweptAt, sweptAt, undefined, thresholds, pauses, now)).toMatchObject({
+      status: SweepStatus.YELLOW,
+      daysSinceSwept: 9,
     })
   })
 })

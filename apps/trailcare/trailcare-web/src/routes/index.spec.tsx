@@ -38,6 +38,16 @@ describe('trail list', () => {
     expect(within(row('Schwälblesklinge')).getByRole('img').textContent).toBe('–')
   })
 
+  it('shows an obstacle warning instead of the day count for an affected trail', async () => {
+    renderApp('/')
+
+    const blaze = within(await screen.findByText('Jojo').then(() => row('Jojo'))).getByRole('img', {
+      name: 'fegen nötig, Hindernis gemeldet',
+    })
+    expect(blaze.querySelector('.blaze-warning')).not.toBeNull()
+    expect(blaze.textContent).not.toContain('9')
+  })
+
   it('places the favorite toggle beside the trail name, not beside the status or details', async () => {
     renderApp('/')
 

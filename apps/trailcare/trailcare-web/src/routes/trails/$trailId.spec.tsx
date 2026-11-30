@@ -128,6 +128,20 @@ describe('trail page', () => {
     expect(localStorage.getItem('trailcare-name')).toBe('Jonas')
   })
 
+  it('explains obstacle severity immediately when selected, without hover', async () => {
+    setup()
+
+    fireEvent.click(await screen.findByText('Anderes Datum oder andere Arbeit eintragen'))
+    fireEvent.click(screen.getByRole('radio', { name: 'Ast im Trail' }))
+    expect(screen.getByText(/Gelb: Ein Ast, den mehrere Personen bewegen könnten/)).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Baum im Trail' }))
+    expect(screen.getByText(/Rot: Ein umgestürzter Baum blockiert den Trail/)).toBeTruthy()
+    expect(
+      screen.getByText(/Die Ampel wechselt nach einer passenden Arbeit oder Kontrolle wieder auf Grün/),
+    ).toBeTruthy()
+  })
+
   it('sends no date for today and prefills the remembered name', async () => {
     localStorage.setItem('trailcare-name', 'Mia')
     fakeApi.on('POST', '/api/trails/4/care-entries', careEntry({ id: 9, trailId: 4 }))

@@ -39,6 +39,9 @@ export class TrailDto {
   @ApiProperty({ enum: SweepStatus, enumName: 'SweepStatus' })
   sweepStatus: SweepStatus
 
+  @ApiProperty({ description: 'Whether a reported obstacle is currently affecting the traffic light' })
+  hasActiveObstacle: boolean
+
   @ApiPropertyOptional()
   lastSweptAt?: Date
 

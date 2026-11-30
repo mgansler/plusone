@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger'
-import { IsInt, Max, Min } from 'class-validator'
+import { IsBoolean, IsInt, Max, Min } from 'class-validator'
 
 export class SweepSettingsDto {
   @ApiProperty({ description: 'Global traffic light: green while days since last sweep <= this value' })
@@ -13,4 +13,8 @@ export class SweepSettingsDto {
   @Min(0)
   @Max(365)
   sweepYellowMaxDays: number
+
+  @ApiProperty({ description: 'Whether the traffic light deteriorates automatically over time' })
+  @IsBoolean()
+  automaticDeteriorationEnabled: boolean
 }

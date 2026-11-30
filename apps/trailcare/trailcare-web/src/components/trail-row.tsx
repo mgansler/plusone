@@ -27,7 +27,7 @@ export function TrailRow({ trail, matchedAlias, isFavorite, onToggleFavorite }: 
 
   return (
     <div className="trail-row" data-status={trail.sweepStatus} data-just-swept={isSuccess || undefined}>
-      <Blaze status={trail.sweepStatus} value={trail.daysSinceSwept ?? '–'} />
+      <Blaze status={trail.sweepStatus} value={trail.daysSinceSwept ?? '–'} warning={trail.hasActiveObstacle} />
       <div className="trail-row-content">
         <div className="trail-row-heading">
           <button
