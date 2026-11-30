@@ -11,7 +11,7 @@ module.exports = [
   },
   {
     plugins: {
-      import: eslintPluginImport,
+      'import-x': eslintPluginImport,
       'react-hooks': eslintPluginReactHooks,
     },
   },
@@ -80,7 +80,7 @@ module.exports = [
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
       '@typescript-eslint/array-type': ['error', { default: 'generic' }],
-      'import/order': [
+      'import-x/order': [
         'error',
         {
           'newlines-between': 'always',

@@ -4,7 +4,7 @@ module.exports = [
   ...baseConfig,
   {
     files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
-    rules: { 'import/no-unresolved': 'off' },
+    rules: { 'import-x/no-unresolved': 'off' },
   },
   {
     files: ['**/*.ts', '**/*.tsx'],
