@@ -163,16 +163,13 @@ function RootComponent() {
         </section>
 
         {typeof trailAreaId === 'number' ? (
-          <>
-            <TrailArea
-              trailAreaId={trailAreaId}
-              threshold={trailAreas.find((trailArea) => trailArea.id === trailAreaId)?.threshold}
-              hours={hours}
-              scrollToTrailAreaId={scrollToTrailAreaId}
-              onConditionsScrollHandled={handleConditionsScrollHandled}
-            />
-            <div className="mobile-scroll-spacer" aria-hidden="true" />
-          </>
+          <TrailArea
+            trailAreaId={trailAreaId}
+            threshold={trailAreas.find((trailArea) => trailArea.id === trailAreaId)?.threshold}
+            hours={hours}
+            scrollToTrailAreaId={scrollToTrailAreaId}
+            onConditionsScrollHandled={handleConditionsScrollHandled}
+          />
         ) : null}
       </main>
     </div>

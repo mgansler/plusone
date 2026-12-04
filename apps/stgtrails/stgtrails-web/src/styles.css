@@ -481,7 +481,8 @@ input[type='range'] {
   }
 
   .dashboard-content,
-  .trail-dashboard-heading {
+  .trail-dashboard-heading,
+  .chart-card-heading {
     scroll-snap-align: start;
   }
 
@@ -490,14 +491,17 @@ input[type='range'] {
     padding: 22px 0 40px;
   }
 
-  .mobile-scroll-spacer {
-    height: max(180px, 25vh);
-  }
-
   .filter-card,
   .chart-card {
     padding: 19px 17px;
     border-radius: 16px;
+  }
+
+  .chart-card {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
   }
 
   .header-controls {

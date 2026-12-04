@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 
 import type { SunriseSunsetResponseDto, WeatherDataResponseDto } from '@plusone/stgtrails-api-client'
 
+import '../styles.css'
+
 import { DesktopView } from './desktop-view'
 import { Frame } from './svg/frame'
 import { RainPerHour } from './svg/rain-per-hour'
@@ -187,6 +189,32 @@ describe('DesktopView', () => {
     })
   })
 
+  it('renders a taller desktop chart without making the card exceed the viewport', () => {
+    cy.viewport(1920, 1080)
+    cy.mount(
+      <main className="dashboard-content">
+        <section className="chart-card">
+          <div className="chart-card-heading">
+            <h3>Hour by Hour</h3>
+          </div>
+          <DesktopView weather={generateWeatherData(-3)} sunriseSunset={[]} threshold={0.33} />
+        </section>
+      </main>,
+    )
+
+    cy.get('.chart-card svg').should(($chart) => {
+      expect($chart[0].getBoundingClientRect().height).to.be.greaterThan(740)
+    })
+    cy.get('.chart-card').should(($card) => {
+      expect($card[0].getBoundingClientRect().bottom).to.be.at.most(window.innerHeight)
+    })
+
+    cy.viewport(1280, 768)
+    cy.get('.chart-card').should(($card) => {
+      expect($card[0].getBoundingClientRect().bottom).to.be.at.most(window.innerHeight)
+    })
+  })
+
   it('should render the provided threshold for cold weather', () => {
     cy.mount(
       (
@@ -195,9 +223,9 @@ describe('DesktopView', () => {
     )
 
     cy.get('svg').within(() => {
-      cy.get('line[id=temperature-threshold]').should('have.attr', 'y1', 200).and('have.attr', 'y2', 200)
+      cy.get('line[id=temperature-threshold]').should('have.attr', 'y1', 220).and('have.attr', 'y2', 220)
 
-      cy.get('line[id=moisture-threshold]').and('have.attr', 'y1', 315).and('have.attr', 'y2', 315)
+      cy.get('line[id=moisture-threshold]').and('have.attr', 'y1', 346.5).and('have.attr', 'y2', 346.5)
     })
   })
 
@@ -208,7 +236,7 @@ describe('DesktopView', () => {
       ) as ReactNode,
     )
 
-    cy.get('line[id=moisture-threshold]').should('have.attr', 'y1', 300).and('have.attr', 'y2', 300)
+    cy.get('line[id=moisture-threshold]').should('have.attr', 'y1', 330).and('have.attr', 'y2', 330)
   })
 })
 

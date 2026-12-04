@@ -1,5 +1,7 @@
 import type { WeatherDataResponseDto } from '@plusone/stgtrails-api-client'
 
+import '../styles.css'
+
 import { MobileView } from './mobile-view'
 
 const FIXED_NOW = new Date(2025, 0, 2, 12)
@@ -12,7 +14,14 @@ describe('MobileView', () => {
 
   it('navigates between days and updates the selected hour', () => {
     const weather = [1, 2, 3].map((day) => generateWeatherDay(new Date(2025, 0, day)))
-    cy.mount(<MobileView weather={weather} sunriseSunset={[]} threshold={0.3} />)
+    cy.mount(
+      <section className="chart-card">
+        <div className="chart-card-heading">
+          <h3>Hour by Hour</h3>
+        </div>
+        <MobileView weather={weather} sunriseSunset={[]} threshold={0.3} />
+      </section>,
+    )
 
     cy.get('.svg-item svg').should('be.visible')
     assertVisibleDay(new Date(2025, 0, 2))
@@ -30,6 +39,28 @@ describe('MobileView', () => {
 
     cy.findByRole('slider').then(($slider) => setSliderValue($slider[0] as HTMLInputElement, 18))
     cy.findByText('Selected time: 18:00').should('be.visible')
+  })
+
+  it('snaps the Hour by Hour heading to the top and fills the mobile viewport', () => {
+    const weather = [1, 2, 3].map((day) => generateWeatherDay(new Date(2025, 0, day)))
+    cy.mount(
+      <section className="chart-card">
+        <div className="chart-card-heading">
+          <h3>Hour by Hour</h3>
+        </div>
+        <MobileView weather={weather} sunriseSunset={[]} threshold={0.3} />
+      </section>,
+    )
+
+    cy.get('.chart-card-heading').should(($heading) => {
+      expect(getComputedStyle($heading[0]).scrollSnapAlign).to.equal('start')
+    })
+    cy.get('.chart-card').should(($card) => {
+      expect($card[0].getBoundingClientRect().height).to.be.at.least(window.innerHeight)
+    })
+    cy.get('.svg-container').should(($container) => {
+      expect($container[0].getBoundingClientRect().height).to.be.greaterThan(window.innerHeight / 2)
+    })
   })
 })
 

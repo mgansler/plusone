@@ -5,7 +5,7 @@ import type { SunriseSunsetResponseDto, WeatherDataResponseDto } from '@plusone/
 // @ts-expect-error global var
 export const getChartWidth = (isDesktop: boolean) => (isDesktop ? 980 : window.__stgtrails.svgWidth)
 // @ts-expect-error global var
-export const getChartHeight = (isDesktop: boolean) => (isDesktop ? 600 : window.__stgtrails.svgHeight)
+export const getChartHeight = (isDesktop: boolean) => (isDesktop ? 660 : window.__stgtrails.svgHeight)
 
 export const WEEKDAYS = [
   'svg.weekdays.sunday',

@@ -33,7 +33,7 @@ export function DesktopView({ weather, sunriseSunset, threshold }: Readonly<Desk
   return (
     <Fragment>
       <svg
-        style={{ width: '100%', height: 'auto', maxHeight: 1000, fontFamily: 'Inter, sans-serif' }}
+        style={{ width: '100%', height: 'auto', maxHeight: 'calc(100vh - 200px)', fontFamily: 'Inter, sans-serif' }}
         viewBox={`0 0 ${getChartWidth(isDesktop)} ${getChartHeight(isDesktop)}`}
         xmlns={'http://www.w3.org/2000/svg'}
       >
