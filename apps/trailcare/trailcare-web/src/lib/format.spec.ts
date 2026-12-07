@@ -5,6 +5,7 @@ import {
   performedAtForDay,
   relativeDay,
   sweptLabel,
+  sweptLabelFromDate,
   toDayKey,
   trailCount,
 } from './format'
@@ -15,6 +16,14 @@ describe('format', () => {
     expect(sweptLabel(0)).toBe('Heute gefegt')
     expect(sweptLabel(1)).toBe('Gestern gefegt')
     expect(sweptLabel(5)).toBe('Vor 5 Tagen gefegt')
+  })
+
+  it('describes the last actual sweep from its date', () => {
+    const now = new Date('2026-11-10T10:00:00Z')
+    expect(sweptLabelFromDate(undefined, now)).toBe('Noch nie gefegt')
+    expect(sweptLabelFromDate('2026-11-10T06:00:00Z', now)).toBe('Heute gefegt')
+    expect(sweptLabelFromDate('2026-11-09T06:00:00Z', now)).toBe('Gestern gefegt')
+    expect(sweptLabelFromDate('2026-11-07T06:00:00Z', now)).toBe('Vor 3 Tagen gefegt')
   })
 
   it('counts trails', () => {

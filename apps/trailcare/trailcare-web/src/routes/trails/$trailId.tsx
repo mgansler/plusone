@@ -9,7 +9,7 @@ import { CareLog } from '../../components/care-log'
 import { CareNeedChecklist } from '../../components/care-need-checklist'
 import { BackIcon, BroomIcon, StarIcon } from '../../components/icons'
 import { errorMessage } from '../../lib/api-error'
-import { sweptLabel } from '../../lib/format'
+import { sweptLabelFromDate } from '../../lib/format'
 import { useSession } from '../../lib/session'
 import { useFavoriteTrails } from '../../lib/use-favorite-trails'
 import { useRecordCare } from '../../lib/use-record-care'
@@ -61,7 +61,7 @@ function TrailPage() {
                   </button>
                 </div>
                 {trail.aliases.length > 0 && <p className="trail-aliases">auch {trail.aliases.join(', ')}</p>}
-                <p className="trail-hero-status">{sweptLabel(trail.daysSinceSwept)}</p>
+                <p className="trail-hero-status">{sweptLabelFromDate(trail.lastSweptAt)}</p>
                 <p className="hint">
                   Grün bis {days(trail.sweepGreenMaxDays)}, gelb bis {days(trail.sweepYellowMaxDays)} nach dem Fegen
                 </p>

@@ -6,6 +6,7 @@ export const ADMIN: SessionResponseDto = { authenticated: true, role: Role.ADMIN
 export const LOGGED_OUT: SessionResponseDto = { authenticated: false }
 
 export function trail(overrides: Partial<TrailDto> = {}): TrailDto {
+  const daysSinceSwept = overrides.daysSinceSwept ?? 1
   return {
     id: 1,
     name: 'Klabuster',
@@ -17,8 +18,11 @@ export function trail(overrides: Partial<TrailDto> = {}): TrailDto {
     hasCustomSweepThresholds: false,
     sweepStatus: SweepStatus.GREEN,
     hasActiveObstacle: false,
-    daysSinceSwept: 1,
-    lastSweptAt: '2026-10-30T10:00:00.000Z',
+    daysSinceSwept,
+    lastSweptAt:
+      daysSinceSwept === undefined
+        ? undefined
+        : new Date(Date.now() - daysSinceSwept * 24 * 60 * 60 * 1000).toISOString(),
     ...overrides,
   }
 }

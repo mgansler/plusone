@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import type { TrailDto } from '@plusone/trailcare-api-client'
 
 import { CARE_TYPE_LABEL } from '../lib/care-types'
-import { relativeDay, sweptLabel } from '../lib/format'
+import { relativeDay, sweptLabelFromDate } from '../lib/format'
 import { useRecordCare } from '../lib/use-record-care'
 
 import { Blaze } from './blaze'
@@ -46,7 +46,7 @@ export function TrailRow({ trail, matchedAlias, isFavorite, onToggleFavorite }: 
         <span className="trail-row-text">
           {matchedAlias && <span className="trail-row-alias">auch „{matchedAlias}“</span>}
           <span className="trail-row-meta">
-            {sweptLabel(trail.daysSinceSwept)}
+            {sweptLabelFromDate(trail.lastSweptAt)}
             {!showLast && comment}
           </span>
           {showLast && (

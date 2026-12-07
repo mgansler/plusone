@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 
 import { CareType } from '@plusone/trailcare-api-client'
 
+import { toDayKey } from '../lib/format'
 import { fakeApi, httpError } from '../test/fake-api'
 import { ADMIN, AREAS, careEntry, USER } from '../test/fixtures'
 import { renderApp } from '../test/render-app'
@@ -36,6 +37,29 @@ describe('trail list', () => {
     expect(within(row('Saubuckel')).getByText('Vor 3 Tagen gefegt')).toBeTruthy()
     expect(within(row('Schwälblesklinge')).getByText('Noch nie gefegt')).toBeTruthy()
     expect(within(row('Schwälblesklinge')).getByRole('img').textContent).toBe('–')
+  })
+
+  it('shows the last actual sweep while an inspection resets the blaze counter', async () => {
+    const sweptAt = new Date(`${toDayKey(new Date())}T12:00:00Z`)
+    sweptAt.setUTCDate(sweptAt.getUTCDate() - 3)
+    fakeApi.on('GET', '/api/trail-areas', [
+      {
+        ...AREAS[0],
+        trails: [
+          {
+            ...AREAS[0].trails[0],
+            daysSinceSwept: 0,
+            lastSweptAt: sweptAt.toISOString(),
+            lastCareEntry: careEntry({ type: CareType.INSPECTION, performedAt: new Date().toISOString() }),
+          },
+        ],
+      },
+    ])
+    renderApp('/')
+
+    const trailRow = await screen.findByText('Klabuster').then(() => row('Klabuster'))
+    expect(within(trailRow).getByText('Vor 3 Tagen gefegt')).toBeTruthy()
+    expect(within(trailRow).getByRole('img').textContent).toBe('0')
   })
 
   it('shows an obstacle warning instead of the day count for an affected trail', async () => {

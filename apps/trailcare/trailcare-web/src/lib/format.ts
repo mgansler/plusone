@@ -61,6 +61,15 @@ export function sweptLabel(daysSinceSwept: number | undefined): string {
   return `Vor ${daysSinceSwept} Tagen gefegt`
 }
 
+export function sweptLabelFromDate(lastSweptAt: string | undefined, now = new Date()): string {
+  if (lastSweptAt === undefined) return sweptLabel(undefined)
+  const daysSinceSwept = Math.max(
+    0,
+    Math.round((Date.parse(toDayKey(now)) - Date.parse(toDayKey(new Date(lastSweptAt)))) / (24 * 60 * 60 * 1000)),
+  )
+  return sweptLabel(daysSinceSwept)
+}
+
 export function relativeDay(iso: string, now = new Date()): string {
   const days = Math.round((Date.parse(toDayKey(now)) - Date.parse(toDayKey(new Date(iso)))) / (24 * 60 * 60 * 1000))
   if (days <= 0) return 'heute'
