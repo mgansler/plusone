@@ -73,7 +73,7 @@ export function computeTrailStatus(
   const timeStatus = computeSweepStatus(statusReference, thresholds, effectiveNow).status
   const status =
     activeIssueStatus && statusPriority(activeIssueStatus) > statusPriority(timeStatus) ? activeIssueStatus : timeStatus
-  const daysSinceSwept = lastSweptAt ? Math.max(0, calendarDaysBetween(lastSweptAt, now)) : undefined
+  const daysSinceSwept = statusReference ? Math.max(0, calendarDaysBetween(statusReference, now)) : undefined
 
   return { status, daysSinceSwept }
 }

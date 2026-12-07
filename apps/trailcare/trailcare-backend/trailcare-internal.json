@@ -1485,7 +1485,7 @@
           },
           "daysSinceSwept": {
             "type": "number",
-            "description": "Calendar days since the last sweep, 0 = today"
+            "description": "Calendar days since the last sweep or status reset, 0 = today"
           },
           "lastCareEntry": {
             "$ref": "#/components/schemas/CareEntryDto"

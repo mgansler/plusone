@@ -99,7 +99,7 @@ export interface TrailDto {
   /** Whether a reported obstacle is currently affecting the traffic light */
   hasActiveObstacle: boolean
   lastSweptAt?: string
-  /** Calendar days since the last sweep, 0 = today */
+  /** Calendar days since the last sweep or status reset, 0 = today */
   daysSinceSwept?: number
   lastCareEntry?: CareEntryDto
   /** Care needs for this trail, only for CARE_TEAM and ADMIN */

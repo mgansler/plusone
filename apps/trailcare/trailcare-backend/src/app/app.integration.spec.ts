@@ -369,14 +369,15 @@ describe('Trailcare API', () => {
       expect(entries.body.map((entry: { performedAt: string }) => entry.performedAt)).toEqual([today, yesterday])
     })
 
-    it('lets an inspection reset the traffic light while reporting the latest sweep age', async () => {
+    it('lets an inspection reset the traffic light and counter while preserving the last sweep date', async () => {
       const areaId = await createArea('Ampel')
       const trail = await createTrail(areaId, 'Ampeltrail')
       const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
+      const lastSweptAt = daysAgo(3)
 
       for (const [type, performedAt] of [
         ['SWEPT', daysAgo(6)],
-        ['SWEPT', daysAgo(3)],
+        ['SWEPT', lastSweptAt],
         ['INSPECTION', daysAgo(0)],
       ]) {
         await api()
@@ -390,7 +391,8 @@ describe('Trailcare API', () => {
       const listed = areas.body.find((area: { id: number }) => area.id === areaId).trails[0]
       expect(listed).toMatchObject({
         sweepStatus: 'GREEN',
-        daysSinceSwept: 3,
+        daysSinceSwept: 0,
+        lastSweptAt,
         lastCareEntry: { type: 'INSPECTION' },
       })
 

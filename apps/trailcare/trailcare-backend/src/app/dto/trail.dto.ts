@@ -45,7 +45,7 @@ export class TrailDto {
   @ApiPropertyOptional()
   lastSweptAt?: Date
 
-  @ApiPropertyOptional({ description: 'Calendar days since the last sweep, 0 = today' })
+  @ApiPropertyOptional({ description: 'Calendar days since the last sweep or status reset, 0 = today' })
   daysSinceSwept?: number
 
   @ApiPropertyOptional({ type: CareEntryDto })

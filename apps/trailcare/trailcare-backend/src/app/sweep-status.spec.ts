@@ -63,6 +63,20 @@ describe('computeTrailStatus', () => {
     )
   })
 
+  it('resets the counter when the trail is inspected', () => {
+    expect(computeTrailStatus(daysAgo(3), daysAgo(0), undefined, thresholds, [], now)).toEqual({
+      status: SweepStatus.GREEN,
+      daysSinceSwept: 0,
+    })
+  })
+
+  it('starts the counter when the trail is inspected before its first sweep', () => {
+    expect(computeTrailStatus(undefined, daysAgo(0), undefined, thresholds, [], now)).toEqual({
+      status: SweepStatus.GREEN,
+      daysSinceSwept: 0,
+    })
+  })
+
   it('does not count globally paused time toward deterioration', () => {
     const sweptAt = new Date('2026-11-01T12:00:00Z')
     const pauses = [{ startedAt: new Date('2026-11-02T12:00:00Z'), endedAt: new Date('2026-11-07T12:00:00Z') }]
