@@ -1,3 +1,5 @@
+import { gzipSync } from 'node:zlib'
+
 import { ExecutionContext, INestApplication, ValidationPipe } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 import request from 'supertest'
@@ -133,8 +135,12 @@ describe('GPX upload endpoints', () => {
       expect(res.body.message).toBe('No track points found in GPX file')
     })
 
-    it('rejects files that are not GPX', async () => {
+    it('rejects files that are not GPX or compressed FIT', async () => {
       await request(app.getHttpServer()).post('/import/activity').attach('file', gpx, 'ride.fit').expect(400)
+      await request(app.getHttpServer())
+        .post('/import/activity')
+        .attach('file', gzipSync(Buffer.from('not a FIT file')), 'ride.fit.gz')
+        .expect(400)
       expect(importService.importGpxActivity).not.toHaveBeenCalled()
     })
   })

@@ -184,9 +184,9 @@ export interface UpdateRouteDto {
 }
 
 export interface ImportActivityUploadDto {
-  /** The GPX file */
+  /** A GPX or compressed FIT activity file */
   file: Blob | File
-  /** Activity title (defaults to the GPX track name) */
+  /** Activity title (defaults to the uploaded track name) */
   title?: string
 }
 

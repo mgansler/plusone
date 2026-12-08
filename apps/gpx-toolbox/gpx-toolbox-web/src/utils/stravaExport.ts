@@ -12,6 +12,19 @@ export type StravaExport = {
   gpxFiles: Map<string, File>
 }
 
+/** One row of the activities.csv of a Strava data export */
+export type ExportActivity = {
+  name: string
+  /** Path of the GPX or compressed FIT file relative to the export */
+  filename: string
+}
+
+/** Activities and supported track files found in a selected export */
+export type StravaActivityExport = {
+  activities: Array<ExportActivity>
+  trackFiles: Map<string, File>
+}
+
 /** Parses CSV: quoted fields, doubled quotes inside them and line breaks inside quotes (RFC 4180) */
 export function parseCsv(text: string): Array<Array<string>> {
   const rows: Array<Array<string>> = []
@@ -73,6 +86,21 @@ export function parseRoutesCsv(text: string): Array<ExportRoute> {
     .map((row) => ({ name: row[nameColumn]?.trim() ?? '', filename: row[filenameColumn].trim() }))
 }
 
+/** Reads the activity name and track filename from a Strava `activities.csv`. */
+export function parseActivitiesCsv(text: string): Array<ExportActivity> {
+  const [header, ...rows] = parseCsv(text)
+  const nameColumn = header?.indexOf('Activity Name') ?? -1
+  const filenameColumn = header?.indexOf('Filename') ?? -1
+  if (nameColumn < 0 || filenameColumn < 0) {
+    throw new Error('Das ist keine activities.csv eines Strava-Exports.')
+  }
+
+  return rows.map((row) => ({
+    name: row[nameColumn]?.trim() ?? '',
+    filename: row[filenameColumn]?.trim() ?? '',
+  }))
+}
+
 /** Path of a selected file relative to the folder the user picked */
 function relativePath(file: File): string {
   return file.webkitRelativePath || file.name
@@ -101,4 +129,39 @@ export async function readStravaExport(files: Array<File>): Promise<StravaExport
   }
 
   return { routes: parseRoutesCsv(await csv.text()), gpxFiles }
+}
+
+/**
+ * Finds `activities.csv` and its GPX/FIT track files in a selected export folder. Other files are not read.
+ */
+export async function readStravaActivityExport(files: Array<File>): Promise<StravaActivityExport | null> {
+  const csv = files
+    .filter((file) => relativePath(file).split('/').pop() === 'activities.csv')
+    .sort((a, b) => relativePath(a).split('/').length - relativePath(b).split('/').length)[0]
+  if (!csv) return null
+
+  const path = relativePath(csv)
+  const root = path.slice(0, path.length - 'activities.csv'.length)
+  const trackFiles = new Map<string, File>()
+  for (const file of files) {
+    const filePath = relativePath(file)
+    if (
+      filePath.startsWith(`${root}activities/`) &&
+      (filePath.toLowerCase().endsWith('.gpx') || filePath.toLowerCase().endsWith('.fit.gz'))
+    ) {
+      trackFiles.set(filePath.slice(root.length), file)
+    }
+  }
+
+  return { activities: parseActivitiesCsv(await csv.text()), trackFiles }
+}
+
+/** Returns only activities with an available GPX or FIT track when the filter is enabled. */
+export function filterActivitiesWithTrack(
+  activityExport: StravaActivityExport,
+  skipWithoutTrack: boolean,
+): Array<ExportActivity> {
+  return activityExport.activities.filter(
+    (activity) => !skipWithoutTrack || activityExport.trackFiles.has(activity.filename),
+  )
 }

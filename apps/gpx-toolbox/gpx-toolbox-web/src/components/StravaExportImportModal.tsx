@@ -1,12 +1,18 @@
 import i18n from 'i18next'
 import { type ChangeEvent, useEffect, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { type QueryKey, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 
-import { importGpx, ImportRouteUploadDtoSource } from '@plusone/gpx-toolbox-api-client'
+import { importGpx, importGpxActivity, ImportRouteUploadDtoSource } from '@plusone/gpx-toolbox-api-client'
 
-import { readStravaExport, type StravaExport } from '../utils/stravaExport'
+import {
+  filterActivitiesWithTrack,
+  readStravaActivityExport,
+  readStravaExport,
+  type StravaActivityExport,
+  type StravaExport,
+} from '../utils/stravaExport'
 
 import { Modal, modalStyles } from './Modal'
 
@@ -17,6 +23,7 @@ type StravaExportImportModalProps = {
 }
 
 type ImportResult = {
+  kind: 'routes' | 'activities'
   imported: number
   /** Routes the user already had, nothing was created for them */
   duplicates: number
@@ -27,7 +34,7 @@ type ImportResult = {
   total: number
 }
 
-/** Failed routes listed in the result, the rest is counted */
+/** Failed imports listed in the result, the rest is counted */
 const MAX_LISTED_FAILURES = 10
 
 /** The message of a failed request: Nest answers with JSON, anything else is shown as it is */
@@ -43,13 +50,15 @@ function errorMessage(error: unknown): string {
 }
 
 /**
- * Imports the routes of a Strava data export (the GDPR export): the user picks the unpacked export folder, only
- * routes.csv and the GPX files in its routes folder are read and uploaded, one route after the other. Routes that
- * already exist with exactly the same track are skipped, so the import can be repeated.
+ * Imports routes or activities from a Strava data export. Only the relevant CSV and GPX/FIT track files are read
+ * and uploaded, one item after the other.
  */
 export function StravaExportImportModal({ invalidateQueryKeys, onClose }: StravaExportImportModalProps) {
   const { t } = useTranslation()
+  const [kind, setKind] = useState<'routes' | 'activities'>('routes')
   const [stravaExport, setStravaExport] = useState<StravaExport | null>(null)
+  const [activityExport, setActivityExport] = useState<StravaActivityExport | null>(null)
+  const [skipActivitiesWithoutTrack, setSkipActivitiesWithoutTrack] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
   const [result, setResult] = useState<ImportResult | null>(null)
@@ -68,23 +77,45 @@ export function StravaExportImportModal({ invalidateQueryKeys, onClose }: Strava
     ...route,
     file: stravaExport?.gpxFiles.get(route.filename),
   }))
-  const missing = routes.filter((route) => !route.file).length
+  const activities = activityExport
+    ? filterActivitiesWithTrack(activityExport, skipActivitiesWithoutTrack).map((activity) => ({
+        ...activity,
+        file: activityExport.trackFiles.get(activity.filename),
+      }))
+    : []
+  const items = kind === 'routes' ? routes : activities
+  const missing = items.filter((item) => !item.file).length
+  const activitiesWithoutTrack =
+    activityExport?.activities.filter((activity) => !activityExport.trackFiles.has(activity.filename)).length ?? 0
+  const hasExport = kind === 'routes' ? stravaExport !== null : activityExport !== null
   const importing = progress !== null && result === null
 
   async function handleFolder(event: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? [])
     setError(null)
     setStravaExport(null)
+    setActivityExport(null)
     if (files.length === 0) return
 
     try {
-      const found = await readStravaExport(files)
-      if (!found) {
-        setError(t('stravaImport.noRoutesCsv'))
-      } else if (found.routes.length === 0) {
-        setError(t('stravaImport.emptyRoutesCsv'))
+      if (kind === 'routes') {
+        const found = await readStravaExport(files)
+        if (!found) {
+          setError(t('stravaImport.noRoutesCsv'))
+        } else if (found.routes.length === 0) {
+          setError(t('stravaImport.emptyRoutesCsv'))
+        } else {
+          setStravaExport(found)
+        }
       } else {
-        setStravaExport(found)
+        const found = await readStravaActivityExport(files)
+        if (!found) {
+          setError(t('stravaImport.noActivitiesCsv'))
+        } else if (found.activities.length === 0) {
+          setError(t('stravaImport.emptyActivitiesCsv'))
+        } else {
+          setActivityExport(found)
+        }
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : t('stravaImport.readError'))
@@ -94,46 +125,57 @@ export function StravaExportImportModal({ invalidateQueryKeys, onClose }: Strava
   async function startImport() {
     cancelled.current = false
     const outcome: ImportResult = {
+      kind,
       imported: 0,
       duplicates: 0,
       failed: [],
       cancelled: false,
       abortReason: null,
-      total: routes.length,
+      total: items.length,
     }
-    setProgress({ done: 0, total: routes.length })
+    setProgress({ done: 0, total: items.length })
 
-    for (const [index, route] of routes.entries()) {
+    for (const [index, item] of items.entries()) {
       if (cancelled.current) {
         outcome.cancelled = true
         break
       }
-      setProgress({ done: index, total: routes.length })
+      setProgress({ done: index, total: items.length })
 
-      if (!route.file) {
-        outcome.failed.push({ name: route.name, reason: t('stravaImport.fileMissing', { filename: route.filename }) })
+      if (!item.file) {
+        outcome.failed.push({
+          name: item.name,
+          reason:
+            kind === 'activities' && !item.filename
+              ? t('stravaImport.activityTrackMissing')
+              : t('stravaImport.fileMissing', { filename: item.filename }),
+        })
         continue
       }
 
       try {
-        const created = await importGpx({
-          file: route.file,
-          name: route.name || undefined,
-          source: ImportRouteUploadDtoSource.manualImport,
-          skipDuplicate: true,
-        })
-
-        // A server without the duplicate check (e.g. a dev server that was not restarted) ignores the option and
-        // does not report the flag. Going on would copy every route that already exists.
-        if (typeof created.duplicate !== 'boolean') {
+        if (kind === 'activities') {
+          await importGpxActivity({ file: item.file, title: item.name || undefined })
           outcome.imported++
-          outcome.abortReason = t('stravaImport.serverOld')
-          break
+        } else {
+          const created = await importGpx({
+            file: item.file,
+            name: item.name || undefined,
+            source: ImportRouteUploadDtoSource.manualImport,
+            skipDuplicate: true,
+          })
+
+          // A server without the duplicate check ignores the option and does not report the flag.
+          if (typeof created.duplicate !== 'boolean') {
+            outcome.imported++
+            outcome.abortReason = t('stravaImport.serverOld')
+            break
+          }
+          if (created.duplicate) outcome.duplicates++
+          else outcome.imported++
         }
-        if (created.duplicate) outcome.duplicates++
-        else outcome.imported++
       } catch (err) {
-        outcome.failed.push({ name: route.name, reason: errorMessage(err) })
+        outcome.failed.push({ name: item.name, reason: errorMessage(err) })
       }
     }
 
@@ -156,7 +198,11 @@ export function StravaExportImportModal({ invalidateQueryKeys, onClose }: Strava
             </div>
           )}
           <ul style={styles.list}>
-            <li>{t('stravaImport.imported', { count: result.imported })}</li>
+            <li>
+              {t(result.kind === 'activities' ? 'stravaImport.activitiesImported' : 'stravaImport.routesImported', {
+                count: result.imported,
+              })}
+            </li>
             {result.duplicates > 0 && <li>{t('stravaImport.skipped', { count: result.duplicates })}</li>}
             {result.failed.length > 0 && <li>{t('stravaImport.failed', { count: result.failed.length })}</li>}
             {(result.cancelled || result.abortReason) && (
@@ -188,7 +234,7 @@ export function StravaExportImportModal({ invalidateQueryKeys, onClose }: Strava
       ) : importing ? (
         <div style={styles.body}>
           <p style={styles.summary}>
-            {t('stravaImport.importing', {
+            {t(kind === 'activities' ? 'stravaImport.activitiesImporting' : 'stravaImport.routesImporting', {
               current: Math.min(progress.done + 1, progress.total),
               total: progress.total,
             })}
@@ -213,11 +259,35 @@ export function StravaExportImportModal({ invalidateQueryKeys, onClose }: Strava
         </div>
       ) : (
         <div style={styles.body}>
+          <div style={styles.modeSelector} role="group" aria-label={t('stravaImport.exportType')}>
+            <button
+              type="button"
+              aria-pressed={kind === 'routes'}
+              onClick={() => {
+                setKind('routes')
+                setError(null)
+              }}
+              style={kind === 'routes' ? styles.selectedMode : styles.mode}
+            >
+              {t('stravaImport.routes')}
+            </button>
+            <button
+              type="button"
+              aria-pressed={kind === 'activities'}
+              onClick={() => {
+                setKind('activities')
+                setError(null)
+              }}
+              style={kind === 'activities' ? styles.selectedMode : styles.mode}
+            >
+              {t('stravaImport.activities')}
+            </button>
+          </div>
           <p style={styles.text}>
-            {t('stravaImport.description', {
-              routesCsv: '<code>routes.csv</code>',
-              routesFolder: '<code>routes</code>',
-            })}
+            <Trans
+              i18nKey={kind === 'activities' ? 'stravaImport.activityDescription' : 'stravaImport.description'}
+              components={{ code: <code /> }}
+            />
           </p>
 
           <label style={styles.picker}>
@@ -229,7 +299,7 @@ export function StravaExportImportModal({ invalidateQueryKeys, onClose }: Strava
               onChange={handleFolder}
               style={{ display: 'none' }}
             />
-            {stravaExport ? t('stravaImport.selectOtherFolder') : t('stravaImport.selectFolder')}
+            {hasExport ? t('stravaImport.selectOtherFolder') : t('stravaImport.selectFolder')}
           </label>
 
           {error && (
@@ -238,11 +308,27 @@ export function StravaExportImportModal({ invalidateQueryKeys, onClose }: Strava
             </div>
           )}
 
-          {stravaExport && (
+          {hasExport && (
             <p role="status" style={styles.text}>
-              {t('stravaImport.routesFound', { count: routes.length })}
-              {missing > 0 && ` ${t('stravaImport.missingGpx', { count: missing })}`}
+              {kind === 'routes'
+                ? t('stravaImport.routesFound', { count: routes.length })
+                : t('stravaImport.activitiesFound', { count: activityExport?.activities.length ?? 0 })}
+              {kind === 'routes' && missing > 0 && ` ${t('stravaImport.missingGpx', { count: missing })}`}
+              {kind === 'activities' && activitiesWithoutTrack > 0 && (
+                <> {t('stravaImport.activitiesWithoutTrack', { count: activitiesWithoutTrack })}</>
+              )}
             </p>
+          )}
+
+          {kind === 'activities' && activityExport && (
+            <label style={styles.filter}>
+              <input
+                type="checkbox"
+                checked={skipActivitiesWithoutTrack}
+                onChange={(event) => setSkipActivitiesWithoutTrack(event.target.checked)}
+              />
+              {t('stravaImport.skipActivitiesWithoutTrack')}
+            </label>
           )}
 
           <div style={modalStyles.actions}>
@@ -251,11 +337,11 @@ export function StravaExportImportModal({ invalidateQueryKeys, onClose }: Strava
             </button>
             <button
               type="button"
-              disabled={!stravaExport || missing === routes.length}
+              disabled={!hasExport || items.length === 0 || missing === items.length}
               onClick={startImport}
               style={{
                 ...modalStyles.submitButton,
-                opacity: stravaExport && missing < routes.length ? 1 : 0.5,
+                opacity: hasExport && items.length > 0 && missing < items.length ? 1 : 0.5,
               }}
             >
               {t('stravaImport.import')}
@@ -288,6 +374,33 @@ const styles = {
     fontSize: 13,
     color: '#334155',
     cursor: 'pointer',
+  } as const,
+  modeSelector: {
+    display: 'flex',
+    gap: 8,
+  } as const,
+  mode: {
+    border: '1px solid #cbd5e1',
+    borderRadius: 6,
+    backgroundColor: '#fff',
+    padding: '0.5rem 0.75rem',
+    color: '#334155',
+    cursor: 'pointer',
+  } as const,
+  selectedMode: {
+    border: '1px solid #2563eb',
+    borderRadius: 6,
+    backgroundColor: '#eff6ff',
+    padding: '0.5rem 0.75rem',
+    color: '#1d4ed8',
+    cursor: 'pointer',
+  } as const,
+  filter: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 8,
+    fontSize: 13,
+    color: '#334155',
   } as const,
   summary: {
     margin: 0,

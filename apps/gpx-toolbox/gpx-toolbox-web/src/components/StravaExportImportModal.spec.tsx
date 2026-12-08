@@ -1,14 +1,15 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { importGpx } from '@plusone/gpx-toolbox-api-client'
+import { importGpx, importGpxActivity } from '@plusone/gpx-toolbox-api-client'
 
 import { StravaExportImportModal } from './StravaExportImportModal'
 
 vi.mock('@plusone/gpx-toolbox-api-client', () => ({
   importGpx: vi.fn(),
+  importGpxActivity: vi.fn(),
   ImportRouteUploadDtoSource: { manualImport: 'manualImport' },
 }))
 
@@ -28,6 +29,13 @@ const exportFiles = [
   file('export_1/routes/25.gpx'),
   file('export_1/activities.csv', 'Activity ID\n1'),
 ]
+const ACTIVITY_CSV =
+  'Activity Name,Filename,Activity Type\nRun,activities/1.fit.gz,Run\nClimbing,,RockClimbing\nRide,activities/2.gpx,Ride\n'
+const activityExportFiles = [
+  file('export_1/activities.csv', ACTIVITY_CSV),
+  file('export_1/activities/1.fit.gz'),
+  file('export_1/activities/2.gpx'),
+]
 
 function renderModal() {
   const queryClient = new QueryClient()
@@ -43,7 +51,9 @@ function renderModal() {
 
 async function selectFolder(container: HTMLElement, files: Array<File>) {
   const input = container.querySelector('input[type="file"]') as HTMLInputElement
-  fireEvent.change(input, { target: { files } })
+  await act(async () => {
+    fireEvent.change(input, { target: { files } })
+  })
 }
 
 const importButton = () => screen.getByRole('button', { name: 'Importieren' }) as HTMLButtonElement
@@ -82,13 +92,25 @@ function mockUploads(...results: Array<ReturnType<typeof created> | Error>) {
 describe('StravaExportImportModal', () => {
   beforeEach(() => {
     vi.mocked(importGpx).mockReset()
+    vi.mocked(importGpxActivity).mockReset()
   })
 
   it('explains what is read and cannot be started without a folder', () => {
     renderModal()
 
     expect(screen.getByText(/Gelesen werden nur die/)).toBeTruthy()
+    expect(screen.getByText('routes.csv').tagName).toBe('CODE')
+    expect(screen.getByText('routes').tagName).toBe('CODE')
     expect(importButton().disabled).toBe(true)
+  })
+
+  it('formats activity export paths from the translation', () => {
+    renderModal()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Aktivitäten' }))
+
+    expect(screen.getByText('activities.csv').tagName).toBe('CODE')
+    expect(screen.getByText('activities').tagName).toBe('CODE')
   })
 
   it('counts the routes of the selected export folder', async () => {
@@ -98,6 +120,31 @@ describe('StravaExportImportModal', () => {
 
     expect((await screen.findByRole('status')).textContent).toBe('3 Routen gefunden.')
     expect(importButton().disabled).toBe(false)
+  })
+
+  it('imports GPX and FIT activities while skipping activities without a track', async () => {
+    const upload = vi.mocked(importGpxActivity)
+    upload.mockResolvedValue({ imported: 1, matched: 0, newRoutes: 1 })
+    const { container, invalidateQueries } = renderModal()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Aktivitäten' }))
+    await selectFolder(container, activityExportFiles)
+
+    expect((await screen.findByRole('status')).textContent).toContain('3 Aktivitäten gefunden.')
+    expect(screen.getByRole('checkbox', { name: 'Aktivitäten ohne GPS-Track überspringen' })).toHaveProperty(
+      'checked',
+      true,
+    )
+    expect(screen.getByRole('status').textContent).toContain('1 ohne verfügbaren GPS-Track.')
+
+    fireEvent.click(importButton())
+
+    expect((await screen.findByRole('status')).textContent).toContain('Der Import ist fertig.')
+    expect(screen.getByText('2 Aktivitäten importiert')).toBeTruthy()
+    expect(upload).toHaveBeenCalledTimes(2)
+    expect(upload.mock.calls.map(([body]) => body.title)).toEqual(['Run', 'Ride'])
+    expect(upload.mock.calls.map(([body]) => (body.file as File).name)).toEqual(['1.fit.gz', '2.gpx'])
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['routes'] })
   })
 
   it('warns about routes without GPX file', async () => {

@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { parseCsv, parseRoutesCsv, readStravaExport } from './stravaExport'
+import {
+  filterActivitiesWithTrack,
+  parseActivitiesCsv,
+  parseCsv,
+  parseRoutesCsv,
+  readStravaActivityExport,
+  readStravaExport,
+} from './stravaExport'
 
 /** A file as the browser reports it for a selected folder */
 function file(path: string, content = '') {
@@ -81,6 +88,21 @@ describe('parseRoutesCsv', () => {
   })
 })
 
+describe('parseActivitiesCsv', () => {
+  it('reads activity names and track filenames while retaining activities without a track', () => {
+    expect(
+      parseActivitiesCsv('Activity Name,Filename,Activity Type\nRide,activities/1.gpx,Ride\nClimbing,,RockClimbing'),
+    ).toEqual([
+      { name: 'Ride', filename: 'activities/1.gpx' },
+      { name: 'Climbing', filename: '' },
+    ])
+  })
+
+  it('rejects CSV files without the activity columns', () => {
+    expect(() => parseActivitiesCsv('Route Name,Route Filename\nA,routes/1.gpx')).toThrow('keine activities.csv')
+  })
+})
+
 describe('readStravaExport', () => {
   const csv = 'Route Name,Route Filename\nAlb Kehren,routes/2.gpx\nBali,routes/25.gpx\n'
 
@@ -123,5 +145,45 @@ describe('readStravaExport', () => {
 
   it('reports a routes.csv of another kind', async () => {
     await expect(readStravaExport([file('export_1/routes.csv', 'a,b')])).rejects.toThrow('keine routes.csv')
+  })
+})
+
+describe('readStravaActivityExport', () => {
+  const csv = 'Activity Name,Filename\nRun,activities/1.gpx\nRide,activities/2.fit.gz\nClimbing,\n'
+
+  it('finds GPX and compressed FIT files and filters activities without a track', async () => {
+    const files = [
+      file('export_1/activities.csv', csv),
+      file('export_1/activities/1.gpx'),
+      file('export_1/activities/2.fit.gz'),
+      file('export_1/activities/readme.txt'),
+      file('export_1/routes/3.gpx'),
+    ]
+
+    const result = await readStravaActivityExport(files)
+
+    if (!result) throw new Error('Expected to find activities.csv')
+    expect(result.trackFiles.size).toBe(2)
+    expect(filterActivitiesWithTrack(result, true).map((activity) => activity.name)).toEqual(['Run', 'Ride'])
+    expect(filterActivitiesWithTrack(result, false)).toHaveLength(3)
+  })
+
+  it('uses the activities.csv of the export folder, not one deeper down', async () => {
+    const files = [
+      file('export_1/other/activities.csv', 'Activity Name,Filename\nWrong,activities/9.gpx'),
+      file('export_1/activities.csv', csv),
+      file('export_1/activities/1.gpx'),
+    ]
+
+    const result = await readStravaActivityExport(files)
+
+    expect(result?.activities.map((activity) => activity.name)).toEqual(['Run', 'Ride', 'Climbing'])
+  })
+
+  it('returns null without activities.csv and rejects another CSV format', async () => {
+    expect(await readStravaActivityExport([file('export_1/routes.csv')])).toBeNull()
+    await expect(readStravaActivityExport([file('export_1/activities.csv', 'a,b')])).rejects.toThrow(
+      'keine activities.csv',
+    )
   })
 })

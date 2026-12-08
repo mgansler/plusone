@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type L from 'leaflet'
 
 import {
+  getListAllActivitiesQueryKey,
   getListRoutesQueryKey,
   importGpx,
   ImportRouteUploadDtoSource,
@@ -239,7 +240,7 @@ function RoutesPage() {
       )}
       {showExportModal && (
         <StravaExportImportModal
-          invalidateQueryKeys={[getListRoutesQueryKey()]}
+          invalidateQueryKeys={[getListRoutesQueryKey(), getListAllActivitiesQueryKey()]}
           onClose={() => setShowExportModal(false)}
         />
       )}

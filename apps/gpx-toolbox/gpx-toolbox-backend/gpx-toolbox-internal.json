@@ -1467,12 +1467,12 @@
         "properties": {
           "file": {
             "type": "string",
-            "description": "The GPX file",
+            "description": "A GPX or compressed FIT activity file",
             "format": "binary"
           },
           "title": {
             "type": "string",
-            "description": "Activity title (defaults to the GPX track name)"
+            "description": "Activity title (defaults to the uploaded track name)"
           }
         },
         "required": [

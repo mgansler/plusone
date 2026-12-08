@@ -16,7 +16,8 @@ import { ImportService } from './import.service'
 import { ImportActivityUploadDto, ImportResultDto } from './dto/import.dto'
 import { JwtAuthGuard } from './jwt-auth.guard'
 import { JwtPayload } from './jwt.strategy'
-import { readUploadedGpx, UploadedGpxFile } from './gpx-upload.util'
+import { readUploadedActivity } from './activity-upload.util'
+import { UploadedGpxFile } from './gpx-upload.util'
 
 @ApiTags('import')
 @Controller('import')
@@ -36,7 +37,7 @@ export class ImportController {
     @UploadedFile() file: UploadedGpxFile | undefined,
     @Body('title') title?: string,
   ) {
-    const gpxContent = readUploadedGpx(file)
+    const gpxContent = await readUploadedActivity(file)
 
     try {
       return await this.importService.importGpxActivity(gpxContent, req.user.sub, title)
