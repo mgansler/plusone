@@ -3185,9 +3185,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@cypress/webpack-dev-server@npm:6.2.3":
-  version: 6.2.3
-  resolution: "@cypress/webpack-dev-server@npm:6.2.3"
+"@cypress/webpack-dev-server@npm:6.2.4":
+  version: 6.2.4
+  resolution: "@cypress/webpack-dev-server@npm:6.2.4"
   dependencies:
     find-up: "npm:6.3.0"
     fs-extra: "npm:9.1.0"
@@ -3202,7 +3202,7 @@ __metadata:
     webpack-merge: "npm:^5.4.0"
   peerDependencies:
     cypress: ">=15.0.0"
-  checksum: 10c0/eee07c6156742e55a3b79377319d58bf99e1e174fd325509272bcee93df8e81b990c13756f1bea79ba430485055e3d7411fa278453b1a017a59397b8d1df7442
+  checksum: 10c0/f818ed9f0e883c2d618e638c3ec7a0cd0c6548a244f5e59adbc66d82ca94b2ee2642b04b38517ea61b29df2a563ea38f65303fc3f5c803d7d14a079ed02ef80b
   languageName: node
   linkType: hard
 
@@ -4821,6 +4821,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@inquirer/ansi@npm:^2.1.2":
+  version: 2.1.2
+  resolution: "@inquirer/ansi@npm:2.1.2"
+  checksum: 10c0/dc5e6c77f98fc013a54b9781f33e6e18a35df66c9df2e5b178e7e1fcb5c9e1bfae41828a23f38912852382ab55fd4baaf43261b5879e37567a493deca01f6cd1
+  languageName: node
+  linkType: hard
+
 "@inquirer/checkbox@npm:^5.2.0":
   version: 5.2.0
   resolution: "@inquirer/checkbox@npm:5.2.0"
@@ -4853,7 +4860,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@inquirer/confirm@npm:^6.0.11, @inquirer/confirm@npm:^6.1.0":
+"@inquirer/confirm@npm:^6.1.0":
   version: 6.1.0
   resolution: "@inquirer/confirm@npm:6.1.0"
   dependencies:
@@ -4865,6 +4872,21 @@ __metadata:
     "@types/node":
       optional: true
   checksum: 10c0/86ef0b147649e288c13ea41a299c93ecb85abe9d4de6e5c61b37bedcd218c9fb4a7204d9b55e4d01145cc7b062d2c28b5ef32ec1d606af4d355e83d010c36ca7
+  languageName: node
+  linkType: hard
+
+"@inquirer/confirm@npm:^6.4.1":
+  version: 6.4.2
+  resolution: "@inquirer/confirm@npm:6.4.2"
+  dependencies:
+    "@inquirer/core": "npm:^12.1.2"
+    "@inquirer/type": "npm:4.3.2"
+  peerDependencies:
+    "@types/node": ">=18"
+  peerDependenciesMeta:
+    "@types/node":
+      optional: true
+  checksum: 10c0/6e5a857f4e0f5d738efbfb1f6a764b7b4311672c5b8c044915e7d083e882da287aa8a9a3971b1cdf20f0523e804c43450915f9ea38cbaeb95e06205c8e523d01
   languageName: node
   linkType: hard
 
@@ -4906,6 +4928,27 @@ __metadata:
     "@types/node":
       optional: true
   checksum: 10c0/f558ee0c58afeb7efba63bf497d4ba4a40ca18e3246c02b1b586775efb52331e224052cd1683131e37913e5297aa40362a4e31e1691c9ace737a42df00038acf
+  languageName: node
+  linkType: hard
+
+"@inquirer/core@npm:^12.1.2":
+  version: 12.1.2
+  resolution: "@inquirer/core@npm:12.1.2"
+  dependencies:
+    "@inquirer/ansi": "npm:^2.1.2"
+    "@inquirer/figures": "npm:^2.1.1"
+    "@inquirer/type": "npm:4.3.2"
+    cli-width: "npm:^4.1.0"
+    fast-string-width: "npm:^3.0.2"
+    fast-wrap-ansi: "npm:^0.2.0"
+    mute-stream: "npm:^3.0.0"
+    signal-exit: "npm:^4.1.0"
+  peerDependencies:
+    "@types/node": ">=18"
+  peerDependenciesMeta:
+    "@types/node":
+      optional: true
+  checksum: 10c0/c7ceff4d0e94ec99800ffcd40c442a77b0766b173c318b0a68f889ad3d45e735d286702f8103062f545631381bef72fecf9f802edee8563f47217f96a15ce09a
   languageName: node
   linkType: hard
 
@@ -5155,6 +5198,18 @@ __metadata:
     "@types/node":
       optional: true
   checksum: 10c0/331460609df540c10ae123ccbe239ca5cb788f70069765711bd71d29d3f40d42ca231704d83e37a144450a697ea9cd76d4025befd1b60890598a1427a845eada
+  languageName: node
+  linkType: hard
+
+"@inquirer/type@npm:4.3.2":
+  version: 4.3.2
+  resolution: "@inquirer/type@npm:4.3.2"
+  peerDependencies:
+    "@types/node": ">=18"
+  peerDependenciesMeta:
+    "@types/node":
+      optional: true
+  checksum: 10c0/2d0840d98ed955f288baead8ec26865604a33479ae05120996328e91998387b55c6fc26983b43d076f9b85e2b59993c8cb84de7ca6ed74adbdb1212e7a5e651a
   languageName: node
   linkType: hard
 
@@ -6226,9 +6281,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@mswjs/interceptors@npm:^0.45.11":
-  version: 0.45.12
-  resolution: "@mswjs/interceptors@npm:0.45.12"
+"@mswjs/interceptors@npm:^0.45.15":
+  version: 0.45.15
+  resolution: "@mswjs/interceptors@npm:0.45.15"
   dependencies:
     "@open-draft/until": "npm:^3.0.1"
     "@types/debug": "npm:^4.1.13"
@@ -6236,7 +6291,7 @@ __metadata:
     is-node-process: "npm:^1.2.0"
     outvariant: "npm:^1.4.3"
     rettime: "npm:^0.11.12"
-  checksum: 10c0/ef0835ff687b69184333d81fb7d207c91d0540e8f417b63d2eeb994e30d97f193f81148faf06ab99efe7e449c976468d91525dc03c56ddf1e7edfe0a2def6f12
+  checksum: 10c0/948e9a5542ca65ae3003c041ca98ef34ce03ccde68230ec5a441e8a97c87b63c9b25a05f483fa9c5e68bdf938664aaa10a9c3bbe9b60081ed1966021a9ac215b
   languageName: node
   linkType: hard
 
@@ -14984,10 +15039,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cookie@npm:^2.0.1":
-  version: 2.0.1
-  resolution: "cookie@npm:2.0.1"
-  checksum: 10c0/dcf3bd6ec9d0f4f32be7575e23242866cb53be55fc3d4cf36215638596661cec1327a3b4ca286ba15eba8f2abd443e422b8c5f708af4ea9f75b4d3dedc67ee4c
+"cookie@npm:^2.0.2":
+  version: 2.0.2
+  resolution: "cookie@npm:2.0.2"
+  checksum: 10c0/66d33eaa2371c25ead26065d8f753d5e0a87e6cfcd7cc975c86dcd83b6ac961608be49302874d9c95b353275d4c289e32842770e4feb6ac5a7fdad0a65e2816e
   languageName: node
   linkType: hard
 
@@ -21750,21 +21805,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"msw@npm:3.0.8":
-  version: 3.0.8
-  resolution: "msw@npm:3.0.8"
+"msw@npm:3.0.9":
+  version: 3.0.9
+  resolution: "msw@npm:3.0.9"
   dependencies:
-    "@inquirer/confirm": "npm:^6.0.11"
+    "@inquirer/confirm": "npm:^6.4.1"
     "@msw/url": "npm:^0.1.3"
-    "@mswjs/interceptors": "npm:^0.45.11"
-    cookie: "npm:^2.0.1"
+    "@mswjs/interceptors": "npm:^0.45.15"
+    cookie: "npm:^2.0.2"
     headers-polyfill: "npm:^5.0.1"
     is-node-process: "npm:^1.2.0"
     outvariant: "npm:^1.4.3"
-    rettime: "npm:^0.11.12"
-    tough-cookie: "npm:^6.0.2"
+    rettime: "npm:^0.11.13"
+    tough-cookie: "npm:^6.1.0"
     type-fest: "npm:^5.5.0"
-    until-async: "npm:^3.0.2"
+    until-async: "npm:^3.0.3"
     yargs: "npm:^18.2.0"
   peerDependencies:
     graphql: ">=16"
@@ -21779,7 +21834,7 @@ __metadata:
       optional: true
   bin:
     msw: cli/index.js
-  checksum: 10c0/fc96d54d0bafbb1b8c21c0eeebc126821ef1806aebe84a42ee01a84d53d1cf7d9532486d9204229bedeca70d12907b3057d354120e371ccc7596106deb25a604
+  checksum: 10c0/bd4586409a6f6fa140f2abcaba53195ad95831adfce25639b51aef44bf929ebe4872f79d2b3c283d73e0adc94bcef0cbd46f803c98c4d31319e9caef6cbcc7c9
   languageName: node
   linkType: hard
 
@@ -23366,7 +23421,7 @@ __metadata:
     "@babel/preset-env": "npm:8.1.5"
     "@babel/preset-react": "npm:8.1.5"
     "@babel/preset-typescript": "npm:8.1.5"
-    "@cypress/webpack-dev-server": "npm:6.2.3"
+    "@cypress/webpack-dev-server": "npm:6.2.4"
     "@dnd-kit/core": "npm:6.3.1"
     "@dnd-kit/sortable": "npm:10.0.0"
     "@dnd-kit/utilities": "npm:3.2.2"
@@ -23492,7 +23547,7 @@ __metadata:
     leaflet.locatecontrol: "npm:0.91.0"
     lint-staged: "npm:17.6.3"
     lodash: "npm:4.18.1"
-    msw: "npm:3.0.8"
+    msw: "npm:3.0.9"
     nx: "npm:24.1.1"
     openapi-types: "npm:12.1.3"
     openmeteo: "npm:1.2.3"
@@ -24974,6 +25029,13 @@ __metadata:
   version: 0.11.12
   resolution: "rettime@npm:0.11.12"
   checksum: 10c0/d785a4b82535ccff6a47e9418456140d3b9317914e4a5134c41ba2e07f0573397b76e299ab9f4bbb73227a19f370056c2d5df6c4703193a9c5741f24705bd952
+  languageName: node
+  linkType: hard
+
+"rettime@npm:^0.11.13":
+  version: 0.11.13
+  resolution: "rettime@npm:0.11.13"
+  checksum: 10c0/7782d10049fec4a8c5306a185a97ca21204e0852957a7b035ec6412db87682b0de2626becbcb46b20e23d64b4ccd84db21db652f740a17fbdbc6f37f1b5e5541
   languageName: node
   linkType: hard
 
@@ -27153,6 +27215,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"tough-cookie@npm:^6.1.0":
+  version: 6.1.0
+  resolution: "tough-cookie@npm:6.1.0"
+  dependencies:
+    tldts: "npm:^7.0.5"
+  checksum: 10c0/704607363dcf905301048f3412afe17e05c5e8e1c377e6b22ebc96d3d5a7f1727992677ff1c05fa2d411d580ccf9ddbd2ed62c1cab44ef06fdd4026fedc8b896
+  languageName: node
+  linkType: hard
+
 "tr46@npm:^7.0.0":
   version: 7.0.0
   resolution: "tr46@npm:7.0.0"
@@ -27939,10 +28010,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"until-async@npm:^3.0.2":
-  version: 3.0.2
-  resolution: "until-async@npm:3.0.2"
-  checksum: 10c0/61c8b03895dbe18fe3d90316d0a1894e0c131ea4b1673f6ce78eed993d0bb81bbf4b7adf8477e9ff7725782a76767eed9d077561cfc9f89b4a1ebe61f7c9828e
+"until-async@npm:^3.0.3":
+  version: 3.0.3
+  resolution: "until-async@npm:3.0.3"
+  checksum: 10c0/0292c6524925cd881d2cf28759f0e70973fa8b1380e72792e2d72b437b10f6b102d2b94804dc22dd1ecc3c0955ea7bf2f6fdf1e421d1f18a5d5f7206dc345f12
   languageName: node
   linkType: hard
 
