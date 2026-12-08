@@ -192,6 +192,13 @@ export class RoutesService {
     this.logger.log(`Deleted route ${id}`)
   }
 
+  /** Delete all routes owned by a user; related activities are removed by the database cascade. */
+  async removeAll(userId: string): Promise<number> {
+    const { count } = await this.prismaService.route.deleteMany({ where: { userId } })
+    this.logger.log(`Deleted ${count} routes for user ${userId}`)
+    return count
+  }
+
   /**
    * Export a route as GPX XML.
    */

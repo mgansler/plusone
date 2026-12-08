@@ -1,6 +1,8 @@
-import { IsDateString, IsIn, IsInt, IsNumber, IsOptional, IsString, Max, Min } from 'class-validator'
+import { IsDateString, IsEnum, IsIn, IsInt, IsNumber, IsOptional, IsString, Max, Min } from 'class-validator'
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
 import { Transform } from 'class-transformer'
+
+import { ActivityType } from '@plusone/gpx-toolbox-persistence'
 
 export class CreateActivityDto {
   @ApiProperty({ description: 'Date and time of the ride (ISO 8601)' })
@@ -11,6 +13,11 @@ export class CreateActivityDto {
   @IsOptional()
   @IsString()
   title?: string
+
+  @ApiPropertyOptional({ description: 'Activity type', enum: ActivityType, enumName: 'ActivityType' })
+  @IsOptional()
+  @IsEnum(ActivityType)
+  activityType?: ActivityType
 
   @ApiPropertyOptional({ description: 'Duration in seconds' })
   @IsOptional()
@@ -48,6 +55,11 @@ export class UpdateActivityDto {
   @IsOptional()
   @IsString()
   title?: string
+
+  @ApiPropertyOptional({ description: 'Activity type', enum: ActivityType, enumName: 'ActivityType' })
+  @IsOptional()
+  @IsEnum(ActivityType)
+  activityType?: ActivityType
 
   @ApiPropertyOptional({ description: 'Date and time of the ride (ISO 8601)' })
   @IsOptional()
@@ -187,6 +199,9 @@ export class ActivityResponseDto {
 
   @ApiPropertyOptional({ description: 'Activity title', type: String, nullable: true })
   title: string | null
+
+  @ApiPropertyOptional({ description: 'Activity type', enum: ActivityType, enumName: 'ActivityType', nullable: true })
+  activityType: ActivityType | null
 
   @ApiPropertyOptional({ description: 'Duration in seconds' })
   duration: number | null

@@ -19,7 +19,9 @@ const sampleGpx = `<?xml version="1.0" encoding="UTF-8"?>
 
 const userId = 'user-1'
 
-type MockPrisma = { route: Record<'create' | 'findUnique' | 'findFirst' | 'findMany' | 'update' | 'delete', Mock> }
+type MockPrisma = {
+  route: Record<'create' | 'findUnique' | 'findFirst' | 'findMany' | 'update' | 'delete' | 'deleteMany', Mock>
+}
 
 /**
  * Build a fresh testing module with a mutable mock PrismaService.
@@ -48,6 +50,7 @@ describe('RoutesService', () => {
       findMany: vi.fn(),
       update: vi.fn(),
       delete: vi.fn(),
+      deleteMany: vi.fn(),
     }
     mockPrisma = { route: routeMock }
     const module: TestingModule = await buildModule(mockPrisma)
@@ -482,6 +485,16 @@ describe('RoutesService', () => {
 
       await expect(service.remove('nonexistent', userId)).rejects.toThrow('not found')
       expect(mockPrisma.route.delete).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('removeAll', () => {
+    it('deletes only the routes of the user and returns the count', async () => {
+      mockPrisma.route.deleteMany.mockResolvedValue({ count: 2 })
+
+      await expect(service.removeAll(userId)).resolves.toBe(2)
+
+      expect(mockPrisma.route.deleteMany).toHaveBeenCalledWith({ where: { userId } })
     })
   })
 

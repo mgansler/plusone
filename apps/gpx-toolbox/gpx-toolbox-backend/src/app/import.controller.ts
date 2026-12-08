@@ -35,12 +35,18 @@ export class ImportController {
   async importGpxActivity(
     @Req() req: Request & { user: JwtPayload },
     @UploadedFile() file: UploadedGpxFile | undefined,
-    @Body('title') title?: string,
+    @Body() body: ImportActivityUploadDto,
   ) {
     const gpxContent = await readUploadedActivity(file)
 
     try {
-      return await this.importService.importGpxActivity(gpxContent, req.user.sub, title)
+      return await this.importService.importGpxActivity(
+        gpxContent,
+        req.user.sub,
+        body.title,
+        body.activityType,
+        body.stravaActivityId,
+      )
     } catch (error) {
       throw new BadRequestException(error.message)
     }

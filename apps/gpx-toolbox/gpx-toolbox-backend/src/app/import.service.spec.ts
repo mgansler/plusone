@@ -249,6 +249,16 @@ describe('ImportService', () => {
       })
     })
 
+    it('stores the activity type provided by the Strava export', async () => {
+      service = await createService()
+
+      await service.importGpxActivity(activityGpx, 'user-1', 'Feierabendrunde', 'VirtualRide')
+
+      expect(service['prisma'].activity.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({ activityType: 'VirtualRide' }),
+      })
+    })
+
     it('rejects a GPX file without track points', async () => {
       service = await createService()
 

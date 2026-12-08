@@ -28,10 +28,11 @@ describe('Protected endpoints', () => {
     findById: vi.fn(),
     update: vi.fn(),
     remove: vi.fn(),
+    removeAll: vi.fn(),
     exportGpx: vi.fn(),
     findNearby: vi.fn(),
   }
-  const activitiesService = { findAll: vi.fn(), findOne: vi.fn(), update: vi.fn(), remove: vi.fn() }
+  const activitiesService = { findAll: vi.fn(), findOne: vi.fn(), update: vi.fn(), remove: vi.fn(), removeAll: vi.fn() }
   const ridesService = { findOne: vi.fn(), getWeatherForecast: vi.fn() }
   const sign = (payload: object, options?: { expiresIn?: number }) =>
     new JwtService({ secret: SECRET }).sign(payload, options)
@@ -74,9 +75,12 @@ describe('Protected endpoints', () => {
       ['GET', '/activities'],
       ['GET', `/routes/${ROUTE_ID}/activities/${ACTIVITY_ID}`],
       ['POST', '/routes'],
+      ['DELETE', '/routes'],
+      ['DELETE', '/activities'],
     ])('rejects %s %s without token', async (method, url) => {
       const server = request(app.getHttpServer())
-      await (method === 'GET' ? server.get(url) : server.post(url)).expect(401)
+      const call = method === 'GET' ? server.get(url) : method === 'POST' ? server.post(url) : server.delete(url)
+      await call.expect(401)
     })
 
     it('rejects a token signed with a different secret', async () => {
@@ -109,6 +113,17 @@ describe('Protected endpoints', () => {
   })
 
   describe('routes', () => {
+    it('deletes all routes for the authenticated user', async () => {
+      routesService.removeAll.mockResolvedValue(2)
+
+      await request(app.getHttpServer())
+        .delete('/routes')
+        .set('Authorization', `Bearer ${token}`)
+        .expect(200)
+        .expect({ deletedCount: 2 })
+
+      expect(routesService.removeAll).toHaveBeenCalledWith('user-1')
+    })
     it('rejects ids that are not UUIDs', async () => {
       await get('/routes/not-a-uuid').expect(400)
       await request(app.getHttpServer())
@@ -163,6 +178,17 @@ describe('Protected endpoints', () => {
   })
 
   describe('activities', () => {
+    it('deletes all activities for the authenticated user', async () => {
+      activitiesService.removeAll.mockResolvedValue(3)
+
+      await request(app.getHttpServer())
+        .delete('/activities')
+        .set('Authorization', `Bearer ${token}`)
+        .expect(200)
+        .expect({ deletedCount: 3 })
+
+      expect(activitiesService.removeAll).toHaveBeenCalledWith('user-1')
+    })
     it('rejects ids that are not UUIDs', async () => {
       await get('/activities/123').expect(400)
       await get(`/routes/${ROUTE_ID}/activities/123`).expect(400)

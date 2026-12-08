@@ -36,6 +36,7 @@ describe('ActivitiesService', () => {
       findUnique: vi.fn(),
       update: vi.fn(),
       delete: vi.fn(),
+      deleteMany: vi.fn(),
     },
   }
 
@@ -159,6 +160,16 @@ describe('ActivitiesService', () => {
 
       await expect(service.remove('missing', userId)).rejects.toBeInstanceOf(NotFoundException)
       expect(mockPrisma.activity.delete).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('removeAll', () => {
+    it('deletes only the activities of the user and returns the count', async () => {
+      mockPrisma.activity.deleteMany.mockResolvedValue({ count: 3 })
+
+      await expect(service.removeAll(userId)).resolves.toBe(3)
+
+      expect(mockPrisma.activity.deleteMany).toHaveBeenCalledWith({ where: { userId } })
     })
   })
 })

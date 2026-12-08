@@ -61,6 +61,7 @@ CREATE TABLE "activities" (
     "userId" TEXT,
     "stravaActivityId" TEXT,
     "title" TEXT,
+    "activityType" TEXT,
     "riddenAt" DATETIME NOT NULL,
     "duration" INTEGER,
     "avgHr" INTEGER,

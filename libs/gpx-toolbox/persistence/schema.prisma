@@ -97,12 +97,53 @@ enum RouteStatus {
   foundOnline
 }
 
+enum ActivityType {
+  AlpineSki
+  BackcountrySki
+  Canoeing
+  Crossfit
+  EBikeRide
+  Elliptical
+  Golf
+  Handcycle
+  Hike
+  IceSkate
+  InlineSkate
+  Kayaking
+  Kitesurf
+  NordicSki
+  Ride
+  RockClimbing
+  RollerSki
+  Rowing
+  Run
+  Sail
+  Skateboard
+  Snowboard
+  Snowshoe
+  Soccer
+  StairStepper
+  StandUpPaddling
+  Surfing
+  Swim
+  Velomobile
+  VirtualRide
+  VirtualRun
+  Walk
+  WeightTraining
+  Wheelchair
+  Windsurf
+  Workout
+  Yoga
+}
+
 model Activity {
   id               String   @id @default(uuid())
   routeId          String
   userId           String? // User id (nullable for imports without an owner)
   stravaActivityId String?  @unique
   title            String?  // Activity title (from Strava or manual entry)
+  activityType     ActivityType?
   riddenAt         DateTime
   duration         Int? // seconds
   avgHr            Int?

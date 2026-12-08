@@ -73,6 +73,31 @@ describe('Persistence (SQLite integration)', () => {
     return prisma.activity.create({ data: { routeId, userId, riddenAt: new Date('2024-06-01'), ...data } })
   }
 
+  it('persists imported activity types and includes them in the activity response', async () => {
+    await imports.importGpxActivity(gpx(line(48.7, 9.1), 'Virtual Ride'), ALICE, 'Virtual Ride', 'VirtualRide')
+
+    const stored = await prisma.activity.findFirst({ where: { userId: ALICE } })
+    expect(stored?.activityType).toBe('VirtualRide')
+    if (!stored) throw new Error('Expected imported activity to be stored')
+
+    expect((await activities.findOne(stored.id, ALICE)).activityType).toBe('VirtualRide')
+  })
+
+  it('updates an activity when the same Strava activity is re-imported', async () => {
+    const track = line(48.7, 9.1)
+
+    await imports.importGpxActivity(gpx(track, 'Original ride'), ALICE, 'Original ride', 'Ride', 'strava-activity-1')
+    await imports.importGpxActivity(gpx(track, 'Updated ride'), ALICE, 'Updated ride', 'EBikeRide', 'strava-activity-1')
+
+    const stored = await prisma.activity.findMany({ where: { userId: ALICE } })
+    expect(stored).toHaveLength(1)
+    expect(stored[0]).toMatchObject({
+      title: 'Updated ride',
+      activityType: 'EBikeRide',
+      stravaActivityId: 'strava-activity-1',
+    })
+  })
+
   describe('tenant isolation', () => {
     let aliceRoute: string
     let aliceActivity: string

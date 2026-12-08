@@ -39,6 +39,7 @@ import {
   UpdateRouteDto,
 } from './dto/route.dto'
 import { ListRoutesResponseDto, RouteResponseDto } from './dto/list-routes-response.dto'
+import { DeleteAllResponseDto } from './dto/delete-all-response.dto'
 import { JwtAuthGuard } from './jwt-auth.guard'
 import { JwtPayload } from './jwt.strategy'
 import { readUploadedGpx, UploadedGpxFile } from './gpx-upload.util'
@@ -91,6 +92,15 @@ export class RoutesController {
       return this.routesService.findNearby(latitude, longitude, radius, query, req.user.sub)
     }
     return this.routesService.findNearby(null, null, null, query, req.user.sub)
+  }
+
+  @Delete()
+  @ApiOperation({ operationId: 'deleteAllRoutes' })
+  @ApiBearerAuth()
+  @ApiOkResponse({ description: 'All routes deleted successfully', type: DeleteAllResponseDto })
+  async removeAll(@Req() req: Request & { user: JwtPayload }) {
+    const deletedCount = await this.routesService.removeAll(req.user.sub)
+    return { deletedCount }
   }
 
   @Get(':id/export')

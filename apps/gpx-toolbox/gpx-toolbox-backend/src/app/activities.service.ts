@@ -85,4 +85,11 @@ export class ActivitiesService {
     await this.prisma.activity.delete({ where: { id, userId } })
     this.logger.log(`Deleted activity #${id}`)
   }
+
+  /** Delete all activities owned by a user, leaving their routes intact. */
+  async removeAll(userId: string): Promise<number> {
+    const { count } = await this.prisma.activity.deleteMany({ where: { userId } })
+    this.logger.log(`Deleted ${count} activities for user ${userId}`)
+    return count
+  }
 }

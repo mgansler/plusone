@@ -111,17 +111,35 @@ describe('GPX upload endpoints', () => {
   })
 
   describe('POST /import/activity', () => {
-    it('passes file and title to the service', async () => {
+    it('passes file, title, and activity type to the service', async () => {
       importService.importGpxActivity.mockResolvedValue({ imported: 1, matched: 0, newRoutes: 1 })
 
       const res = await request(app.getHttpServer())
         .post('/import/activity')
         .attach('file', gpx, 'ride.gpx')
         .field('title', 'Feierabendrunde')
+        .field('activityType', 'Ride')
+        .field('stravaActivityId', 'strava-activity-1')
         .expect(201)
 
       expect(res.body).toEqual({ imported: 1, matched: 0, newRoutes: 1 })
-      expect(importService.importGpxActivity).toHaveBeenCalledWith('<gpx></gpx>', 'user-1', 'Feierabendrunde')
+      expect(importService.importGpxActivity).toHaveBeenCalledWith(
+        '<gpx></gpx>',
+        'user-1',
+        'Feierabendrunde',
+        'Ride',
+        'strava-activity-1',
+      )
+    })
+
+    it('rejects activity types outside the Strava ActivityType enum', async () => {
+      await request(app.getHttpServer())
+        .post('/import/activity')
+        .attach('file', gpx, 'ride.gpx')
+        .field('activityType', 'MountainBikeRide')
+        .expect(400)
+
+      expect(importService.importGpxActivity).not.toHaveBeenCalled()
     })
 
     it('returns 400 if the import fails', async () => {

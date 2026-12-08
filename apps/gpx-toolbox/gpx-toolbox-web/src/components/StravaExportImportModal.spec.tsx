@@ -8,6 +8,7 @@ import { importGpx, importGpxActivity } from '@plusone/gpx-toolbox-api-client'
 import { StravaExportImportModal } from './StravaExportImportModal'
 
 vi.mock('@plusone/gpx-toolbox-api-client', () => ({
+  ActivityType: { EBikeRide: 'EBikeRide', Run: 'Run', RockClimbing: 'RockClimbing', VirtualRide: 'VirtualRide' },
   importGpx: vi.fn(),
   importGpxActivity: vi.fn(),
   ImportRouteUploadDtoSource: { manualImport: 'manualImport' },
@@ -30,7 +31,7 @@ const exportFiles = [
   file('export_1/activities.csv', 'Activity ID\n1'),
 ]
 const ACTIVITY_CSV =
-  'Activity Name,Filename,Activity Type\nRun,activities/1.fit.gz,Run\nClimbing,,RockClimbing\nRide,activities/2.gpx,Ride\n'
+  'Activity ID,Activity Name,Filename,Activity Type\n101,E-Bike ride,activities/1.fit.gz,E-Bike Ride\n102,Climbing,,RockClimbing\n103,Virtual ride,activities/2.gpx,Virtual Ride\n'
 const activityExportFiles = [
   file('export_1/activities.csv', ACTIVITY_CSV),
   file('export_1/activities/1.fit.gz'),
@@ -57,6 +58,13 @@ async function selectFolder(container: HTMLElement, files: Array<File>) {
 }
 
 const importButton = () => screen.getByRole('button', { name: 'Importieren' }) as HTMLButtonElement
+const routesImportCheckbox = () => screen.getByRole('checkbox', { name: 'Routen' })
+const activitiesImportCheckbox = () => screen.getByRole('checkbox', { name: 'Aktivitäten' })
+
+function selectActivitiesOnly() {
+  fireEvent.click(activitiesImportCheckbox())
+  fireEvent.click(routesImportCheckbox())
+}
 
 const created = (duplicate = false) => ({
   id: 'r',
@@ -104,10 +112,33 @@ describe('StravaExportImportModal', () => {
     expect(importButton().disabled).toBe(true)
   })
 
+  it('lets the user select routes, activities, both, or neither with checkboxes', () => {
+    const { container } = renderModal()
+    const routesCheckbox = routesImportCheckbox()
+    const activitiesCheckbox = activitiesImportCheckbox()
+
+    expect(routesCheckbox).toHaveProperty('checked', true)
+    expect(activitiesCheckbox).toHaveProperty('checked', false)
+
+    fireEvent.click(activitiesCheckbox)
+    expect(routesCheckbox).toHaveProperty('checked', true)
+    expect(activitiesCheckbox).toHaveProperty('checked', true)
+
+    fireEvent.click(routesCheckbox)
+    expect(routesCheckbox).toHaveProperty('checked', false)
+    expect(activitiesCheckbox).toHaveProperty('checked', true)
+
+    fireEvent.click(activitiesCheckbox)
+    expect(routesCheckbox).toHaveProperty('checked', false)
+    expect(activitiesCheckbox).toHaveProperty('checked', false)
+    expect(container.querySelector('input[type="file"]')).toHaveProperty('disabled', true)
+    expect(importButton().disabled).toBe(true)
+  })
+
   it('formats activity export paths from the translation', () => {
     renderModal()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Aktivitäten' }))
+    selectActivitiesOnly()
 
     expect(screen.getByText('activities.csv').tagName).toBe('CODE')
     expect(screen.getByText('activities').tagName).toBe('CODE')
@@ -127,13 +158,17 @@ describe('StravaExportImportModal', () => {
     upload.mockResolvedValue({ imported: 1, matched: 0, newRoutes: 1 })
     const { container, invalidateQueries } = renderModal()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Aktivitäten' }))
+    selectActivitiesOnly()
     await selectFolder(container, activityExportFiles)
 
     expect((await screen.findByRole('status')).textContent).toContain('3 Aktivitäten gefunden.')
     expect(screen.getByRole('checkbox', { name: 'Aktivitäten ohne GPS-Track überspringen' })).toHaveProperty(
       'checked',
       true,
+    )
+    expect(screen.getByRole('checkbox', { name: 'Virtuelle Aktivitäten überspringen' })).toHaveProperty(
+      'checked',
+      false,
     )
     expect(screen.getByRole('status').textContent).toContain('1 ohne verfügbaren GPS-Track.')
 
@@ -142,9 +177,26 @@ describe('StravaExportImportModal', () => {
     expect((await screen.findByRole('status')).textContent).toContain('Der Import ist fertig.')
     expect(screen.getByText('2 Aktivitäten importiert')).toBeTruthy()
     expect(upload).toHaveBeenCalledTimes(2)
-    expect(upload.mock.calls.map(([body]) => body.title)).toEqual(['Run', 'Ride'])
+    expect(upload.mock.calls.map(([body]) => body.title)).toEqual(['E-Bike ride', 'Virtual ride'])
+    expect(upload.mock.calls.map(([body]) => body.activityType)).toEqual(['EBikeRide', 'VirtualRide'])
+    expect(upload.mock.calls.map(([body]) => body.stravaActivityId)).toEqual(['101', '103'])
     expect(upload.mock.calls.map(([body]) => (body.file as File).name)).toEqual(['1.fit.gz', '2.gpx'])
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['routes'] })
+  })
+
+  it('skips virtual activities when the option is checked', async () => {
+    const upload = vi.mocked(importGpxActivity)
+    upload.mockResolvedValue({ imported: 1, matched: 0, newRoutes: 1 })
+    const { container } = renderModal()
+
+    selectActivitiesOnly()
+    await selectFolder(container, activityExportFiles)
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Virtuelle Aktivitäten überspringen' }))
+    fireEvent.click(importButton())
+
+    expect((await screen.findByRole('status')).textContent).toContain('1 Aktivitäten importiert')
+    expect(upload).toHaveBeenCalledTimes(1)
+    expect(upload.mock.calls[0][0].title).toBe('E-Bike ride')
   })
 
   it('warns about routes without GPX file', async () => {
@@ -212,6 +264,34 @@ describe('StravaExportImportModal', () => {
     expect(calls.map((body) => (body.file as File).name)).toEqual(['2.gpx', '46.gpx', '25.gpx'])
     expect(calls.every((body) => body.source === 'manualImport' && body.skipDuplicate === true)).toBe(true)
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['routes'] })
+  })
+
+  it('imports routes before activities when both are selected', async () => {
+    const uploadOrder: Array<string> = []
+    vi.mocked(importGpx).mockImplementation(async () => {
+      uploadOrder.push('route')
+      return created()
+    })
+    vi.mocked(importGpxActivity).mockImplementation(async () => {
+      uploadOrder.push('activity')
+      return { imported: 1, matched: 1, newRoutes: 0 }
+    })
+    const { container } = renderModal()
+    const files = [
+      ...exportFiles.filter((entry) => !entry.webkitRelativePath.endsWith('/activities.csv')),
+      ...activityExportFiles,
+    ]
+
+    fireEvent.click(activitiesImportCheckbox())
+    await selectFolder(container, files)
+    expect((await screen.findByRole('status')).textContent).toContain('3 Routen gefunden.')
+    expect(screen.getByRole('status').textContent).toContain('3 Aktivitäten gefunden.')
+
+    fireEvent.click(importButton())
+
+    expect(await screen.findByText('3 Routen importiert')).toBeTruthy()
+    expect(screen.getByText('2 Aktivitäten importiert')).toBeTruthy()
+    expect(uploadOrder).toEqual(['route', 'route', 'route', 'activity', 'activity'])
   })
 
   it('lists the routes that failed with the reason and imports the others', async () => {

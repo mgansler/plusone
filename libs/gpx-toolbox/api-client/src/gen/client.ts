@@ -120,6 +120,11 @@ export interface ListRoutesResponseDto {
   items: NearbyRouteResponseDto[]
 }
 
+export interface DeleteAllResponseDto {
+  /** Number of deleted records */
+  deletedCount: number
+}
+
 /**
  * Route description
  */
@@ -183,11 +188,57 @@ export interface UpdateRouteDto {
   notes?: string
 }
 
+/**
+ * Activity type
+ */
+export enum ActivityType {
+  AlpineSki = 'AlpineSki',
+  BackcountrySki = 'BackcountrySki',
+  Canoeing = 'Canoeing',
+  Crossfit = 'Crossfit',
+  EBikeRide = 'EBikeRide',
+  Elliptical = 'Elliptical',
+  Golf = 'Golf',
+  Handcycle = 'Handcycle',
+  Hike = 'Hike',
+  IceSkate = 'IceSkate',
+  InlineSkate = 'InlineSkate',
+  Kayaking = 'Kayaking',
+  Kitesurf = 'Kitesurf',
+  NordicSki = 'NordicSki',
+  Ride = 'Ride',
+  RockClimbing = 'RockClimbing',
+  RollerSki = 'RollerSki',
+  Rowing = 'Rowing',
+  Run = 'Run',
+  Sail = 'Sail',
+  Skateboard = 'Skateboard',
+  Snowboard = 'Snowboard',
+  Snowshoe = 'Snowshoe',
+  Soccer = 'Soccer',
+  StairStepper = 'StairStepper',
+  StandUpPaddling = 'StandUpPaddling',
+  Surfing = 'Surfing',
+  Swim = 'Swim',
+  Velomobile = 'Velomobile',
+  VirtualRide = 'VirtualRide',
+  VirtualRun = 'VirtualRun',
+  Walk = 'Walk',
+  WeightTraining = 'WeightTraining',
+  Wheelchair = 'Wheelchair',
+  Windsurf = 'Windsurf',
+  Workout = 'Workout',
+  Yoga = 'Yoga',
+}
 export interface ImportActivityUploadDto {
   /** A GPX or compressed FIT activity file */
   file: Blob | File
   /** Activity title (defaults to the uploaded track name) */
   title?: string
+  /** Activity type */
+  activityType?: ActivityType
+  /** Strava activity ID from the export CSV */
+  stravaActivityId?: string
 }
 
 export interface ImportResultDto {
@@ -252,6 +303,8 @@ export interface ActivityResponseDto {
    * @nullable
    */
   title?: string | null
+  /** Activity type */
+  activityType?: ActivityType | null
   /** Duration in seconds */
   duration?: ActivityResponseDtoDuration
   /** Average heart rate */
@@ -275,6 +328,8 @@ export interface CreateActivityDto {
   riddenAt: string
   /** Activity title */
   title?: string
+  /** Activity type */
+  activityType?: ActivityType
   /** Duration in seconds */
   duration?: number
   /** Average heart rate */
@@ -290,6 +345,8 @@ export interface CreateActivityDto {
 export interface UpdateActivityDto {
   /** Activity title */
   title?: string
+  /** Activity type */
+  activityType?: ActivityType
   /** Date and time of the ride (ISO 8601) */
   riddenAt?: string
   /** Duration in seconds */
@@ -677,6 +734,40 @@ export function useListRoutes<TData = Awaited<ReturnType<typeof listRoutes>>, TE
   }
 
   return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const deleteAllRoutes = (signal?: AbortSignal) => {
+  return customAxiosInstance<DeleteAllResponseDto>({ url: `/api/routes`, method: 'DELETE', signal })
+}
+
+export const getDeleteAllRoutesMutationKey = () => ['deleteAllRoutes'] as const
+
+export const getDeleteAllRoutesMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<Awaited<ReturnType<typeof deleteAllRoutes>>, TError, void, TContext>
+}): UseMutationOptions<Awaited<ReturnType<typeof deleteAllRoutes>>, TError, void, TContext> => {
+  const mutationKey = getDeleteAllRoutesMutationKey()
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } }
+
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAllRoutes>>, void> = () => {
+    return deleteAllRoutes()
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type DeleteAllRoutesMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAllRoutes>>>
+
+export type DeleteAllRoutesMutationError = unknown
+
+export const useDeleteAllRoutes = <TError = unknown, TContext = unknown>(
+  options?: { mutation?: UseMutationOptions<Awaited<ReturnType<typeof deleteAllRoutes>>, TError, void, TContext> },
+  queryClient?: QueryClient,
+): UseMutationResult<Awaited<ReturnType<typeof deleteAllRoutes>>, TError, void, TContext> => {
+  return useMutation(getDeleteAllRoutesMutationOptions(options), queryClient)
 }
 
 export const exportRoute = (id: string, signal?: AbortSignal) => {
@@ -1154,6 +1245,12 @@ export const importGpxActivity = (importActivityUploadDto: ImportActivityUploadD
   formData.append(`file`, importActivityUploadDto.file)
   if (importActivityUploadDto.title !== undefined) {
     formData.append(`title`, importActivityUploadDto.title)
+  }
+  if (importActivityUploadDto.activityType !== undefined) {
+    formData.append(`activityType`, importActivityUploadDto.activityType)
+  }
+  if (importActivityUploadDto.stravaActivityId !== undefined) {
+    formData.append(`stravaActivityId`, importActivityUploadDto.stravaActivityId)
   }
 
   return customAxiosInstance<ImportResultDto>({
@@ -1806,6 +1903,40 @@ export function useListAllActivities<TData = Awaited<ReturnType<typeof listAllAc
   }
 
   return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const deleteAllActivities = (signal?: AbortSignal) => {
+  return customAxiosInstance<DeleteAllResponseDto>({ url: `/api/activities`, method: 'DELETE', signal })
+}
+
+export const getDeleteAllActivitiesMutationKey = () => ['deleteAllActivities'] as const
+
+export const getDeleteAllActivitiesMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<Awaited<ReturnType<typeof deleteAllActivities>>, TError, void, TContext>
+}): UseMutationOptions<Awaited<ReturnType<typeof deleteAllActivities>>, TError, void, TContext> => {
+  const mutationKey = getDeleteAllActivitiesMutationKey()
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } }
+
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAllActivities>>, void> = () => {
+    return deleteAllActivities()
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type DeleteAllActivitiesMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAllActivities>>>
+
+export type DeleteAllActivitiesMutationError = unknown
+
+export const useDeleteAllActivities = <TError = unknown, TContext = unknown>(
+  options?: { mutation?: UseMutationOptions<Awaited<ReturnType<typeof deleteAllActivities>>, TError, void, TContext> },
+  queryClient?: QueryClient,
+): UseMutationResult<Awaited<ReturnType<typeof deleteAllActivities>>, TError, void, TContext> => {
+  return useMutation(getDeleteAllActivitiesMutationOptions(options), queryClient)
 }
 
 export const getActivity = (id: string, signal?: AbortSignal) => {

@@ -222,6 +222,31 @@
         "tags": [
           "routes"
         ]
+      },
+      "delete": {
+        "operationId": "deleteAllRoutes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "All routes deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteAllResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "routes"
+        ]
       }
     },
     "/api/routes/{id}/export": {
@@ -943,6 +968,31 @@
         "tags": [
           "activities"
         ]
+      },
+      "delete": {
+        "operationId": "deleteAllActivities",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "All activities deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteAllResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "activities"
+        ]
       }
     },
     "/api/activities/{id}": {
@@ -1361,6 +1411,18 @@
           "items"
         ]
       },
+      "DeleteAllResponseDto": {
+        "type": "object",
+        "properties": {
+          "deletedCount": {
+            "type": "number",
+            "description": "Number of deleted records"
+          }
+        },
+        "required": [
+          "deletedCount"
+        ]
+      },
       "RouteResponseDto": {
         "type": "object",
         "properties": {
@@ -1462,6 +1524,49 @@
           }
         }
       },
+      "ActivityType": {
+        "type": "string",
+        "enum": [
+          "AlpineSki",
+          "BackcountrySki",
+          "Canoeing",
+          "Crossfit",
+          "EBikeRide",
+          "Elliptical",
+          "Golf",
+          "Handcycle",
+          "Hike",
+          "IceSkate",
+          "InlineSkate",
+          "Kayaking",
+          "Kitesurf",
+          "NordicSki",
+          "Ride",
+          "RockClimbing",
+          "RollerSki",
+          "Rowing",
+          "Run",
+          "Sail",
+          "Skateboard",
+          "Snowboard",
+          "Snowshoe",
+          "Soccer",
+          "StairStepper",
+          "StandUpPaddling",
+          "Surfing",
+          "Swim",
+          "Velomobile",
+          "VirtualRide",
+          "VirtualRun",
+          "Walk",
+          "WeightTraining",
+          "Wheelchair",
+          "Windsurf",
+          "Workout",
+          "Yoga"
+        ],
+        "description": "Activity type"
+      },
       "ImportActivityUploadDto": {
         "type": "object",
         "properties": {
@@ -1473,6 +1578,18 @@
           "title": {
             "type": "string",
             "description": "Activity title (defaults to the uploaded track name)"
+          },
+          "activityType": {
+            "description": "Activity type",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityType"
+              }
+            ]
+          },
+          "stravaActivityId": {
+            "type": "string",
+            "description": "Strava activity ID from the export CSV"
           }
         },
         "required": [
@@ -1547,6 +1664,15 @@
             "description": "Activity title",
             "nullable": true
           },
+          "activityType": {
+            "description": "Activity type",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityType"
+              }
+            ]
+          },
           "duration": {
             "type": "object",
             "description": "Duration in seconds"
@@ -1605,6 +1731,14 @@
             "type": "string",
             "description": "Activity title"
           },
+          "activityType": {
+            "description": "Activity type",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityType"
+              }
+            ]
+          },
           "duration": {
             "type": "number",
             "description": "Duration in seconds"
@@ -1636,6 +1770,14 @@
           "title": {
             "type": "string",
             "description": "Activity title"
+          },
+          "activityType": {
+            "description": "Activity type",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityType"
+              }
+            ]
           },
           "riddenAt": {
             "type": "string",

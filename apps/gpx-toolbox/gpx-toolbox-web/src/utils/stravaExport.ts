@@ -1,3 +1,5 @@
+import { ActivityType } from '@plusone/gpx-toolbox-api-client'
+
 /** One row of the routes.csv of a Strava data export */
 export type ExportRoute = {
   name: string
@@ -17,6 +19,10 @@ export type ExportActivity = {
   name: string
   /** Path of the GPX or compressed FIT file relative to the export */
   filename: string
+  /** Stable Strava activity ID, when present in the export CSV */
+  stravaActivityId?: string
+  /** Activity type as exported by Strava, e.g. `Ride` or `Run` */
+  activityType: ActivityType | null
 }
 
 /** Activities and supported track files found in a selected export */
@@ -86,19 +92,29 @@ export function parseRoutesCsv(text: string): Array<ExportRoute> {
     .map((row) => ({ name: row[nameColumn]?.trim() ?? '', filename: row[filenameColumn].trim() }))
 }
 
-/** Reads the activity name and track filename from a Strava `activities.csv`. */
+/** Reads the activity name, track filename and type from a Strava `activities.csv`. */
 export function parseActivitiesCsv(text: string): Array<ExportActivity> {
   const [header, ...rows] = parseCsv(text)
   const nameColumn = header?.indexOf('Activity Name') ?? -1
   const filenameColumn = header?.indexOf('Filename') ?? -1
+  const activityTypeColumn = header?.indexOf('Activity Type') ?? -1
+  const activityIdColumn = header?.indexOf('Activity ID') ?? -1
   if (nameColumn < 0 || filenameColumn < 0) {
     throw new Error('Das ist keine activities.csv eines Strava-Exports.')
   }
 
-  return rows.map((row) => ({
-    name: row[nameColumn]?.trim() ?? '',
-    filename: row[filenameColumn]?.trim() ?? '',
-  }))
+  const activityTypes = new Map(Object.values(ActivityType).map((type) => [type.toLowerCase(), type]))
+  return rows.map((row) => {
+    const activityType = activityTypeColumn >= 0 ? row[activityTypeColumn]?.trim() : undefined
+    const stravaActivityId = activityIdColumn >= 0 ? row[activityIdColumn]?.trim() : undefined
+    const normalizedActivityType = activityType?.replace(/[\s-]/g, '').toLowerCase()
+    return {
+      name: row[nameColumn]?.trim() ?? '',
+      filename: row[filenameColumn]?.trim() ?? '',
+      ...(stravaActivityId ? { stravaActivityId } : {}),
+      activityType: normalizedActivityType ? (activityTypes.get(normalizedActivityType) ?? null) : null,
+    }
+  })
 }
 
 /** Path of a selected file relative to the folder the user picked */
@@ -160,8 +176,12 @@ export async function readStravaActivityExport(files: Array<File>): Promise<Stra
 export function filterActivitiesWithTrack(
   activityExport: StravaActivityExport,
   skipWithoutTrack: boolean,
+  skipVirtualActivities = false,
 ): Array<ExportActivity> {
   return activityExport.activities.filter(
-    (activity) => !skipWithoutTrack || activityExport.trackFiles.has(activity.filename),
+    (activity) =>
+      (!skipWithoutTrack || activityExport.trackFiles.has(activity.filename)) &&
+      (!skipVirtualActivities ||
+        (activity.activityType !== ActivityType.VirtualRide && activity.activityType !== ActivityType.VirtualRun)),
   )
 }

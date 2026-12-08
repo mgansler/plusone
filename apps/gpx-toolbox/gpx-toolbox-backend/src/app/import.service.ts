@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common'
 
-import { PrismaService, RouteStatus } from '@plusone/gpx-toolbox-persistence'
+import { ActivityType, PrismaService, RouteStatus } from '@plusone/gpx-toolbox-persistence'
 import {
   analyzePoints,
   calculateElevationLoss,
@@ -26,6 +26,8 @@ const COARSE_SAMPLE_SPACING_METER = 200
 type ActivityData = {
   name: string
   source: 'manualImport'
+  activityType: ActivityType | null
+  stravaActivityId: string | null
   riddenAt: Date
   duration: number | null
   avgHr: number | null
@@ -43,7 +45,13 @@ export class ImportService {
    * Import a recorded activity from an uploaded GPX file.
    * Duration and heart rate are derived from the track points.
    */
-  async importGpxActivity(gpxContent: string, userId: string, title?: string) {
+  async importGpxActivity(
+    gpxContent: string,
+    userId: string,
+    title?: string,
+    activityType?: ActivityType,
+    stravaActivityId?: string,
+  ) {
     const points = parseGpx(gpxContent)
     if (points.length === 0) {
       throw new Error('No track points found in GPX file')
@@ -57,19 +65,20 @@ export class ImportService {
     const result = await this.importActivity(points, gpxContent, userId, {
       name,
       source: 'manualImport',
+      activityType: activityType || null,
+      stravaActivityId: stravaActivityId || null,
       riddenAt: startTime && !isNaN(startTime.getTime()) ? startTime : new Date(),
       duration: overview.totalDuration > 0 ? Math.round(overview.totalDuration) : null,
       avgHr: heartRates.length > 0 ? overview.overallAvgHeartRate : null,
       maxHr: heartRates.length > 0 ? Math.max(...heartRates) : null,
       autoMatch: true,
     })
-    this.logger.log(`Created activity "${name}" from uploaded GPX`)
     return result
   }
 
   /**
    * Shared by all activity imports: links the track to a matching route (or creates a new one)
-   * and creates an activity with the activity data.
+   * and creates or updates the activity with the imported data.
    */
   private async importActivity(points: Array<TrackPoint>, gpxContent: string, userId: string, activity: ActivityData) {
     // Compute stats from track points
@@ -122,18 +131,31 @@ export class ImportService {
       this.logger.log(`Created new route from activity "${activity.name}"`)
     }
 
-    // Create an activity from the activity data
-    await this.prisma.activity.create({
-      data: {
-        routeId,
-        userId,
-        title: activity.name,
-        riddenAt: activity.riddenAt,
-        duration: activity.duration,
-        avgHr: activity.avgHr,
-        maxHr: activity.maxHr,
-      },
-    })
+    const activityData = {
+      routeId,
+      userId,
+      title: activity.name,
+      activityType: activity.activityType,
+      stravaActivityId: activity.stravaActivityId,
+      riddenAt: activity.riddenAt,
+      duration: activity.duration,
+      avgHr: activity.avgHr,
+      maxHr: activity.maxHr,
+    }
+    const existingActivity = activity.stravaActivityId
+      ? await this.prisma.activity.findFirst({
+          where: { userId, stravaActivityId: activity.stravaActivityId },
+          select: { id: true },
+        })
+      : null
+
+    if (existingActivity) {
+      await this.prisma.activity.update({ where: { id: existingActivity.id }, data: activityData })
+      this.logger.log(`Updated activity "${activity.name}" from uploaded GPX`)
+    } else {
+      await this.prisma.activity.create({ data: activityData })
+      this.logger.log(`Created activity "${activity.name}" from uploaded GPX`)
+    }
 
     return { imported: 1, matched, newRoutes }
   }

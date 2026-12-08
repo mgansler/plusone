@@ -1,4 +1,4 @@
-import { Activity, Route } from '@plusone/gpx-toolbox-persistence'
+import { Activity, ActivityType, Route } from '@plusone/gpx-toolbox-persistence'
 
 /** Daily weather summary from Open-Meteo, stored as JSON string in `Activity.weather` */
 export type WeatherSummary = {
@@ -12,6 +12,7 @@ export type ActivityResponse = {
   id: string
   routeId: string
   title: string | null
+  activityType: ActivityType | null
   riddenAt: Date
   duration: number | null
   avgHr: number | null
@@ -40,6 +41,7 @@ export function formatActivity(activity: Activity): ActivityResponse {
     id: activity.id,
     routeId: activity.routeId,
     title: activity.title,
+    activityType: activity.activityType,
     riddenAt: activity.riddenAt,
     duration: activity.duration,
     avgHr: activity.avgHr,

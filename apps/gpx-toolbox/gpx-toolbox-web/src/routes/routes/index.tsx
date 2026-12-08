@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import type L from 'leaflet'
 
 import {
-  getListAllActivitiesQueryKey,
   getListRoutesQueryKey,
   importGpx,
   ImportRouteUploadDtoSource,
@@ -16,7 +15,6 @@ import { COORDINATE_DECIMALS } from '../../components/CoordinateInput'
 import { Map as MapView } from '../../components/Map'
 import { NearbyFilters } from '../../components/NearbyFilters'
 import { NearbyResults } from '../../components/NearbyResults'
-import { StravaExportImportModal } from '../../components/StravaExportImportModal'
 import { UploadGpxModal } from '../../components/UploadGpxModal'
 import { actionButtonStyle } from '../../components/actionButtonStyle'
 import { usePlaceSearch } from '../../hooks/usePlaceSearch'
@@ -40,7 +38,6 @@ function RoutesPage() {
   const [resultsOpen, setResultsOpen] = useState(false)
   const [sortBy, setSortBy] = useState<'distance' | 'name' | 'createdAt'>('distance')
   const [showUploadModal, setShowUploadModal] = useState(false)
-  const [showExportModal, setShowExportModal] = useState(false)
 
   const area = useSearchArea(map)
   const place = usePlaceSearch(area.pickLocation)
@@ -112,11 +109,6 @@ function RoutesPage() {
         <button onClick={() => setShowUploadModal(true)} style={actionButtonStyle}>
           {t('routes.upload')}
         </button>
-        {!isMobile && (
-          <button onClick={() => setShowExportModal(true)} style={actionButtonStyle}>
-            {t('routes.stravaExport')}
-          </button>
-        )}
       </div>
       {isMobile && (
         <button
@@ -237,12 +229,6 @@ function RoutesPage() {
             </div>
           </Sheet>
         </>
-      )}
-      {showExportModal && (
-        <StravaExportImportModal
-          invalidateQueryKeys={[getListRoutesQueryKey(), getListAllActivitiesQueryKey()]}
-          onClose={() => setShowExportModal(false)}
-        />
       )}
       {showUploadModal && (
         <UploadGpxModal

@@ -93,8 +93,28 @@ describe('parseActivitiesCsv', () => {
     expect(
       parseActivitiesCsv('Activity Name,Filename,Activity Type\nRide,activities/1.gpx,Ride\nClimbing,,RockClimbing'),
     ).toEqual([
-      { name: 'Ride', filename: 'activities/1.gpx' },
-      { name: 'Climbing', filename: '' },
+      { name: 'Ride', filename: 'activities/1.gpx', activityType: 'Ride' },
+      { name: 'Climbing', filename: '', activityType: 'RockClimbing' },
+    ])
+  })
+
+  it('maps Strava activity labels with spaces and hyphens to their enum values', () => {
+    expect(
+      parseActivitiesCsv(
+        'Activity Name,Filename,Activity Type\nE-Bike,activities/1.gpx,E-Bike Ride\nVirtual,activities/2.gpx,Virtual Ride',
+      ).map(({ activityType }) => activityType),
+    ).toEqual(['EBikeRide', 'VirtualRide'])
+  })
+
+  it('reads the Strava activity ID when it is present', () => {
+    expect(parseActivitiesCsv('Activity ID,Activity Name,Filename\n123456,Run,activities/1.gpx')).toEqual([
+      { name: 'Run', filename: 'activities/1.gpx', stravaActivityId: '123456', activityType: null },
+    ])
+  })
+
+  it('ignores activity types not included in the Strava ActivityType enum', () => {
+    expect(parseActivitiesCsv('Activity Name,Filename,Activity Type\nRide,activities/1.gpx,MountainBikeRide')).toEqual([
+      { name: 'Ride', filename: 'activities/1.gpx', activityType: null },
     ])
   })
 
@@ -166,6 +186,26 @@ describe('readStravaActivityExport', () => {
     expect(result.trackFiles.size).toBe(2)
     expect(filterActivitiesWithTrack(result, true).map((activity) => activity.name)).toEqual(['Run', 'Ride'])
     expect(filterActivitiesWithTrack(result, false)).toHaveLength(3)
+  })
+
+  it('can skip virtual rides and runs', () => {
+    const activityExport = {
+      activities: parseActivitiesCsv(
+        'Activity Name,Filename,Activity Type\nRide,activities/1.gpx,VirtualRide\nRun,activities/2.gpx,VirtualRun\nHike,activities/3.gpx,Hike',
+      ),
+      trackFiles: new Map([
+        ['activities/1.gpx', file('export_1/activities/1.gpx')],
+        ['activities/2.gpx', file('export_1/activities/2.gpx')],
+        ['activities/3.gpx', file('export_1/activities/3.gpx')],
+      ]),
+    }
+
+    expect(filterActivitiesWithTrack(activityExport, true, true).map((activity) => activity.name)).toEqual(['Hike'])
+    expect(filterActivitiesWithTrack(activityExport, true, false).map((activity) => activity.name)).toEqual([
+      'Ride',
+      'Run',
+      'Hike',
+    ])
   })
 
   it('uses the activities.csv of the export folder, not one deeper down', async () => {
