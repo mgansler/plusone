@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { NearbyRouteResponseDto } from '@plusone/gpx-toolbox-api-client'
+import { ActivityType, type NearbyRouteResponseDto } from '@plusone/gpx-toolbox-api-client'
 
 import { compareList } from '../hooks/useCompareList'
 import type { RouteSelection } from '../hooks/useRouteSelection'
@@ -21,6 +21,7 @@ const results = [
     distanceKm: '12.3',
     status: 'ridden',
     source: 'manualImport',
+    activityType: ActivityType.Ride,
     polyline: [],
     createdAt: '2024-01-01T00:00:00Z',
   },
@@ -31,6 +32,7 @@ const results = [
     distanceKm: '45.0',
     status: 'planned',
     source: 'manualImport',
+    activityType: null,
     polyline: [],
     createdAt: '2024-01-02T00:00:00Z',
   },
@@ -65,6 +67,12 @@ describe('NearbyResults', () => {
 
     expect(screen.getByText('Hausrunde')).toBeTruthy()
     expect(screen.getByText('Bergtour')).toBeTruthy()
+  })
+
+  it('shows the activity type for a route when present', () => {
+    render(<NearbyResults results={results} selection={selection()} />)
+
+    expect(screen.getByText('Ride')).toBeTruthy()
   })
 
   it('selects a route on click', () => {

@@ -254,6 +254,9 @@ describe('ImportService', () => {
 
       await service.importGpxActivity(activityGpx, 'user-1', 'Feierabendrunde', 'VirtualRide')
 
+      expect(service['prisma'].route.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({ activityType: 'VirtualRide' }),
+      })
       expect(service['prisma'].activity.create).toHaveBeenCalledWith({
         data: expect.objectContaining({ activityType: 'VirtualRide' }),
       })

@@ -113,7 +113,7 @@ export function SettingsView() {
 
       {showImportModal && (
         <StravaExportImportModal
-          invalidateQueryKeys={[getListRoutesQueryKey(), getListAllActivitiesQueryKey()]}
+          invalidateQueryKeys={[getListRoutesQueryKey({}), getListAllActivitiesQueryKey()]}
           onClose={() => setShowImportModal(false)}
         />
       )}

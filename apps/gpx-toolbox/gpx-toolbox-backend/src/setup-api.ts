@@ -13,6 +13,7 @@ export function setupApi(app: INestApplication): OpenAPIObject {
   const swaggerConfig = new DocumentBuilder()
     .setTitle('GPX-Toolcat API')
     .setVersion('0.1')
+    .setOpenAPIVersion('3.2.0')
     .addBearerAuth(
       {
         type: 'http',

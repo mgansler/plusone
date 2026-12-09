@@ -41,6 +41,48 @@ export interface HealthCheckResultDto {
 }
 
 /**
+ * Activity type
+ */
+export enum ActivityType {
+  AlpineSki = 'AlpineSki',
+  BackcountrySki = 'BackcountrySki',
+  Canoeing = 'Canoeing',
+  Crossfit = 'Crossfit',
+  EBikeRide = 'EBikeRide',
+  Elliptical = 'Elliptical',
+  Golf = 'Golf',
+  Handcycle = 'Handcycle',
+  Hike = 'Hike',
+  IceSkate = 'IceSkate',
+  InlineSkate = 'InlineSkate',
+  Kayaking = 'Kayaking',
+  Kitesurf = 'Kitesurf',
+  NordicSki = 'NordicSki',
+  Ride = 'Ride',
+  RockClimbing = 'RockClimbing',
+  RollerSki = 'RollerSki',
+  Rowing = 'Rowing',
+  Run = 'Run',
+  Sail = 'Sail',
+  Skateboard = 'Skateboard',
+  Snowboard = 'Snowboard',
+  Snowshoe = 'Snowshoe',
+  Soccer = 'Soccer',
+  StairStepper = 'StairStepper',
+  StandUpPaddling = 'StandUpPaddling',
+  Surfing = 'Surfing',
+  Swim = 'Swim',
+  Velomobile = 'Velomobile',
+  VirtualRide = 'VirtualRide',
+  VirtualRun = 'VirtualRun',
+  Walk = 'Walk',
+  WeightTraining = 'WeightTraining',
+  Wheelchair = 'Wheelchair',
+  Windsurf = 'Windsurf',
+  Workout = 'Workout',
+  Yoga = 'Yoga',
+}
+/**
  * Route source
  */
 export enum ImportRouteUploadDtoSource {
@@ -55,6 +97,8 @@ export interface ImportRouteUploadDto {
   description?: string
   /** Route source */
   source?: ImportRouteUploadDtoSource
+  /** Activity type */
+  activityType?: ActivityType | null
   /** If the user already has a route with exactly this GPX content, return it instead of creating another one */
   skipDuplicate?: boolean
   /** The GPX file */
@@ -74,6 +118,62 @@ export interface ImportRouteResultDto {
   elevationLoss: number
   /** True if skipDuplicate was set and the user already had this route */
   duplicate: boolean
+}
+
+/**
+ * Sort field
+ */
+export enum ListRoutesDtoSortBy {
+  name = 'name',
+  distance = 'distance',
+  elevationGain = 'elevationGain',
+  createdAt = 'createdAt',
+  updatedAt = 'updatedAt',
+}
+export interface ListRoutesDto {
+  /** Case-insensitive substring match for the route name */
+  name?: string
+  /** Comma-separated activity types to include (for example: Ride,Hike) */
+  activityTypes?: string
+  /** Case-insensitive substring match for a route rating tag */
+  ratingTag?: string
+  /** Filter by status */
+  status?: string
+  /** Filter by source */
+  source?: string
+  /** Sort field */
+  sortBy?: ListRoutesDtoSortBy
+  /** Sort order */
+  order?: string
+  /** Minimum distance in meters */
+  minDistance?: number
+  /** Maximum distance in meters */
+  maxDistance?: number
+  /** Minimum elevation gain in meters */
+  minElevation?: number
+  /** Maximum elevation gain in meters */
+  maxElevation?: number
+  /** Page number */
+  page?: number
+  /** Page size */
+  limit?: number
+  /**
+   * Center latitude for nearby search
+   * @minimum -90
+   * @maximum 90
+   */
+  lat?: number
+  /**
+   * Center longitude for nearby search
+   * @minimum -180
+   * @maximum 180
+   */
+  lng?: number
+  /**
+   * Radius in kilometers for nearby search
+   * @exclusiveMinimum 0
+   */
+  radius?: number
 }
 
 export interface PolylinePointDto {
@@ -99,6 +199,8 @@ export interface NearbyRouteResponseDto {
   status: string
   /** Route source */
   source: string
+  /** Activity type */
+  activityType: ActivityType | null
   /** Route statistics */
   stats?: NearbyRouteResponseDtoStats
   /** Simplified route track for overview maps */
@@ -149,6 +251,8 @@ export interface RouteResponseDto {
   description?: RouteResponseDtoDescription
   /** Route source */
   source: string
+  /** Activity type */
+  activityType: ActivityType | null
   /** Route status */
   status: string
   /** Rating tags */
@@ -182,54 +286,14 @@ export interface UpdateRouteDto {
   description?: string
   /** Route status */
   status?: UpdateRouteDtoStatus
+  /** Activity type */
+  activityType?: ActivityType | null
   /** Rating tags */
   ratingTags?: string[]
   /** Notes */
   notes?: string
 }
 
-/**
- * Activity type
- */
-export enum ActivityType {
-  AlpineSki = 'AlpineSki',
-  BackcountrySki = 'BackcountrySki',
-  Canoeing = 'Canoeing',
-  Crossfit = 'Crossfit',
-  EBikeRide = 'EBikeRide',
-  Elliptical = 'Elliptical',
-  Golf = 'Golf',
-  Handcycle = 'Handcycle',
-  Hike = 'Hike',
-  IceSkate = 'IceSkate',
-  InlineSkate = 'InlineSkate',
-  Kayaking = 'Kayaking',
-  Kitesurf = 'Kitesurf',
-  NordicSki = 'NordicSki',
-  Ride = 'Ride',
-  RockClimbing = 'RockClimbing',
-  RollerSki = 'RollerSki',
-  Rowing = 'Rowing',
-  Run = 'Run',
-  Sail = 'Sail',
-  Skateboard = 'Skateboard',
-  Snowboard = 'Snowboard',
-  Snowshoe = 'Snowshoe',
-  Soccer = 'Soccer',
-  StairStepper = 'StairStepper',
-  StandUpPaddling = 'StandUpPaddling',
-  Surfing = 'Surfing',
-  Swim = 'Swim',
-  Velomobile = 'Velomobile',
-  VirtualRide = 'VirtualRide',
-  VirtualRun = 'VirtualRun',
-  Walk = 'Walk',
-  WeightTraining = 'WeightTraining',
-  Wheelchair = 'Wheelchair',
-  Windsurf = 'Windsurf',
-  Workout = 'Workout',
-  Yoga = 'Yoga',
-}
 export interface ImportActivityUploadDto {
   /** A GPX or compressed FIT activity file */
   file: Blob | File
@@ -399,42 +463,6 @@ export interface BRouterRoutesResponseDto {
   routes: BRouterRouteDto[]
 }
 
-export type ListRoutesParams = {
-  /** Filter by status */
-  status?: string
-  /** Filter by source */
-  source?: string
-  /** Sort field */
-  sortBy?: ListRoutesSortBy
-  /** Sort order */
-  order?: string
-  /** Minimum distance in meters */
-  minDistance?: number
-  /** Maximum distance in meters */
-  maxDistance?: number
-  /** Minimum elevation gain in meters */
-  minElevation?: number
-  /** Maximum elevation gain in meters */
-  maxElevation?: number
-  /** Page number */
-  page?: number
-  /** Page size */
-  limit?: number
-  /** Center latitude for nearby search */
-  lat?: number
-  /** Center longitude for nearby search */
-  lng?: number
-  /** Radius in kilometers for nearby search */
-  radius?: number
-}
-
-export enum ListRoutesSortBy {
-  name = 'name',
-  distance = 'distance',
-  elevationGain = 'elevationGain',
-  createdAt = 'createdAt',
-  updatedAt = 'updatedAt',
-}
 export type GoogleCallbackParams = {
   /** OAuth state parameter */
   state?: unknown
@@ -610,6 +638,9 @@ export const importGpx = (importRouteUploadDto: ImportRouteUploadDto, signal?: A
   if (importRouteUploadDto.source !== undefined) {
     formData.append(`source`, importRouteUploadDto.source)
   }
+  if (importRouteUploadDto.activityType !== undefined && importRouteUploadDto.activityType !== null) {
+    formData.append(`activityType`, importRouteUploadDto.activityType)
+  }
   if (importRouteUploadDto.skipDuplicate !== undefined) {
     formData.append(`skipDuplicate`, importRouteUploadDto.skipDuplicate.toString())
   }
@@ -659,23 +690,30 @@ export const useImportGpx = <TError = unknown, TContext = unknown>(
   return useMutation(getImportGpxMutationOptions(options), queryClient)
 }
 
-export const listRoutes = (params?: ListRoutesParams, signal?: AbortSignal) => {
-  return customAxiosInstance<ListRoutesResponseDto>({ url: `/api/routes`, method: 'GET', params, signal })
+export const listRoutes = (listRoutesDto: ListRoutesDto, signal?: AbortSignal) => {
+  return customAxiosInstance<ListRoutesResponseDto>({
+    url: `/api/routes`,
+    method: 'QUERY',
+    headers: { 'Content-Type': 'application/json' },
+    data: listRoutesDto,
+    signal,
+  })
 }
 
-export const getListRoutesQueryKey = (params?: ListRoutesParams) => {
-  return [`/api/routes`, ...(params ? [params] : [])] as const
+export const getListRoutesQueryKey = (listRoutesDto?: ListRoutesDto) => {
+  return ['QUERY', `/api/routes`, listRoutesDto] as const
 }
 
 export const getListRoutesQueryOptions = <TData = Awaited<ReturnType<typeof listRoutes>>, TError = unknown>(
-  params?: ListRoutesParams,
+  listRoutesDto: ListRoutesDto,
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoutes>>, TError, TData>> },
 ) => {
   const { query: queryOptions } = options ?? {}
 
-  const queryKey = queryOptions?.queryKey ?? getListRoutesQueryKey(params)
+  const queryKey = queryOptions?.queryKey ?? getListRoutesQueryKey(listRoutesDto)
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof listRoutes>>> = ({ signal }) => listRoutes(params, signal)
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listRoutes>>> = ({ signal }) =>
+    listRoutes(listRoutesDto, signal)
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof listRoutes>>,
@@ -688,7 +726,7 @@ export type ListRoutesQueryResult = NonNullable<Awaited<ReturnType<typeof listRo
 export type ListRoutesQueryError = unknown
 
 export function useListRoutes<TData = Awaited<ReturnType<typeof listRoutes>>, TError = unknown>(
-  params: undefined | ListRoutesParams,
+  listRoutesDto: ListRoutesDto,
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoutes>>, TError, TData>> &
       Pick<
@@ -703,7 +741,7 @@ export function useListRoutes<TData = Awaited<ReturnType<typeof listRoutes>>, TE
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useListRoutes<TData = Awaited<ReturnType<typeof listRoutes>>, TError = unknown>(
-  params?: ListRoutesParams,
+  listRoutesDto: ListRoutesDto,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoutes>>, TError, TData>> &
       Pick<
@@ -718,16 +756,16 @@ export function useListRoutes<TData = Awaited<ReturnType<typeof listRoutes>>, TE
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useListRoutes<TData = Awaited<ReturnType<typeof listRoutes>>, TError = unknown>(
-  params?: ListRoutesParams,
+  listRoutesDto: ListRoutesDto,
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoutes>>, TError, TData>> },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useListRoutes<TData = Awaited<ReturnType<typeof listRoutes>>, TError = unknown>(
-  params?: ListRoutesParams,
+  listRoutesDto: ListRoutesDto,
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoutes>>, TError, TData>> },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListRoutesQueryOptions(params, options)
+  const queryOptions = getListRoutesQueryOptions(listRoutesDto, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>

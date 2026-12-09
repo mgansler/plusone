@@ -1,5 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger'
 
+import { ActivityType } from '@plusone/gpx-toolbox-persistence'
+
 export class PolylinePointDto {
   @ApiProperty({ example: 48.77 })
   lat: number
@@ -26,6 +28,9 @@ export class NearbyRouteResponseDto {
 
   @ApiProperty({ description: 'Route source', example: 'stravaRoute' })
   source: string
+
+  @ApiProperty({ description: 'Activity type', enum: ActivityType, enumName: 'ActivityType', nullable: true })
+  activityType: ActivityType | null
 
   @ApiProperty({ description: 'Route statistics', required: false })
   stats?: Record<string, unknown> | null

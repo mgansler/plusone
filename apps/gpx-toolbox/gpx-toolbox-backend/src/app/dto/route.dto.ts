@@ -6,14 +6,18 @@ import {
   IsIn,
   IsInt,
   IsOptional,
+  IsNumber,
   IsPositive,
   IsString,
   Max,
+  MaxLength,
   Min,
   MinLength,
 } from 'class-validator'
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
 import { Transform } from 'class-transformer'
+
+import { ActivityType } from '@plusone/gpx-toolbox-persistence'
 
 const ROUTE_SORT_FIELDS = ['name', 'distance', 'elevationGain', 'createdAt', 'updatedAt'] as const
 type RouteSortField = (typeof ROUTE_SORT_FIELDS)[number]
@@ -34,6 +38,11 @@ export class CreateRouteDto {
   @IsOptional()
   @IsEnum(['stravaRoute', 'stravaActivity', 'manualImport'])
   source?: 'stravaRoute' | 'stravaActivity' | 'manualImport'
+
+  @ApiPropertyOptional({ description: 'Activity type', enum: ActivityType, enumName: 'ActivityType', nullable: true })
+  @IsOptional()
+  @IsEnum(ActivityType)
+  activityType?: ActivityType | null
 
   @ApiPropertyOptional({
     description:
@@ -89,6 +98,11 @@ export class UpdateRouteDto {
   @IsEnum(['planned', 'ridden', 'foundOnline'])
   status?: 'planned' | 'ridden' | 'foundOnline'
 
+  @ApiPropertyOptional({ description: 'Activity type', enum: ActivityType, enumName: 'ActivityType', nullable: true })
+  @IsOptional()
+  @IsEnum(ActivityType)
+  activityType?: ActivityType | null
+
   @ApiPropertyOptional({ description: 'Rating tags', type: [String] })
   @IsOptional()
   @IsArray()
@@ -103,6 +117,37 @@ export class UpdateRouteDto {
 }
 
 export class QueryRouteDto {
+  @ApiPropertyOptional({ description: 'Case-insensitive substring match for the route name' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  name?: string
+
+  @ApiPropertyOptional({
+    description: 'Comma-separated activity types to include (for example: Ride,Hike)',
+    type: String,
+    example: 'Ride,Hike',
+  })
+  @IsOptional()
+  @Transform(({ value }) =>
+    typeof value === 'string'
+      ? value
+          .split(',')
+          .map((item) => item.trim())
+          .filter(Boolean)
+      : value,
+  )
+  @IsArray()
+  @ArrayMaxSize(Object.values(ActivityType).length)
+  @IsEnum(ActivityType, { each: true })
+  activityTypes?: Array<ActivityType>
+
+  @ApiPropertyOptional({ description: 'Case-insensitive substring match for a route rating tag' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  ratingTag?: string
+
   @ApiPropertyOptional({ description: 'Filter by status' })
   @IsOptional()
   @IsEnum(['planned', 'ridden', 'foundOnline'])
@@ -125,24 +170,28 @@ export class QueryRouteDto {
 
   @ApiPropertyOptional({ description: 'Minimum distance in meters' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' || value == null ? undefined : Number(value)))
   @IsInt()
   @IsPositive()
   minDistance?: number
 
   @ApiPropertyOptional({ description: 'Maximum distance in meters' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' || value == null ? undefined : Number(value)))
   @IsInt()
   @IsPositive()
   maxDistance?: number
 
   @ApiPropertyOptional({ description: 'Minimum elevation gain in meters' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' || value == null ? undefined : Number(value)))
   @IsInt()
   @Min(0)
   minElevation?: number
 
   @ApiPropertyOptional({ description: 'Maximum elevation gain in meters' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' || value == null ? undefined : Number(value)))
   @IsInt()
   @Min(0)
   maxElevation?: number
@@ -168,6 +217,31 @@ export class QueryRouteDto {
   @Min(1)
   @Max(200)
   limit?: number
+}
+
+export class ListRoutesDto extends QueryRouteDto {
+  @ApiPropertyOptional({ description: 'Center latitude for nearby search', minimum: -90, maximum: 90 })
+  @IsOptional()
+  @Transform(({ value }) => (value === '' || value == null ? undefined : Number(value)))
+  @IsNumber()
+  @Min(-90)
+  @Max(90)
+  lat?: number
+
+  @ApiPropertyOptional({ description: 'Center longitude for nearby search', minimum: -180, maximum: 180 })
+  @IsOptional()
+  @Transform(({ value }) => (value === '' || value == null ? undefined : Number(value)))
+  @IsNumber()
+  @Min(-180)
+  @Max(180)
+  lng?: number
+
+  @ApiPropertyOptional({ description: 'Radius in kilometers for nearby search', minimum: 0, exclusiveMinimum: true })
+  @IsOptional()
+  @Transform(({ value }) => (value === '' || value == null ? undefined : Number(value)))
+  @IsNumber()
+  @IsPositive()
+  radius?: number
 }
 
 export class ImportGpxResponseDto {

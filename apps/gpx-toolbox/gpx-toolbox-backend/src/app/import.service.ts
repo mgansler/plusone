@@ -121,6 +121,7 @@ export class ImportService {
           ...routeFilterColumns(polyline, stats),
           stats,
           source: activity.source,
+          activityType: activity.activityType,
           userId,
           status: RouteStatus.ridden,
           ratingTags: [],

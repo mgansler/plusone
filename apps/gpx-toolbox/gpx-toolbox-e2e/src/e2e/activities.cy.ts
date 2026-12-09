@@ -8,7 +8,9 @@ describe('activity upload', () => {
     cy.window().then((win) => {
       const token = win.localStorage.getItem('gpx-toolbox-jwt')
       cy.request({
+        method: 'QUERY',
         url: '/api/routes',
+        body: {},
         headers: { Authorization: `Bearer ${token}` },
       })
         .its('body.items')
@@ -34,7 +36,9 @@ describe('activity upload', () => {
     cy.window().then((win) => {
       const token = win.localStorage.getItem('gpx-toolbox-jwt')
       cy.request({
+        method: 'QUERY',
         url: '/api/routes',
+        body: {},
         headers: { Authorization: `Bearer ${token}` },
       })
         .its('body.items')

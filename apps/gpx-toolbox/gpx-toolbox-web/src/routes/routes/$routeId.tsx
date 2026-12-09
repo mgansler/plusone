@@ -123,7 +123,7 @@ function RouteDetailPage() {
       onSuccess: () => {
         queryClient.removeQueries({ queryKey: getGetRouteQueryKey(routeId) })
         compareList.remove(routeId)
-        void queryClient.invalidateQueries({ queryKey: getListRoutesQueryKey() })
+        void queryClient.invalidateQueries({ queryKey: getListRoutesQueryKey({}) })
         void queryClient.invalidateQueries({ queryKey: getListAllActivitiesQueryKey() })
         void navigate({ to: '/routes' })
       },
@@ -215,6 +215,7 @@ function RouteDetailPage() {
             <span style={{ ...styles.badge, backgroundColor: routeStatusColor(route.status) }}>
               {routeStatusLabel(route.status)}
             </span>
+            {route.activityType && <span style={styles.badge}>{route.activityType}</span>}
           </div>
 
           {route.stats && points.length < 2 && (

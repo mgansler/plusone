@@ -37,6 +37,7 @@ describe('Protected endpoints', () => {
   const sign = (payload: object, options?: { expiresIn?: number }) =>
     new JwtService({ secret: SECRET }).sign(payload, options)
   const get = (url: string) => request(app.getHttpServer()).get(url).set('Authorization', `Bearer ${token}`)
+  const query = (url: string) => new request.Test(app.getHttpServer(), 'QUERY', url)
 
   beforeAll(async () => {
     process.env.JWT_SECRET = SECRET
@@ -70,7 +71,7 @@ describe('Protected endpoints', () => {
 
   describe('authentication', () => {
     it.each([
-      ['GET', '/routes'],
+      ['QUERY', '/routes'],
       ['GET', `/routes/${ROUTE_ID}`],
       ['GET', '/activities'],
       ['GET', `/routes/${ROUTE_ID}/activities/${ACTIVITY_ID}`],
@@ -79,34 +80,41 @@ describe('Protected endpoints', () => {
       ['DELETE', '/activities'],
     ])('rejects %s %s without token', async (method, url) => {
       const server = request(app.getHttpServer())
-      const call = method === 'GET' ? server.get(url) : method === 'POST' ? server.post(url) : server.delete(url)
+      const call =
+        method === 'QUERY'
+          ? query(url)
+          : method === 'GET'
+            ? server.get(url)
+            : method === 'POST'
+              ? server.post(url)
+              : server.delete(url)
       await call.expect(401)
     })
 
     it('rejects a token signed with a different secret', async () => {
       const forged = new JwtService({ secret: 'other' }).sign({ sub: 'user-1' })
 
-      await request(app.getHttpServer()).get('/routes').set('Authorization', `Bearer ${forged}`).expect(401)
+      await query('/routes').set('Authorization', `Bearer ${forged}`).expect(401)
       expect(routesService.findNearby).not.toHaveBeenCalled()
     })
 
     it('rejects an expired token', async () => {
       const expired = sign({ sub: 'user-1' }, { expiresIn: -10 })
 
-      await request(app.getHttpServer()).get('/routes').set('Authorization', `Bearer ${expired}`).expect(401)
+      await query('/routes').set('Authorization', `Bearer ${expired}`).expect(401)
     })
 
     it('rejects a token without user id', async () => {
       const noSub = sign({ name: 'no user id' })
 
-      await request(app.getHttpServer()).get('/routes').set('Authorization', `Bearer ${noSub}`).expect(401)
+      await query('/routes').set('Authorization', `Bearer ${noSub}`).expect(401)
       expect(routesService.findNearby).not.toHaveBeenCalled()
     })
 
     it('passes the user id of the token to the service', async () => {
       routesService.findNearby.mockResolvedValue({ items: [] })
 
-      await get('/routes').expect(200)
+      await query('/routes').set('Authorization', `Bearer ${token}`).send({}).expect(200)
 
       expect(routesService.findNearby).toHaveBeenCalledWith(null, null, null, expect.anything(), 'user-1')
     })
@@ -163,16 +171,45 @@ describe('Protected endpoints', () => {
       expect(res.text).toBe('<gpx/>')
     })
 
-    it('parses the nearby query as numbers', async () => {
+    it('accepts QUERY location and route filters in the request body', async () => {
       routesService.findNearby.mockResolvedValue({ items: [] })
 
-      await get('/routes?lat=48.5&lng=9.25&radius=10').expect(200)
+      await query('/routes')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          lat: 48.77426434946056,
+          lng: 9.162059560390492,
+          radius: 2,
+          minDistance: 15000,
+          maxDistance: 25000,
+          minElevation: 300,
+          maxElevation: 900,
+          page: 2,
+          limit: 20,
+        })
+        .expect(200)
 
-      expect(routesService.findNearby).toHaveBeenCalledWith(48.5, 9.25, 10, expect.anything(), 'user-1')
+      expect(routesService.findNearby).toHaveBeenCalledWith(
+        48.77426434946056,
+        9.162059560390492,
+        2,
+        expect.objectContaining({
+          minDistance: 15000,
+          maxDistance: 25000,
+          minElevation: 300,
+          maxElevation: 900,
+          page: 2,
+          limit: 20,
+        }),
+        'user-1',
+      )
     })
 
-    it('rejects invalid lat/lng/radius query params', async () => {
-      await get('/routes?lat=abc&lng=9.25&radius=10').expect(400)
+    it('rejects invalid QUERY location fields in the request body', async () => {
+      await query('/routes')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ lat: 'abc', lng: 9.25, radius: 10 })
+        .expect(400)
       expect(routesService.findNearby).not.toHaveBeenCalled()
     })
   })

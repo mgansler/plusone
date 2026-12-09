@@ -1,12 +1,12 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common'
 
-import { Prisma, PrismaService } from '@plusone/gpx-toolbox-persistence'
+import { ActivityType, Prisma, PrismaService } from '@plusone/gpx-toolbox-persistence'
 import { analyzeGpx, parseGpx, TrackPoint } from '@plusone/gpx-toolbox-utils'
 
 import { CreateRouteDto, QueryRouteDto, UpdateRouteDto } from './dto/route.dto'
 import { downsamplePolyline, parsePolyline } from './polyline.util'
 import { routeFilterColumns } from './route-filter-columns.util'
-import { extractGpxName } from './gpx-upload.util'
+import { extractGpxActivityType, extractGpxName } from './gpx-upload.util'
 
 /** Nearby results draw many routes at once on the map; a coarse track per route is enough there */
 const NEARBY_POLYLINE_MAX_POINTS = 300
@@ -25,6 +25,7 @@ type FormattedRouteBase = {
   description: string | null
   source: string
   status: string
+  activityType: ActivityType | null
   ratingTags: unknown
   notes: string | null
   stats: unknown
@@ -122,6 +123,7 @@ export class RoutesService {
         name,
         description: dto.description,
         source: dto.source ?? 'manualImport',
+        activityType: dto.activityType ?? extractGpxActivityType(gpxContent),
         gpxContent,
         polyline: { points: JSON.stringify(polyline) },
         ...routeFilterColumns(polyline, stats),
@@ -229,6 +231,9 @@ export class RoutesService {
     userId: string,
   ) {
     const {
+      name,
+      activityTypes,
+      ratingTag,
       status,
       source,
       sortBy = 'createdAt',
@@ -255,6 +260,21 @@ export class RoutesService {
 
     const results = routes
       .map((route) => {
+        if (name && !route.name.toLowerCase().includes(name.toLowerCase())) return null
+        if (activityTypes?.length && (route.activityType == null || !activityTypes.includes(route.activityType))) {
+          return null
+        }
+        if (ratingTag) {
+          const tags = this.parseJsonField(route.ratingTags)
+          const queryTag = ratingTag.toLowerCase()
+          if (
+            !Array.isArray(tags) ||
+            !tags.some((tag) => typeof tag === 'string' && tag.toLowerCase().includes(queryTag))
+          ) {
+            return null
+          }
+        }
+
         const polyline = parsePolyline(route.polyline)
         if (polyline.length === 0) return null
 
@@ -262,10 +282,10 @@ export class RoutesService {
         const stats = this.parseJsonField(route.stats) as { distance?: number; elevationGain?: number }
         const dist = stats.distance ?? 0
         const elev = stats.elevationGain ?? 0
-        if (minDistance && dist < minDistance) return null
-        if (maxDistance && dist > maxDistance) return null
-        if (minElevation && elev < minElevation) return null
-        if (maxElevation && elev > maxElevation) return null
+        if (minDistance != null && dist < minDistance) return null
+        if (maxDistance != null && dist > maxDistance) return null
+        if (minElevation != null && elev < minElevation) return null
+        if (maxElevation != null && elev > maxElevation) return null
 
         // Calculate distance if nearby search
         let distance = 0
@@ -283,6 +303,7 @@ export class RoutesService {
           distanceKm: (distance / 1000).toFixed(2),
           status: route.status,
           source: route.source,
+          activityType: route.activityType,
           stats: route.stats,
           polyline: downsamplePolyline(polyline, NEARBY_POLYLINE_MAX_POINTS),
           createdAt: route.createdAt.toISOString(),
@@ -338,6 +359,7 @@ export class RoutesService {
       description: route.description,
       source: route.source,
       status: route.status,
+      activityType: route.activityType,
       ratingTags: typeof route.ratingTags === 'string' ? JSON.parse(route.ratingTags) : route.ratingTags,
       notes: route.notes,
       stats: typeof route.stats === 'string' ? JSON.parse(route.stats) : route.stats,

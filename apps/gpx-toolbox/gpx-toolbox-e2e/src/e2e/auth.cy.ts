@@ -6,7 +6,9 @@ describe('authentication', () => {
 
     cy.location('pathname').should('eq', '/login')
     cy.findByRole('heading', { name: 'GPX-Toolcat' }).should('be.visible')
-    cy.request({ url: '/api/routes', failOnStatusCode: false }).its('status').should('eq', 401)
+    cy.request({ method: 'QUERY', url: '/api/routes', body: {}, failOnStatusCode: false })
+      .its('status')
+      .should('eq', 401)
   })
 
   it('logs in with Google and out again', () => {

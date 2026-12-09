@@ -8,6 +8,7 @@ import {
   importGpx,
   ImportRouteUploadDtoSource,
   useListRoutes,
+  type ListRoutesDto,
 } from '@plusone/gpx-toolbox-api-client'
 
 import { CompareBar } from '../../components/CompareBar'
@@ -15,8 +16,10 @@ import { COORDINATE_DECIMALS } from '../../components/CoordinateInput'
 import { Map as MapView } from '../../components/Map'
 import { NearbyFilters } from '../../components/NearbyFilters'
 import { NearbyResults } from '../../components/NearbyResults'
+import { RouteFilters, type RouteFilterValues } from '../../components/RouteFilters'
 import { UploadGpxModal } from '../../components/UploadGpxModal'
 import { actionButtonStyle } from '../../components/actionButtonStyle'
+import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { usePlaceSearch } from '../../hooks/usePlaceSearch'
 import { useProfilePointMarker, useResultTrackLayers, useSearchAreaLayers } from '../../hooks/useNearbyMapLayers'
 import { useRouteSelection } from '../../hooks/useRouteSelection'
@@ -29,6 +32,36 @@ export const Route = createFileRoute('/routes/')({
   component: RoutesPage,
 })
 
+type RouteSort = 'distance' | 'routeDistance' | 'elevationGain' | 'name' | 'createdAt'
+
+const EMPTY_ROUTE_FILTERS: RouteFilterValues = {
+  name: '',
+  minDistance: '',
+  maxDistance: '',
+  minElevation: '',
+  maxElevation: '',
+  activityTypes: [],
+  status: '',
+  source: '',
+}
+
+function parseDistanceKm(value: string): number | undefined {
+  const distance = Number(value)
+  if (value === '' || !Number.isFinite(distance) || distance <= 0) return undefined
+  const meters = Math.round(distance * 1000)
+  return meters > 0 ? meters : undefined
+}
+
+function parseElevation(value: string): number | undefined {
+  const elevation = Number(value)
+  return value !== '' && Number.isInteger(elevation) && elevation >= 0 ? elevation : undefined
+}
+
+function routeStat(route: { stats?: { [key: string]: unknown } }, key: string): number {
+  const value = route.stats?.[key]
+  return typeof value === 'number' ? value : 0
+}
+
 function RoutesPage() {
   const isMobile = useIsMobile()
   const { t } = useTranslation()
@@ -36,7 +69,9 @@ function RoutesPage() {
   // Mobile: the search form is a bottom sheet, the results a sheet from the right; one is open at a time
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [resultsOpen, setResultsOpen] = useState(false)
-  const [sortBy, setSortBy] = useState<'distance' | 'name' | 'createdAt'>('distance')
+  const [sortBy, setSortBy] = useState<RouteSort>('distance')
+  const [routeFilters, setRouteFilters] = useState<RouteFilterValues>(EMPTY_ROUTE_FILTERS)
+  const debouncedRouteFilters = useDebouncedValue(routeFilters, 300)
   const [showUploadModal, setShowUploadModal] = useState(false)
 
   const area = useSearchArea(map)
@@ -44,15 +79,33 @@ function RoutesPage() {
   const selection = useRouteSelection(map)
   const resetLocateRef = { current: (): void => undefined }
 
+  const routeQuery = useMemo<ListRoutesDto>(() => {
+    const activityTypes = debouncedRouteFilters.activityTypes.join(',')
+    return {
+      name: debouncedRouteFilters.name.trim() || undefined,
+      minDistance: parseDistanceKm(debouncedRouteFilters.minDistance),
+      maxDistance: parseDistanceKm(debouncedRouteFilters.maxDistance),
+      minElevation: parseElevation(debouncedRouteFilters.minElevation),
+      maxElevation: parseElevation(debouncedRouteFilters.maxElevation),
+      activityTypes: activityTypes || undefined,
+      status: debouncedRouteFilters.status || undefined,
+      source: debouncedRouteFilters.source || undefined,
+    }
+  }, [debouncedRouteFilters])
+  const searchParams = useMemo<ListRoutesDto>(
+    () => ({
+      ...(area.lat != null && area.lng != null ? { lat: area.lat, lng: area.lng, radius: area.radius } : {}),
+      ...routeQuery,
+    }),
+    [area.lat, area.lng, area.radius, routeQuery],
+  )
+
   const {
     data: listResult,
     isLoading: searching,
     error,
     isError,
-  } = useListRoutes(
-    area.lat != null && area.lng != null ? { lat: area.lat, lng: area.lng, radius: area.radius } : undefined,
-    { query: { enabled: area.lat != null && area.lng != null } },
-  )
+  } = useListRoutes(searchParams, { query: { enabled: area.lat != null && area.lng != null } })
   const results = listResult?.items
   const sortedResults = useMemo(() => {
     if (!results) return results
@@ -61,6 +114,10 @@ function RoutesPage() {
         return [...results].sort((a, b) => a.name.localeCompare(b.name))
       case 'createdAt':
         return [...results].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      case 'routeDistance':
+        return [...results].sort((a, b) => routeStat(a, 'distance') - routeStat(b, 'distance'))
+      case 'elevationGain':
+        return [...results].sort((a, b) => routeStat(a, 'elevationGain') - routeStat(b, 'elevationGain'))
       default:
         return results
     }
@@ -84,17 +141,19 @@ function RoutesPage() {
       <NearbyFilters
         place={place}
         area={area}
-        searching={searching}
         error={isError ? (error instanceof Error ? error.message : t('nearby.unknownError')) : null}
+      />
+      <RouteFilters
+        values={routeFilters}
+        onChange={(updates) => setRouteFilters((current) => ({ ...current, ...updates }))}
+        onReset={() => setRouteFilters(EMPTY_ROUTE_FILTERS)}
       />
       <div style={styles.sortRow}>
         <label style={styles.sortLabel}>{t('nearby.sortBy')}:</label>
-        <select
-          value={sortBy}
-          onChange={(e) => setSortBy(e.target.value as 'distance' | 'name' | 'createdAt')}
-          style={styles.select}
-        >
+        <select value={sortBy} onChange={(e) => setSortBy(e.target.value as RouteSort)} style={styles.select}>
           <option value="distance">{t('nearby.nearest')}</option>
+          <option value="routeDistance">{t('nearby.routeDistance')}</option>
+          <option value="elevationGain">{t('nearby.elevationGain')}</option>
           <option value="createdAt">{t('nearby.newest')}</option>
           <option value="name">{t('nearby.nameAZ')}</option>
         </select>
@@ -122,6 +181,7 @@ function RoutesPage() {
       )}
     </div>
   )
+  const searchStatus = searching ? <div style={styles.loading}>{t('nearby.searching')}</div> : null
 
   function toggleFilters() {
     setFiltersOpen((open) => !open)
@@ -141,10 +201,15 @@ function RoutesPage() {
         <div style={styles.sidebar}>
           {heading}
           {filters}
-          {hasResults && (
+          {(searching || hasResults) && (
             <div style={styles.results}>
-              <h3 style={styles.resultCount}>{t('nearby.routesFound', { count: sortedResults.length })}</h3>
-              <NearbyResults results={sortedResults} selection={selection} />
+              {searchStatus}
+              {hasResults && (
+                <>
+                  <h3 style={styles.resultCount}>{t('nearby.routesFound', { count: sortedResults.length })}</h3>
+                  <NearbyResults results={sortedResults} selection={selection} />
+                </>
+              )}
             </div>
           )}
           <CompareBar from="routes" />
@@ -188,7 +253,7 @@ function RoutesPage() {
 
           <Sheet
             side="right"
-            open={resultsOpen && hasResults}
+            open={resultsOpen && (hasResults || searching)}
             onClose={() => setResultsOpen(false)}
             label={t('nearby.results')}
             style={{ bottom: 20 }}
@@ -196,19 +261,23 @@ function RoutesPage() {
               <button
                 type="button"
                 onClick={toggleResults}
-                disabled={!hasResults}
-                aria-expanded={resultsOpen && hasResults}
-                aria-label={hasResults ? t('nearby.results') : t('nearby.noRoutes')}
+                disabled={!hasResults && !searching}
+                aria-expanded={resultsOpen && (hasResults || searching)}
+                aria-label={hasResults ? t('nearby.results') : searching ? t('nearby.searching') : t('nearby.noRoutes')}
                 title={
                   hasResults
                     ? resultsOpen
                       ? t('nearby.close')
                       : `${sortedResults.length} ${t('nearby.routes')}`
-                    : t('nearby.noRoutes')
+                    : searching
+                      ? t('nearby.searching')
+                      : t('nearby.noRoutes')
                 }
                 style={styles.resultsTab}
               >
-                <span style={{ color: hasResults ? '#2196f3' : '#ccc' }}>{resultsOpen && hasResults ? '▶' : '◀'}</span>
+                <span style={{ color: hasResults || searching ? '#2196f3' : '#ccc' }}>
+                  {resultsOpen && (hasResults || searching) ? '▶' : '◀'}
+                </span>
               </button>
             }
           >
@@ -225,6 +294,7 @@ function RoutesPage() {
             </div>
             <div style={styles.resultsList}>
               <CompareBar from="routes" />
+              {searchStatus}
               {sortedResults && <NearbyResults results={sortedResults} selection={selection} />}
             </div>
           </Sheet>
@@ -236,7 +306,7 @@ function RoutesPage() {
           upload={(file, name) => importGpx({ file, name, source: ImportRouteUploadDtoSource.manualImport })}
           namePlaceholder={t('routeDetail.title') + ' (optional)'}
           nameRequired={false}
-          invalidateQueryKeys={[getListRoutesQueryKey()]}
+          invalidateQueryKeys={[getListRoutesQueryKey({})]}
           onClose={() => setShowUploadModal(false)}
         />
       )}
@@ -291,7 +361,7 @@ const styles = {
     position: 'relative' as const,
   } as const,
   sidebar: {
-    width: 360,
+    width: 520,
     flexShrink: 0,
     overflowY: 'auto',
     borderRight: '1px solid #e0e0e0',
@@ -387,6 +457,11 @@ const styles = {
   results: {
     marginTop: 16,
   } as const,
+  loading: {
+    padding: 16,
+    textAlign: 'center',
+    color: '#666',
+  } as const,
   resultCount: {
     fontSize: 14,
     fontWeight: 500,
@@ -405,7 +480,9 @@ const styles = {
     whiteSpace: 'nowrap' as const,
   } as const,
   select: {
-    flex: 1,
+    flex: '0 0 calc(50% - 4px)',
+    boxSizing: 'border-box',
+    marginLeft: 'auto',
     padding: '6px 8px',
     border: '1px solid #ccc',
     borderRadius: 4,

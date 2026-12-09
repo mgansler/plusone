@@ -36,11 +36,11 @@ function searchArea(overrides: Partial<SearchArea> = {}): SearchArea {
 }
 
 function renderFilters(
-  props: { place?: Partial<PlaceSearch>; area?: Partial<SearchArea>; searching?: boolean; error?: string | null } = {},
+  props: { place?: Partial<PlaceSearch>; area?: Partial<SearchArea>; error?: string | null } = {},
 ) {
   const place = placeSearch(props.place)
   const area = searchArea(props.area)
-  render(<NearbyFilters place={place} area={area} searching={props.searching ?? false} error={props.error ?? null} />)
+  render(<NearbyFilters place={place} area={area} error={props.error ?? null} />)
   return { place, area }
 }
 
@@ -80,18 +80,16 @@ describe('NearbyFilters', () => {
   })
 
   it('shows the radius in km or m', () => {
-    const { unmount } = render(
-      <NearbyFilters place={placeSearch()} area={searchArea({ radius: 2 })} searching={false} error={null} />,
-    )
+    const { unmount } = render(<NearbyFilters place={placeSearch()} area={searchArea({ radius: 2 })} error={null} />)
     expect(screen.getByLabelText('Radius: 2 km')).toBeTruthy()
     unmount()
 
-    render(<NearbyFilters place={placeSearch()} area={searchArea({ radius: 0.5 })} searching={false} error={null} />)
+    render(<NearbyFilters place={placeSearch()} area={searchArea({ radius: 0.5 })} error={null} />)
     expect(screen.getByLabelText('Radius: 500 m')).toBeTruthy()
   })
 
   it('shows unlimited radius', () => {
-    render(<NearbyFilters place={placeSearch()} area={searchArea({ radius: 500 })} searching={false} error={null} />)
+    render(<NearbyFilters place={placeSearch()} area={searchArea({ radius: 500 })} error={null} />)
     expect(screen.getByLabelText('Radius: Unbegrenzt')).toBeTruthy()
   })
 
@@ -105,10 +103,10 @@ describe('NearbyFilters', () => {
   })
 
   it('shows what is going on', () => {
-    renderFilters({ area: { lat: null, lng: null }, searching: true, error: 'Kaputt' })
+    renderFilters({ area: { lat: null, lng: null }, error: 'Kaputt' })
 
     expect(screen.getByText('Standort wird ermittelt...')).toBeTruthy()
-    expect(screen.getByText('Suche...')).toBeTruthy()
     expect(screen.getByText('Kaputt')).toBeTruthy()
+    expect(screen.queryByText('Suche...')).toBeNull()
   })
 })

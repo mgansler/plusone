@@ -19,7 +19,7 @@
       ],
       "outputs": ["{projectRoot}/src/gen/*"],
       "options": {
-        "command": "yarn orval --config libs/trailcare/api-client/orval.config.cjs"
+        "command": "yarn orval --config libs/trailcare/api-client/orval.config.ts"
       }
     },
     "lint": {

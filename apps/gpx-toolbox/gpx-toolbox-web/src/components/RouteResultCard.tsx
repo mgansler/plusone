@@ -15,6 +15,7 @@ type RouteResultCardProps = {
     distanceKm: string
     source: string
     status: string
+    activityType?: string | null
     stats?: { [key: string]: unknown }
   }
   /** Color of the route's track on the map, shown as stripe at the card's edge */
@@ -80,6 +81,9 @@ export function RouteResultCard({
         <span style={{ ...styles.badge, backgroundColor: routeStatusColor(route.status) }}>
           {routeStatusLabel(route.status)}
         </span>
+        {route.activityType && (
+          <span style={{ ...styles.badge, backgroundColor: '#607d8b' }}>{route.activityType}</span>
+        )}
         <span style={styles.compareToggle}>
           <CompareToggleButton id={route.id} name={route.name} />
         </span>

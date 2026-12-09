@@ -94,6 +94,11 @@ describe('UpdateRouteDto', () => {
     }
   })
 
+  it('accepts a valid activity type and rejects an unknown one', async () => {
+    expect(await validate(plainToInstance(UpdateRouteDto, { activityType: 'Ride' }))).toHaveLength(0)
+    expect(await validate(plainToInstance(UpdateRouteDto, { activityType: 'Cycling' }))).not.toHaveLength(0)
+  })
+
   it('rejects invalid status', async () => {
     const dto = plainToInstance(UpdateRouteDto, { status: 'invalid' })
     const errors = await validate(dto)
@@ -112,6 +117,21 @@ describe('QueryRouteDto', () => {
     const dto = plainToInstance(QueryRouteDto, {})
     const errors = await validate(dto)
     expect(errors.length).toBe(0)
+  })
+
+  it('accepts and transforms comma-separated activity types', async () => {
+    const dto = plainToInstance(QueryRouteDto, { activityTypes: 'Ride,Hike' })
+    const errors = await validate(dto)
+
+    expect(errors.length).toBe(0)
+    expect(dto.activityTypes).toEqual(['Ride', 'Hike'])
+  })
+
+  it('rejects unknown activity types', async () => {
+    const dto = plainToInstance(QueryRouteDto, { activityTypes: 'Ride,Unknown' })
+    const errors = await validate(dto)
+
+    expect(errors.map((error) => error.property)).toContain('activityTypes')
   })
 
   it('accepts valid sort fields', async () => {
@@ -167,6 +187,58 @@ describe('QueryRouteDto', () => {
     const dto = plainToInstance(QueryRouteDto, { minElevation: 0, maxElevation: 2000 })
     const errors = await validate(dto)
     expect(errors.length).toBe(0)
+  })
+
+  it('converts numeric range filters from query strings', async () => {
+    const dto = plainToInstance(QueryRouteDto, {
+      minDistance: '15000',
+      maxDistance: '25000',
+      minElevation: '0',
+      maxElevation: '900',
+      page: '2',
+      limit: '20',
+    })
+    const errors = await validate(dto)
+
+    expect(errors).toHaveLength(0)
+    expect(dto).toMatchObject({
+      minDistance: 15000,
+      maxDistance: 25000,
+      minElevation: 0,
+      maxElevation: 900,
+      page: 2,
+      limit: 20,
+    })
+  })
+
+  it('treats empty numeric range filters as unset', async () => {
+    const dto = plainToInstance(QueryRouteDto, {
+      minDistance: '',
+      maxDistance: '',
+      minElevation: '',
+      maxElevation: '',
+    })
+    const errors = await validate(dto)
+
+    expect(errors).toHaveLength(0)
+    expect(dto).toMatchObject({
+      minDistance: undefined,
+      maxDistance: undefined,
+      minElevation: undefined,
+      maxElevation: undefined,
+    })
+  })
+
+  it.each([
+    ['minDistance', 'not-a-number'],
+    ['maxDistance', '-1'],
+    ['minElevation', '-1'],
+    ['maxElevation', 'not-a-number'],
+  ])('rejects invalid %s query values', async (property, value) => {
+    const dto = plainToInstance(QueryRouteDto, { [property]: value })
+    const errors = await validate(dto)
+
+    expect(errors.map((error) => error.property)).toContain(property)
   })
 })
 
@@ -248,6 +320,7 @@ describe('DTO type shapes', () => {
       description: null,
       source: 'manualImport',
       status: 'planned',
+      activityType: null,
       ratingTags: [],
       notes: null,
       stats: { distance: 5000 },
@@ -267,6 +340,7 @@ describe('DTO type shapes', () => {
       distanceKm: '1.50',
       status: 'planned',
       source: 'manualImport',
+      activityType: null,
       stats: { distance: 5000 },
       polyline: [{ lat: 48.0, lng: 11.0 }],
       createdAt: '2024-01-01T00:00:00Z',

@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing'
 import { NotFoundException } from '@nestjs/common'
 import { Mock } from 'vitest'
 
-import { PrismaService } from '@plusone/gpx-toolbox-persistence'
+import { ActivityType, PrismaService } from '@plusone/gpx-toolbox-persistence'
 
 import { RoutesService } from './routes.service'
 
@@ -84,6 +84,17 @@ describe('RoutesService', () => {
       const result = await service.importGpx(gpxWithName, { source: 'manualImport', name: 'My Named Track' }, userId)
 
       expect(result.name).toBe('My Named Track')
+    })
+
+    it.each(['cycling', 'mountain_biking'])('maps the Strava GPX type %s to Ride', async (gpxType) => {
+      const typedGpx = sampleGpx.replace('<trk><trkseg>', `<trk><type>${gpxType}</type><trkseg>`)
+      mockPrisma.route.create.mockResolvedValue({ id: 'route-1', name: 'Test Route' })
+
+      await service.importGpx(typedGpx, { name: 'Test Route', source: 'stravaRoute' }, userId)
+
+      expect(mockPrisma.route.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({ activityType: 'Ride' }),
+      })
     })
 
     describe('skipDuplicate', () => {
@@ -195,6 +206,54 @@ describe('RoutesService', () => {
       expect(result.items[0].name).toBe('Route 1')
       expect(result.items[0].distance).toBe(0)
       expect(result.total).toBe(1)
+    })
+
+    it('filters by case-insensitive name, activity type, and rating tag', async () => {
+      mockPrisma.route.findMany.mockResolvedValue([
+        {
+          id: 'route-1',
+          name: 'Forest Loop',
+          status: 'planned',
+          source: 'manualImport',
+          activityType: 'Ride',
+          ratingTags: ['forest', 'scenic'],
+          stats: JSON.stringify({ distance: 5000, elevationGain: 100 }),
+          polyline: JSON.stringify([{ lat: 48.0, lng: 11.0 }]),
+          createdAt: new Date('2024-01-01'),
+        },
+        {
+          id: 'route-2',
+          name: 'Forest Walk',
+          status: 'planned',
+          source: 'manualImport',
+          activityType: 'Hike',
+          ratingTags: ['forest'],
+          stats: JSON.stringify({ distance: 5000, elevationGain: 100 }),
+          polyline: JSON.stringify([{ lat: 48.0, lng: 11.0 }]),
+          createdAt: new Date('2024-01-01'),
+        },
+        {
+          id: 'route-3',
+          name: 'City Loop',
+          status: 'planned',
+          source: 'manualImport',
+          activityType: 'Ride',
+          ratingTags: ['urban'],
+          stats: JSON.stringify({ distance: 5000, elevationGain: 100 }),
+          polyline: JSON.stringify([{ lat: 48.0, lng: 11.0 }]),
+          createdAt: new Date('2024-01-01'),
+        },
+      ])
+
+      const result = await service.findNearby(
+        null,
+        null,
+        null,
+        { name: 'FOREST', activityTypes: [ActivityType.Ride], ratingTag: 'SCENIC' },
+        userId,
+      )
+
+      expect(result.items.map((route) => route.name)).toEqual(['Forest Loop'])
     })
 
     it('filters by status', async () => {

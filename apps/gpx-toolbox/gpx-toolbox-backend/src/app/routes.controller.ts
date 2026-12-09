@@ -6,11 +6,10 @@ import {
   Get,
   Logger,
   Param,
-  ParseFloatPipe,
   ParseUUIDPipe,
   Post,
   Put,
-  Query,
+  QueryMethod,
   Req,
   Res,
   UploadedFile,
@@ -25,7 +24,6 @@ import {
   ApiCreatedResponse,
   ApiOkResponse,
   ApiOperation,
-  ApiQuery,
   ApiTags,
 } from '@nestjs/swagger'
 import { Request, Response } from 'express'
@@ -35,7 +33,7 @@ import {
   CreateRouteDto,
   ImportRouteResultDto,
   ImportRouteUploadDto,
-  QueryRouteDto,
+  ListRoutesDto,
   UpdateRouteDto,
 } from './dto/route.dto'
 import { ListRoutesResponseDto, RouteResponseDto } from './dto/list-routes-response.dto'
@@ -74,24 +72,17 @@ export class RoutesController {
     }
   }
 
-  @Get()
+  @QueryMethod()
   @ApiOperation({ operationId: 'listRoutes' })
   @ApiBearerAuth()
-  @ApiQuery({ name: 'lat', type: Number, required: false, description: 'Center latitude for nearby search' })
-  @ApiQuery({ name: 'lng', type: Number, required: false, description: 'Center longitude for nearby search' })
-  @ApiQuery({ name: 'radius', type: Number, required: false, description: 'Radius in kilometers for nearby search' })
+  @ApiBody({ type: ListRoutesDto })
   @ApiOkResponse({ type: ListRoutesResponseDto, description: 'List of routes' })
-  async listRoutes(
-    @Req() req: Request & { user: JwtPayload },
-    @Query() query: QueryRouteDto,
-    @Query('lat', new ParseFloatPipe({ optional: true })) latitude?: number,
-    @Query('lng', new ParseFloatPipe({ optional: true })) longitude?: number,
-    @Query('radius', new ParseFloatPipe({ optional: true })) radius?: number,
-  ) {
-    if (latitude != null && longitude != null && radius != null) {
-      return this.routesService.findNearby(latitude, longitude, radius, query, req.user.sub)
+  async listRoutes(@Req() req: Request & { user: JwtPayload }, @Body() query: ListRoutesDto) {
+    const { lat, lng, radius, ...filters } = query
+    if (lat != null && lng != null && radius != null) {
+      return this.routesService.findNearby(lat, lng, radius, filters, req.user.sub)
     }
-    return this.routesService.findNearby(null, null, null, query, req.user.sub)
+    return this.routesService.findNearby(null, null, null, filters, req.user.sub)
   }
 
   @Delete()

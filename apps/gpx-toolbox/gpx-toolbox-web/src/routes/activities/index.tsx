@@ -417,7 +417,7 @@ function ActivitiesPage() {
           upload={(file, name) => importGpxActivity({ file, title: name })}
           namePlaceholder={t('activities.uploadPlaceholder')}
           nameRequired={false}
-          invalidateQueryKeys={[getListAllActivitiesQueryKey(), getListRoutesQueryKey()]}
+          invalidateQueryKeys={[getListAllActivitiesQueryKey(), getListRoutesQueryKey({})]}
           onClose={() => setShowUploadModal(false)}
         />
       )}

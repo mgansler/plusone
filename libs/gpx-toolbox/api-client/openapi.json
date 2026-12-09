@@ -1,5 +1,5 @@
 {
-  "openapi": "3.0.0",
+  "openapi": "3.2.0",
   "paths": {
     "/api/health": {
       "get": {
@@ -69,138 +69,19 @@
           "routes"
         ]
       },
-      "get": {
+      "query": {
         "operationId": "listRoutes",
-        "parameters": [
-          {
-            "name": "status",
-            "required": false,
-            "in": "query",
-            "description": "Filter by status",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "source",
-            "required": false,
-            "in": "query",
-            "description": "Filter by source",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "sortBy",
-            "required": false,
-            "in": "query",
-            "description": "Sort field",
-            "schema": {
-              "default": "createdAt",
-              "type": "string",
-              "enum": [
-                "name",
-                "distance",
-                "elevationGain",
-                "createdAt",
-                "updatedAt"
-              ]
-            }
-          },
-          {
-            "name": "order",
-            "required": false,
-            "in": "query",
-            "description": "Sort order",
-            "schema": {
-              "default": "DESC",
-              "type": "string"
-            }
-          },
-          {
-            "name": "minDistance",
-            "required": false,
-            "in": "query",
-            "description": "Minimum distance in meters",
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "name": "maxDistance",
-            "required": false,
-            "in": "query",
-            "description": "Maximum distance in meters",
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "name": "minElevation",
-            "required": false,
-            "in": "query",
-            "description": "Minimum elevation gain in meters",
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "name": "maxElevation",
-            "required": false,
-            "in": "query",
-            "description": "Maximum elevation gain in meters",
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "description": "Page number",
-            "schema": {
-              "default": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "description": "Page size",
-            "schema": {
-              "default": 50,
-              "type": "number"
-            }
-          },
-          {
-            "name": "lat",
-            "required": false,
-            "in": "query",
-            "description": "Center latitude for nearby search",
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "name": "lng",
-            "required": false,
-            "in": "query",
-            "description": "Center longitude for nearby search",
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "name": "radius",
-            "required": false,
-            "in": "query",
-            "description": "Radius in kilometers for nearby search",
-            "schema": {
-              "type": "number"
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListRoutesDto"
+              }
             }
           }
-        ],
+        },
         "responses": {
           "200": {
             "description": "List of routes",
@@ -1223,6 +1104,49 @@
           "status"
         ]
       },
+      "ActivityType": {
+        "type": "string",
+        "enum": [
+          "AlpineSki",
+          "BackcountrySki",
+          "Canoeing",
+          "Crossfit",
+          "EBikeRide",
+          "Elliptical",
+          "Golf",
+          "Handcycle",
+          "Hike",
+          "IceSkate",
+          "InlineSkate",
+          "Kayaking",
+          "Kitesurf",
+          "NordicSki",
+          "Ride",
+          "RockClimbing",
+          "RollerSki",
+          "Rowing",
+          "Run",
+          "Sail",
+          "Skateboard",
+          "Snowboard",
+          "Snowshoe",
+          "Soccer",
+          "StairStepper",
+          "StandUpPaddling",
+          "Surfing",
+          "Swim",
+          "Velomobile",
+          "VirtualRide",
+          "VirtualRun",
+          "Walk",
+          "WeightTraining",
+          "Wheelchair",
+          "Windsurf",
+          "Workout",
+          "Yoga"
+        ],
+        "description": "Activity type"
+      },
       "ImportRouteUploadDto": {
         "type": "object",
         "properties": {
@@ -1241,6 +1165,17 @@
               "stravaRoute",
               "stravaActivity",
               "manualImport"
+            ]
+          },
+          "activityType": {
+            "description": "Activity type",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActivityType"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "skipDuplicate": {
@@ -1294,6 +1229,92 @@
           "duplicate"
         ]
       },
+      "ListRoutesDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Case-insensitive substring match for the route name"
+          },
+          "activityTypes": {
+            "type": "string",
+            "description": "Comma-separated activity types to include (for example: Ride,Hike)",
+            "example": "Ride,Hike"
+          },
+          "ratingTag": {
+            "type": "string",
+            "description": "Case-insensitive substring match for a route rating tag"
+          },
+          "status": {
+            "type": "string",
+            "description": "Filter by status"
+          },
+          "source": {
+            "type": "string",
+            "description": "Filter by source"
+          },
+          "sortBy": {
+            "type": "string",
+            "description": "Sort field",
+            "default": "createdAt",
+            "enum": [
+              "name",
+              "distance",
+              "elevationGain",
+              "createdAt",
+              "updatedAt"
+            ]
+          },
+          "order": {
+            "type": "string",
+            "description": "Sort order",
+            "default": "DESC"
+          },
+          "minDistance": {
+            "type": "number",
+            "description": "Minimum distance in meters"
+          },
+          "maxDistance": {
+            "type": "number",
+            "description": "Maximum distance in meters"
+          },
+          "minElevation": {
+            "type": "number",
+            "description": "Minimum elevation gain in meters"
+          },
+          "maxElevation": {
+            "type": "number",
+            "description": "Maximum elevation gain in meters"
+          },
+          "page": {
+            "type": "number",
+            "description": "Page number",
+            "default": 1
+          },
+          "limit": {
+            "type": "number",
+            "description": "Page size",
+            "default": 50
+          },
+          "lat": {
+            "type": "number",
+            "description": "Center latitude for nearby search",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lng": {
+            "type": "number",
+            "description": "Center longitude for nearby search",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "radius": {
+            "type": "number",
+            "description": "Radius in kilometers for nearby search",
+            "exclusiveMinimum": 0
+          }
+        }
+      },
       "PolylinePointDto": {
         "type": "object",
         "properties": {
@@ -1344,6 +1365,17 @@
             "description": "Route source",
             "example": "stravaRoute"
           },
+          "activityType": {
+            "description": "Activity type",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActivityType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "stats": {
             "type": "object",
             "description": "Route statistics"
@@ -1368,6 +1400,7 @@
           "distanceKm",
           "status",
           "source",
+          "activityType",
           "polyline",
           "createdAt"
         ]
@@ -1445,6 +1478,17 @@
             "description": "Route source",
             "example": "stravaRoute"
           },
+          "activityType": {
+            "description": "Activity type",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActivityType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "status": {
             "type": "string",
             "description": "Route status",
@@ -1486,6 +1530,7 @@
           "id",
           "name",
           "source",
+          "activityType",
           "status",
           "createdAt",
           "updatedAt"
@@ -1511,6 +1556,17 @@
               "foundOnline"
             ]
           },
+          "activityType": {
+            "description": "Activity type",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActivityType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "ratingTags": {
             "description": "Rating tags",
             "type": "array",
@@ -1523,49 +1579,6 @@
             "description": "Notes"
           }
         }
-      },
-      "ActivityType": {
-        "type": "string",
-        "enum": [
-          "AlpineSki",
-          "BackcountrySki",
-          "Canoeing",
-          "Crossfit",
-          "EBikeRide",
-          "Elliptical",
-          "Golf",
-          "Handcycle",
-          "Hike",
-          "IceSkate",
-          "InlineSkate",
-          "Kayaking",
-          "Kitesurf",
-          "NordicSki",
-          "Ride",
-          "RockClimbing",
-          "RollerSki",
-          "Rowing",
-          "Run",
-          "Sail",
-          "Skateboard",
-          "Snowboard",
-          "Snowshoe",
-          "Soccer",
-          "StairStepper",
-          "StandUpPaddling",
-          "Surfing",
-          "Swim",
-          "Velomobile",
-          "VirtualRide",
-          "VirtualRun",
-          "Walk",
-          "WeightTraining",
-          "Wheelchair",
-          "Windsurf",
-          "Workout",
-          "Yoga"
-        ],
-        "description": "Activity type"
       },
       "ImportActivityUploadDto": {
         "type": "object",
@@ -1660,16 +1673,20 @@
             "description": "Ridden date and time"
           },
           "title": {
-            "type": "string",
-            "description": "Activity title",
-            "nullable": true
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Activity title"
           },
           "activityType": {
             "description": "Activity type",
-            "nullable": true,
-            "allOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/ActivityType"
+              },
+              {
+                "type": "null"
               }
             ]
           },

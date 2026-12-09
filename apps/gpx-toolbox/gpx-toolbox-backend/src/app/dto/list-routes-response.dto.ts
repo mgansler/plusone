@@ -1,5 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger'
 
+import { ActivityType } from '@plusone/gpx-toolbox-persistence'
+
 import { NearbyRouteResponseDto } from './nearby-route-response.dto'
 
 export class ListRoutesResponseDto {
@@ -31,6 +33,9 @@ export class RouteResponseDto {
 
   @ApiProperty({ description: 'Route source', example: 'stravaRoute' })
   source: string
+
+  @ApiProperty({ description: 'Activity type', enum: ActivityType, enumName: 'ActivityType', nullable: true })
+  activityType: ActivityType | null
 
   @ApiProperty({ description: 'Route status', example: 'planned' })
   status: string

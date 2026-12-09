@@ -325,7 +325,7 @@ export function useCombineState() {
     loadInProgress.current = true
 
     setRoutesLoading(true)
-    listRoutes()
+    listRoutes({})
       .then((response) => {
         const items = response.items ?? []
         setAllRoutes(items)

@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common'
 
-import { extractGpxName, readUploadedGpx } from './gpx-upload.util'
+import { extractGpxActivityType, extractGpxName, readUploadedGpx } from './gpx-upload.util'
 
 describe('readUploadedGpx', () => {
   const content = '<gpx></gpx>'
@@ -40,5 +40,24 @@ describe('extractGpxName', () => {
 
   it('returns undefined for an empty track name', () => {
     expect(extractGpxName('<gpx><trk><name>  </name></trk></gpx>')).toBeUndefined()
+  })
+})
+
+describe('extractGpxActivityType', () => {
+  it.each(['cycling', 'mountain_biking'])('maps the Strava GPX type %s to Ride', (type) => {
+    expect(extractGpxActivityType(`<gpx><trk><type>${type}</type></trk></gpx>`)).toBe('Ride')
+  })
+
+  it.each([
+    ['running', 'Run'],
+    ['hiking', 'Hike'],
+    ['walking', 'Walk'],
+  ])('maps the GPX type %s to %s', (type, activityType) => {
+    expect(extractGpxActivityType(`<gpx><trk><type>${type}</type></trk></gpx>`)).toBe(activityType)
+  })
+
+  it('returns null for an unknown or missing type', () => {
+    expect(extractGpxActivityType('<gpx><trk><type>unknown</type></trk></gpx>')).toBeNull()
+    expect(extractGpxActivityType('<gpx><trk><trkseg /></trk></gpx>')).toBeNull()
   })
 })

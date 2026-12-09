@@ -71,6 +71,7 @@ model Route {
   maxLng           Float?
   source           RouteSource
   status           RouteStatus @default(planned)
+  activityType     ActivityType?
   ratingTags       Json // ["Nochmal fahren", "Anpassung nötig", ...]
   notes            String?
   userId           String? // User id (nullable for imports without an owner)

@@ -1,45 +1,21 @@
-import { render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { mockViewport } from '../../layout/mockViewport'
 
 import { Route } from './index'
 
-const nearbyResults = [
-  {
-    id: 'a',
-    name: 'Hausrunde',
-    polyline: [
-      { lat: 48.1, lng: 11.6 },
-      { lat: 48.2, lng: 11.7 },
-    ],
-    distance: 12.3,
-    elevationGain: 250,
-  },
-  {
-    id: 'b',
-    name: 'Bergtour',
-    polyline: [
-      { lat: 47.5, lng: 10.2 },
-      { lat: 47.6, lng: 10.4 },
-    ],
-    distance: 45,
-    elevationGain: 900,
-  },
-]
+const routeApi = vi.hoisted(() => ({ useListRoutes: vi.fn() }))
 
 vi.mock('@tanstack/react-router', () => ({
   createFileRoute: () => (options: object) => options,
 }))
 
 vi.mock('@plusone/gpx-toolbox-api-client', () => ({
-  useListRoutes: () => ({
-    data: nearbyResults,
-    isLoading: false,
-    isError: false,
-    error: null,
-  }),
+  ActivityType: { Ride: 'Ride', Hike: 'Hike' },
+  getListRoutesQueryKey: () => ['listRoutes'],
+  useListRoutes: routeApi.useListRoutes,
   useGetRoute: () => ({ data: undefined }),
   useExportRoute: () => ({ data: undefined, isLoading: false }),
 }))
@@ -107,7 +83,12 @@ function RoutesPage() {
 }
 
 describe('RoutesPage', () => {
+  beforeEach(() => {
+    routeApi.useListRoutes.mockReturnValue({ data: { items: [] }, isLoading: false, isError: false, error: null })
+  })
+
   afterEach(() => {
+    vi.useRealTimers()
     vi.unstubAllGlobals()
   })
 
@@ -126,5 +107,64 @@ describe('RoutesPage', () => {
     // On mobile, the heading is inside the bottom sheet (hidden initially),
     // but the filter button is visible
     expect(screen.getByRole('button', { name: /Suche/ })).toBeTruthy()
+  })
+
+  it('shows the route search status in the results area after the filters', () => {
+    mockViewport(false)
+    routeApi.useListRoutes.mockReturnValue({ data: { items: [] }, isLoading: true, isError: false, error: null })
+    render(<RoutesPage />)
+
+    const sortLabel = screen.getByText('Sortieren nach:')
+    const searchStatus = screen.getByText('Suche...')
+
+    expect(sortLabel.compareDocumentPosition(searchStatus) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('lets mobile users open the results sheet while searching', () => {
+    mockViewport(true)
+    routeApi.useListRoutes.mockReturnValue({ data: { items: [] }, isLoading: true, isError: false, error: null })
+    render(<RoutesPage />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Suche...' }))
+
+    expect(screen.getByText('Suche...')).toBeTruthy()
+  })
+
+  it('passes route filters to the list query and debounces the name', () => {
+    vi.useFakeTimers()
+    mockViewport(false)
+    render(<RoutesPage />)
+
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Routenname' }), { target: { value: '  Alpen  ' } })
+    fireEvent.change(screen.getByLabelText('Von Distanz'), { target: { value: '12.5' } })
+    fireEvent.change(screen.getByLabelText('Bis Höhenmeter'), { target: { value: '800' } })
+    fireEvent.change(screen.getByLabelText('Typ'), { target: { value: 'Ride' } })
+    fireEvent.click(screen.getByText('Weitere Filter'))
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'planned' } })
+    fireEvent.change(screen.getByLabelText('Quelle'), { target: { value: 'manualImport' } })
+
+    expect(routeApi.useListRoutes.mock.lastCall?.[0]).toMatchObject({
+      name: undefined,
+      minDistance: undefined,
+      maxElevation: undefined,
+      activityTypes: undefined,
+      status: undefined,
+      source: undefined,
+    })
+
+    act(() => vi.advanceTimersByTime(300))
+
+    expect(routeApi.useListRoutes).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        name: 'Alpen',
+        minDistance: 12500,
+        maxElevation: 800,
+        activityTypes: 'Ride',
+        status: 'planned',
+        source: 'manualImport',
+      }),
+      expect.anything(),
+    )
+    expect(routeApi.useListRoutes.mock.lastCall?.[0]).not.toHaveProperty('ratingTag')
   })
 })

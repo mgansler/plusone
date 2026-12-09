@@ -7,6 +7,9 @@ module.exports = {
       target: './src/gen/client.ts',
       override: {
         enumGenerationType: 'enum',
+        query: {
+          isQuery: (_operation, verb) => verb === 'query',
+        },
         mutator: {
           path: './src/custom-axios.ts',
           name: 'customAxiosInstance',

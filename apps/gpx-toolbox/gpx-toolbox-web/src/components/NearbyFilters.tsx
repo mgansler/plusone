@@ -17,14 +17,12 @@ function formatRadius(km: number, t: (key: string) => string): string {
 type NearbyFiltersProps = {
   place: PlaceSearch
   area: SearchArea
-  /** Whether the route search is running */
-  searching: boolean
   /** Error message of the route search */
   error: string | null
 }
 
 /** Search form of the nearby routes: place, coordinates, GPS position and radius. Takes the width it is given. */
-export function NearbyFilters({ place, area, searching, error }: NearbyFiltersProps) {
+export function NearbyFilters({ place, area, error }: NearbyFiltersProps) {
   const { t } = useTranslation()
 
   // Find the closest matching index for the current radius
@@ -97,7 +95,6 @@ export function NearbyFilters({ place, area, searching, error }: NearbyFiltersPr
 
       {error && <div style={styles.error}>{error}</div>}
       {area.lat == null && <div style={styles.loading}>{t('nearby.locationLoading')}</div>}
-      {searching && <div style={styles.loading}>{t('nearby.searching')}</div>}
     </>
   )
 }
