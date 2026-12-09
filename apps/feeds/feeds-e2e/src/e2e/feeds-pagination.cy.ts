@@ -4,13 +4,14 @@ describe('feeds-web', () => {
   })
 
   it('should load pages of articles', () => {
-    cy.addFeedPaginationToDefaultUser()
-    cy.forceFetchFeeds()
-    cy.login()
+    cy.addFeedPaginationToDefaultUser().then((username) => {
+      cy.forceFetchFeeds()
+      cy.login(username)
 
-    cy.findByRole('button', { name: 'Feed Pagination' }).click()
-    cy.findAllByRole('article').should('have.length', 20)
-    cy.findByRole('button', { name: /more/i }).click()
-    cy.findAllByRole('article').should('have.length', 25)
+      cy.findByRole('button', { name: 'Feed Pagination' }).click()
+      cy.findAllByRole('article').should('have.length', 20)
+      cy.findByRole('button', { name: /more/i }).click()
+      cy.findAllByRole('article').should('have.length', 25)
+    })
   })
 })

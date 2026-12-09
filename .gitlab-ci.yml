@@ -240,6 +240,9 @@ package:
 .deploy:
   extends:
     - .yarn-cache
+  variables:
+    npm_config_nodedir: /usr/local
+    CYPRESS_INSTALL_BINARY: '0'
   needs:
     - package
   rules:

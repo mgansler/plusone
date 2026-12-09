@@ -1,0 +1,33 @@
+{
+  "name": "market-news-trader-web",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/market-news-trader/market-news-trader-web/src",
+  "projectType": "application",
+  "tags": [],
+  "targets": {
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/market-news-trader/market-news-trader-web",
+        "command": "eslint ."
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/market-news-trader/market-news-trader-web",
+        "command": "vitest run --config vite.config.mts"
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "tsc --noEmit -p apps/market-news-trader/market-news-trader-web/tsconfig.app.json",
+          "tsc --noEmit -p apps/market-news-trader/market-news-trader-web/tsconfig.spec.json"
+        ],
+        "parallel": false
+      }
+    }
+  }
+}

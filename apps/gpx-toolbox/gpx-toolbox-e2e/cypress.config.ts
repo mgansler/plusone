@@ -1,7 +1,7 @@
 import { nxE2EPreset } from '@nx/cypress/plugins/cypress-preset'
 import { defineConfig } from 'cypress'
 
-import { resetDatabase } from './src/support/database'
+import { DATABASE_URL, resetDatabase } from './src/support/database'
 import {
   GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET,
@@ -18,7 +18,8 @@ const GOOGLE_MOCK_PORT = 3435
 // Not as a prefix of the web server command, as @nx/cypress then no longer infers the task and disables parallelism.
 Object.assign(process.env, {
   PORT: `${PORT}`,
-  GPX_TOOLBOX_DATABASE_URL: 'file:./gpx-toolbox-e2e.db',
+  // The isolated database prepared by the setup-db target, instead of the dev database of the backend's .local.env
+  GPX_TOOLBOX_DATABASE_URL: DATABASE_URL,
   GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET,
   GOOGLE_REDIRECT_URI: `http://localhost:${PORT}/api/auth/google/callback`,

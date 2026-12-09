@@ -1,0 +1,1258 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "HealthController_getHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The service is running."
+          }
+        },
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/sources": {
+      "get": {
+        "operationId": "getSources",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SourceResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "sources"
+        ]
+      },
+      "post": {
+        "operationId": "createSource",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSourceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "sources"
+        ]
+      }
+    },
+    "/api/sources/{id}": {
+      "patch": {
+        "operationId": "updateSource",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSourceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "sources"
+        ]
+      },
+      "delete": {
+        "operationId": "deleteSource",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The source has been deleted."
+          },
+          "409": {
+            "description": "A source with stored articles cannot be deleted."
+          }
+        },
+        "summary": "",
+        "tags": [
+          "sources"
+        ]
+      }
+    },
+    "/api/watchlist": {
+      "get": {
+        "operationId": "getWatchlist",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WatchlistItemResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "watchlist"
+        ]
+      },
+      "post": {
+        "operationId": "addWatchlistItem",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWatchlistItemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchlistItemResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "watchlist"
+        ]
+      }
+    },
+    "/api/watchlist/{id}": {
+      "patch": {
+        "operationId": "updateWatchlistItem",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWatchlistItemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchlistItemResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "watchlist"
+        ]
+      },
+      "delete": {
+        "operationId": "removeWatchlistItem",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The watchlist item has been deleted."
+          }
+        },
+        "summary": "",
+        "tags": [
+          "watchlist"
+        ]
+      }
+    },
+    "/api/articles": {
+      "get": {
+        "operationId": "getArticles",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of articles (1–200).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ArticleResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "articles"
+        ]
+      }
+    },
+    "/api/ingestion/run": {
+      "post": {
+        "operationId": "runIngestion",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "RSS sources were checked; duplicate articles are ignored."
+          }
+        },
+        "summary": "",
+        "tags": [
+          "ingestion"
+        ]
+      }
+    },
+    "/api/analysis/run": {
+      "post": {
+        "operationId": "analyzePendingArticles",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "Pending and previously failed articles were analyzed."
+          }
+        },
+        "summary": "",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/analysis/{articleId}": {
+      "post": {
+        "operationId": "analyzeArticle",
+        "parameters": [
+          {
+            "name": "articleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "The article was sent to the configured local Ollama model."
+          }
+        },
+        "summary": "",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/recommendations": {
+      "get": {
+        "operationId": "getRecommendations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecommendationResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "recommendations"
+        ]
+      }
+    },
+    "/api/recommendations/events": {
+      "get": {
+        "operationId": "getEventGroups",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EventGroupResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "recommendations"
+        ]
+      }
+    },
+    "/api/recommendations/process-pending": {
+      "post": {
+        "operationId": "processPendingPaperTrades",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "Unfilled recommendations were rechecked for paper execution."
+          }
+        },
+        "summary": "",
+        "tags": [
+          "recommendations"
+        ]
+      }
+    },
+    "/api/recommendations/recheck-historical-signals": {
+      "post": {
+        "operationId": "recheckHistoricalSignals",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "Completed historical analyses were checked against the current watchlist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoricalSignalRecheckResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "recommendations"
+        ]
+      }
+    },
+    "/api/portfolio/history": {
+      "get": {
+        "operationId": "getPaperPortfolioHistory",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaperPortfolioHistoryResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "paper trading"
+        ]
+      }
+    },
+    "/api/portfolio": {
+      "get": {
+        "operationId": "getPaperPortfolio",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaperPortfolioResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "paper trading"
+        ]
+      }
+    },
+    "/api/portfolio/trades": {
+      "get": {
+        "operationId": "getPaperTrades",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PaperTradeResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "paper trading"
+        ]
+      }
+    },
+    "/api/market-data/quote/{symbol}": {
+      "get": {
+        "operationId": "getMarketQuote",
+        "parameters": [
+          {
+            "name": "symbol",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketQuoteResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "market data"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Market News Trader API",
+    "description": "",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "schemas": {
+      "SourceResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "feedUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "lastFetchedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "feedUrl",
+          "enabled",
+          "lastFetchedAt",
+          "createdAt"
+        ]
+      },
+      "CreateSourceDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "feedUrl": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "name",
+          "feedUrl"
+        ]
+      },
+      "UpdateSourceDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "feedUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "WatchlistItemResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "companyName": {
+            "type": "string",
+            "nullable": true
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "symbol",
+          "companyName",
+          "enabled",
+          "createdAt"
+        ]
+      },
+      "CreateWatchlistItemDto": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "US-listed ticker symbol, for example AAPL."
+          },
+          "companyName": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "symbol"
+        ]
+      },
+      "UpdateWatchlistItemDto": {
+        "type": "object",
+        "properties": {
+          "companyName": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ArticleSignalResponseDto": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "companyName": {
+            "type": "string",
+            "nullable": true
+          },
+          "sentiment": {
+            "type": "string",
+            "enum": [
+              "BULLISH",
+              "BEARISH",
+              "NEUTRAL"
+            ]
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "recommendation": {
+            "type": "string",
+            "enum": [
+              "BUY",
+              "SELL"
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "symbol",
+          "companyName",
+          "sentiment",
+          "confidence",
+          "rationale",
+          "recommendation"
+        ]
+      },
+      "ArticleAnalysisResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "COMPLETED",
+              "FAILED"
+            ]
+          },
+          "event": {
+            "type": "string",
+            "nullable": true
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          },
+          "signals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArticleSignalResponseDto"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "event",
+          "summary",
+          "error",
+          "signals"
+        ]
+      },
+      "ArticleResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "fetchedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sourceName": {
+            "type": "string"
+          },
+          "analysis": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ArticleAnalysisResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "url",
+          "publishedAt",
+          "fetchedAt",
+          "sourceName",
+          "analysis"
+        ]
+      },
+      "EventSourceDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "sourceName": {
+            "type": "string"
+          },
+          "sentiment": {
+            "type": "string",
+            "enum": [
+              "BULLISH",
+              "BEARISH",
+              "NEUTRAL"
+            ]
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "title",
+          "url",
+          "sourceName",
+          "sentiment",
+          "confidence"
+        ]
+      },
+      "PaperTradeResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "BUY",
+              "SELL"
+            ]
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "unitPrice": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD"
+            ]
+          },
+          "tradedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "symbol",
+          "side",
+          "quantity",
+          "unitPrice",
+          "total",
+          "currency",
+          "tradedAt"
+        ]
+      },
+      "RecommendationResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "companyName": {
+            "type": "string",
+            "nullable": true
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "BUY",
+              "SELL"
+            ]
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "reason": {
+            "type": "string"
+          },
+          "articleTitle": {
+            "type": "string"
+          },
+          "articleUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "event": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceCount": {
+            "type": "number",
+            "minimum": 0
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventSourceDto"
+            }
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "paperTrade": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaperTradeResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "symbol",
+          "companyName",
+          "action",
+          "confidence",
+          "reason",
+          "articleTitle",
+          "articleUrl",
+          "event",
+          "sourceCount",
+          "sources",
+          "createdAt",
+          "paperTrade"
+        ]
+      },
+      "EventGroupResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "event": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFLICTED"
+            ]
+          },
+          "sourceCount": {
+            "type": "number",
+            "minimum": 0
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventSourceDto"
+            }
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "symbol",
+          "event",
+          "status",
+          "sourceCount",
+          "sources",
+          "expiresAt"
+        ]
+      },
+      "HistoricalSignalRecheckResponseDto": {
+        "type": "object",
+        "properties": {
+          "analysesChecked": {
+            "type": "number",
+            "minimum": 0
+          },
+          "signalsChecked": {
+            "type": "number",
+            "minimum": 0
+          },
+          "eligibleSignals": {
+            "type": "number",
+            "minimum": 0
+          },
+          "failedAnalyses": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "analysesChecked",
+          "signalsChecked",
+          "eligibleSignals",
+          "failedAnalyses"
+        ]
+      },
+      "PaperPositionHistoryPointDto": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "marketValue": {
+            "type": "number"
+          },
+          "profitLoss": {
+            "type": "number"
+          },
+          "profitLossPercent": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "symbol",
+          "quantity",
+          "marketValue",
+          "profitLoss",
+          "profitLossPercent"
+        ]
+      },
+      "PaperPortfolioHistoryPointDto": {
+        "type": "object",
+        "properties": {
+          "capturedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "cash": {
+            "type": "number"
+          },
+          "totalValue": {
+            "type": "number"
+          },
+          "profitLoss": {
+            "type": "number"
+          },
+          "profitLossPercent": {
+            "type": "number"
+          },
+          "positions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaperPositionHistoryPointDto"
+            }
+          }
+        },
+        "required": [
+          "capturedAt",
+          "cash",
+          "totalValue",
+          "profitLoss",
+          "profitLossPercent",
+          "positions"
+        ]
+      },
+      "PaperPortfolioHistoryResponseDto": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD"
+            ]
+          },
+          "snapshots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaperPortfolioHistoryPointDto"
+            }
+          }
+        },
+        "required": [
+          "currency",
+          "snapshots"
+        ]
+      },
+      "PaperPositionResponseDto": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "averagePrice": {
+            "type": "number"
+          },
+          "currentPrice": {
+            "type": "number",
+            "nullable": true
+          },
+          "marketValue": {
+            "type": "number"
+          },
+          "realizedGain": {
+            "type": "number"
+          },
+          "realizedGainPercent": {
+            "type": "number"
+          },
+          "unrealizedGain": {
+            "type": "number",
+            "nullable": true
+          },
+          "unrealizedGainPercent": {
+            "type": "number",
+            "nullable": true
+          },
+          "totalGain": {
+            "type": "number",
+            "nullable": true
+          },
+          "totalGainPercent": {
+            "type": "number",
+            "nullable": true
+          },
+          "quoteObservedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "symbol",
+          "quantity",
+          "averagePrice",
+          "currentPrice",
+          "marketValue",
+          "realizedGain",
+          "realizedGainPercent",
+          "unrealizedGain",
+          "unrealizedGainPercent",
+          "totalGain",
+          "totalGainPercent",
+          "quoteObservedAt"
+        ]
+      },
+      "PaperPortfolioResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD"
+            ]
+          },
+          "initialBalance": {
+            "type": "number"
+          },
+          "cash": {
+            "type": "number"
+          },
+          "totalValue": {
+            "type": "number"
+          },
+          "profitLoss": {
+            "type": "number"
+          },
+          "profitLossPercent": {
+            "type": "number"
+          },
+          "hasCurrentQuotes": {
+            "type": "boolean"
+          },
+          "positions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaperPositionResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "currency",
+          "initialBalance",
+          "cash",
+          "totalValue",
+          "profitLoss",
+          "profitLossPercent",
+          "hasCurrentQuotes",
+          "positions"
+        ]
+      },
+      "MarketQuoteResponseDto": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number",
+            "description": "Quote price in USD."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD"
+            ]
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Timestamp supplied by the market data provider."
+          }
+        },
+        "required": [
+          "symbol",
+          "price",
+          "currency",
+          "observedAt"
+        ]
+      }
+    }
+  }
+}

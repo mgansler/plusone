@@ -1,6 +1,6 @@
 module.exports = {
   api: {
-    input: { target: '../../../apps/elgato/elgato-backend/elgato-internal.json' },
+    input: { target: './openapi.json' },
     output: {
       httpClient: 'axios',
       client: 'react-query',
@@ -18,7 +18,7 @@ module.exports = {
     },
   },
   zod: {
-    input: { target: '../../../apps/elgato/elgato-backend/elgato-internal.json' },
+    input: { target: './openapi.json' },
     output: {
       client: 'zod',
       target: './src/gen/zod.ts',

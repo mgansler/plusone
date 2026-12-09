@@ -1,0 +1,47 @@
+{
+  "name": "market-news-trader-persistence",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/market-news-trader/persistence/src",
+  "projectType": "library",
+  "tags": [],
+  "implicitDependencies": ["plugins-nx-prisma"],
+  "targets": {
+    "prisma-validate": {
+      "executor": "@mgansler/nx-prisma:validate"
+    },
+    "prisma-format": {
+      "executor": "@mgansler/nx-prisma:format"
+    },
+    "prisma-generate": {
+      "executor": "@mgansler/nx-prisma:generate"
+    },
+    "prisma-deploy": {
+      "executor": "@mgansler/nx-prisma:deploy"
+    },
+    "prisma-migrate": {
+      "executor": "@mgansler/nx-prisma:migrate"
+    },
+    "prisma-push": {
+      "executor": "@mgansler/nx-prisma:push",
+      "dependsOn": [{ "target": "prisma-generate" }]
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "libs/market-news-trader/persistence",
+        "command": "eslint ."
+      }
+    },
+    "typecheck": {
+      "dependsOn": [
+        {
+          "target": "prisma-generate"
+        }
+      ],
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --noEmit -p libs/market-news-trader/persistence/tsconfig.lib.json"
+      }
+    }
+  }
+}

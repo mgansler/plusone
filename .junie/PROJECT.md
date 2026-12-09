@@ -311,6 +311,7 @@ Cypress Component Testing für Frontend-Komponenten (`*.cy.tsx`).
 - ESLint mit project-local configs (`eslint.config.js`)
 - Prettier für Formatierung (via `nx format`)
 - Lint-staged mit Husky für Pre-Commit-Checks
+- Generierte Artefakte (z. B. OpenAPI-Spezifikationen und Orval-Clients) unverändert aus dem Generator übernehmen; nicht manuell bearbeiten oder formatieren. Bei Änderungen am API-Vertrag neu generieren und die Dateien in der exakten Generator-Ausgabe committen.
 
 ### 8.2 Namenskonventionen
 
@@ -335,6 +336,10 @@ Cypress Component Testing für Frontend-Komponenten (`*.cy.tsx`).
 ### 8.5 Commit-Nachrichten
 
 - Commit-Nachrichten sind immer auf Englisch zu verfassen, unabhängig von der Sprache der Unterhaltung.
+
+### 8.6 Merge-Request-Beschreibungen
+
+- Merge-Request-Beschreibungen sind immer auf Englisch zu verfassen, unabhängig von der Sprache der Unterhaltung.
 
 ## 9. Wichtige Nx-Commands
 

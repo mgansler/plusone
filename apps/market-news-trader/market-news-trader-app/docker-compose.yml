@@ -1,0 +1,26 @@
+services:
+  app:
+    image: ${DOCKER_IMAGE_NAME:-market-news-trader-app}
+    restart: on-failure
+    environment:
+      - TZ=Europe/Berlin
+      - MARKET_NEWS_TRADER_DATABASE_URL=file:/usr/market-news-trader/sqlite/market-news-trader.db
+      - MARKET_NEWS_TRADER_FILE_LOGGER_ENABLED=false
+      - PORT=3105
+      - OLLAMA_BASE_URL=${MARKET_NEWS_TRADER_OLLAMA_HOST:?Set MARKET_NEWS_TRADER_OLLAMA_HOST to a reachable Ollama URL}
+      - OLLAMA_MODEL=${MARKET_NEWS_TRADER_OLLAMA_MODEL}
+      - FINNHUB_API_KEY=${MARKET_NEWS_TRADER_FINNHUB_API_KEY}
+      - MARKET_NEWS_TRADER_ADMIN_PASSWORD=${MARKET_NEWS_TRADER_ADMIN_PASSWORD:?Set a non-empty admin password}
+    ports:
+      - '${MARKET_NEWS_TRADER_BIND_ADDRESS:?Set MARKET_NEWS_TRADER_BIND_ADDRESS to the server LAN IPv4}:3105:3105'
+    volumes:
+      - sqlite:/usr/market-news-trader/sqlite/
+    logging:
+      driver: local
+      options:
+        max-size: '10m'
+        max-file: '3'
+
+volumes:
+  sqlite:
+    driver: local

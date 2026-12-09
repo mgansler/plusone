@@ -21,15 +21,15 @@ export function setupApiSpec(app: INestApplication, writeApi = false): OpenAPIOb
   SwaggerModule.setup(GLOBAL_PREFIX + '/public', app, publicDocument)
 
   if (writeApi) {
-    writeApiSpec(internalDocument, 'elgato-internal.json')
-    writeApiSpec(publicDocument, 'elgato-public.json')
+    writeApiSpec(internalDocument, 'libs/elgato/api-client/openapi.json')
+    writeApiSpec(publicDocument, 'apps/elgato/elgato-backend/elgato-public.json')
   }
 
   return internalDocument
 }
 
-function writeApiSpec(document: OpenAPIObject, filename: string) {
-  const outputPath = resolve(process.cwd(), 'apps/elgato/elgato-backend', filename)
+function writeApiSpec(document: OpenAPIObject, filePath: string) {
+  const outputPath = resolve(process.cwd(), filePath)
   writeFileSync(outputPath, JSON.stringify(document, undefined, 2), { encoding: 'utf-8' })
-  Logger.log(`OpenAPI spec '${filename}' has been written.`)
+  Logger.log(`OpenAPI spec '${filePath}' has been written.`)
 }

@@ -12,10 +12,10 @@
         {
           "externalDependencies": ["orval"]
         },
-        "{projectRoot}/orval.config.ts",
+        "{projectRoot}/orval.config.cjs",
         "{projectRoot}/src/**/*",
         "!{projectRoot}/src/gen/*",
-        "{workspaceRoot}/apps/stgtrails/stgtrails-backend/stgtrails-internal.json"
+        "{projectRoot}/openapi.json"
       ],
       "outputs": ["{projectRoot}/src/gen/*"],
       "options": {

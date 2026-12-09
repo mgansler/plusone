@@ -18,7 +18,7 @@ export function setupApi(app: INestApplication): OpenAPIObject {
 }
 
 export function writeApiSpec(document: OpenAPIObject) {
-  const outputPath = resolve(process.cwd(), 'apps/stgtrails/stgtrails-backend', 'stgtrails-internal.json')
+  const outputPath = resolve(process.cwd(), 'libs/stgtrails/api-client/openapi.json')
   writeFileSync(outputPath, JSON.stringify(document, undefined, 2), { encoding: 'utf-8' })
   Logger.log('OpenAPI spec has been written.')
 }

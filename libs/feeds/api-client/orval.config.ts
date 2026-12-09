@@ -1,6 +1,6 @@
 module.exports = {
   api: {
-    input: { target: '../../../apps/feeds/feeds-backend/feeds-internal.json' },
+    input: { target: './openapi.json' },
     output: {
       httpClient: 'axios',
       client: 'react-query',
@@ -22,7 +22,7 @@ module.exports = {
     },
   },
   zod: {
-    input: { target: '../../../apps/feeds/feeds-backend/feeds-internal.json' },
+    input: { target: './openapi.json' },
     output: {
       client: 'zod',
       target: './src/gen/zod.ts',

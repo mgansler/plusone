@@ -54,29 +54,30 @@ describe('feeds', () => {
   })
 
   it('should handle failing to add an existing feed', () => {
-    cy.addFeedExistingToDefaultUser()
-    cy.login()
+    cy.addFeedExistingToDefaultUser().then((username) => {
+      cy.login(username)
 
-    cy.findByRole('link', { name: 'add feed' }).click()
+      cy.findByRole('link', { name: 'add feed' }).click()
 
-    cy.findByRole('textbox', { name: 'url' }).type('http://localhost:3334/feeds/existing.html')
-    cy.findByRole('textbox', { name: 'title' }).type('Feed Existing')
-    cy.findByRole('textbox', { name: 'feed-url' }).type('http://localhost:3334/feeds/existing.xml')
-    cy.findByRole('button', { name: 'save' }).click()
+      cy.findByRole('textbox', { name: 'url' }).type('http://localhost:3334/feeds/existing.html')
+      cy.findByRole('textbox', { name: 'title' }).type('Feed Existing')
+      cy.findByRole('textbox', { name: 'feed-url' }).type('http://localhost:3334/feeds/existing.xml')
+      cy.findByRole('button', { name: 'save' }).click()
 
-    cy.on('uncaught:exception', (err) => {
-      if (err.message.includes('You are already subscribed to this feed')) {
-        return false
-      }
+      cy.on('uncaught:exception', (err) => {
+        if (err.message.includes('You are already subscribed to this feed')) {
+          return false
+        }
+      })
+      cy.findByText('Could not add feed: You are already subscribed to this feed', { timeout: 10_000 }).should(
+        'be.visible',
+      )
+      // Force click because in development mode there will be an overlay even though there is an error boundary
+      cy.findByRole('button', { name: 'reset' }).click({ force: true })
+      cy.findByRole('textbox', { name: 'url' }).should('have.value', '')
+      cy.findByRole('textbox', { name: 'title' }).should('have.value', '')
+      cy.findByRole('textbox', { name: 'feed-url' }).should('have.value', '')
     })
-    cy.findByText('Could not add feed: You are already subscribed to this feed', { timeout: 10_000 }).should(
-      'be.visible',
-    )
-    // Force click because in development mode there will be an overlay even though there is an error boundary
-    cy.findByRole('button', { name: 'reset' }).click({ force: true })
-    cy.findByRole('textbox', { name: 'url' }).should('have.value', '')
-    cy.findByRole('textbox', { name: 'title' }).should('have.value', '')
-    cy.findByRole('textbox', { name: 'feed-url' }).should('have.value', '')
   })
 
   it('should import multiple feeds', () => {

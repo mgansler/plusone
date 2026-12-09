@@ -8,6 +8,12 @@
 
 A RSS feed reader.
 
+### Market News Trader
+
+An independent local-news analysis dashboard with rule-based recommendations and paper-trading simulation. It has no broker connection and does not place real orders.
+
+See [the Market News Trader README](apps/market-news-trader/README.md) for setup, configuration, and usage instructions.
+
 ### Stgtrails
 
 Trail condition forecasting app for Mountain Bike trails.
@@ -38,4 +44,5 @@ on [npmjs.com](https://www.npmjs.com/package/@mgansler/cypress-graphql).
 | elgato                 | [4101](http://localhost:4101) | 3101    |                        |
 | feeds                  | [4102](http://localhost:4102) | 3333    | 3334 (Dumm RSS Server) |
 | github-pipeline-status | [4103](http://localhost:4103) |         |                        |
+| market-news-trader     | [4210](http://127.0.0.1:4210) | 3105    | SQLite file            |
 | stgtrails              | [4104](http://localhost:4104) | 3104    |                        |

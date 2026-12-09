@@ -20,22 +20,22 @@ export class RequestLoggerMiddleware implements NestMiddleware {
     res.setHeader(CORRELATION_ID_HEADER, correlationId)
 
     res.on('close', () => {
-      const duration = performance.now() - start
+      const duration = `${(performance.now() - start).toFixed(3)}ms`
       const path = req.originalUrl.replace('/api', '')
 
       // Log at different levels based on status code
       if (res.statusCode >= 500) {
-        this.logger.error(`${req.method} ${res.statusCode} ${path} ${duration.toFixed(0)}ms`, {
+        this.logger.error(`${req.method} ${res.statusCode} ${path}`, {
           correlationId,
           duration,
         })
       } else if (res.statusCode >= 400) {
-        this.logger.warn(`${req.method} ${res.statusCode} ${path} ${duration.toFixed(0)}ms`, {
+        this.logger.warn(`${req.method} ${res.statusCode} ${path}`, {
           correlationId,
           duration,
         })
       } else {
-        this.logger.log(`${req.method} ${res.statusCode} ${path} ${duration.toFixed(0)}ms`, {
+        this.logger.log(`${req.method} ${res.statusCode} ${path}`, {
           correlationId,
           duration,
         })

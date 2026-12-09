@@ -1,0 +1,205 @@
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider   = "prisma-client"
+  output     = "src/lib/client"
+  engineType = "client"
+}
+
+enum AnalysisStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+enum SignalSentiment {
+  BULLISH
+  BEARISH
+  NEUTRAL
+}
+
+enum RecommendationAction {
+  BUY
+  SELL
+}
+
+enum EventGroupStatus {
+  PENDING
+  CONFIRMED
+  EXPIRED
+  CONFLICTED
+}
+
+enum TradeSide {
+  BUY
+  SELL
+}
+
+model FeedSource {
+  id            String    @id @default(uuid(7))
+  name          String
+  feedUrl       String    @unique
+  enabled       Boolean   @default(true)
+  lastFetchedAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  articles      Article[]
+}
+
+model Article {
+  id           String     @id @default(uuid(7))
+  feedSourceId String
+  externalId   String
+  title        String
+  description  String?
+  url          String
+  publishedAt  DateTime?
+  fetchedAt    DateTime   @default(now())
+  feedSource   FeedSource @relation(fields: [feedSourceId], references: [id], onDelete: Cascade)
+  analysis     Analysis?
+
+  @@unique([feedSourceId, externalId])
+  @@index([publishedAt])
+}
+
+model WatchlistItem {
+  id          String   @id @default(uuid(7))
+  symbol      String   @unique
+  companyName String?
+  enabled     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Analysis {
+  id          String           @id @default(uuid(7))
+  articleId   String           @unique
+  status      AnalysisStatus   @default(PENDING)
+  event       String?
+  summary     String?
+  error       String?
+  createdAt   DateTime         @default(now())
+  completedAt DateTime?
+  article     Article          @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  signals     AnalysisSignal[]
+}
+
+model AnalysisSignal {
+  id             String          @id @default(uuid(7))
+  analysisId     String
+  eventGroupId   String?
+  symbol         String
+  sentiment      SignalSentiment
+  confidence     Float
+  rationale      String
+  analysis       Analysis        @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  eventGroup     EventGroup?     @relation(fields: [eventGroupId], references: [id], onDelete: SetNull)
+  recommendation Recommendation?
+
+  @@unique([analysisId, symbol])
+  @@index([symbol])
+  @@index([eventGroupId])
+}
+
+model EventGroup {
+  id             String           @id @default(uuid(7))
+  symbol         String
+  event          String
+  status         EventGroupStatus @default(PENDING)
+  expiresAt      DateTime
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  signals        AnalysisSignal[]
+  recommendation Recommendation?
+
+  @@index([symbol, createdAt])
+  @@index([status, expiresAt])
+}
+
+model Recommendation {
+  id           String               @id @default(uuid(7))
+  signalId     String               @unique
+  eventGroupId String?              @unique
+  action       RecommendationAction
+  reason       String
+  createdAt    DateTime             @default(now())
+  signal       AnalysisSignal       @relation(fields: [signalId], references: [id], onDelete: Restrict)
+  eventGroup   EventGroup?          @relation(fields: [eventGroupId], references: [id], onDelete: Restrict)
+  paperTrade   PaperTrade?
+}
+
+model PaperPortfolio {
+  id             String                   @id @default("paper")
+  currency       String                   @default("USD")
+  initialBalance Decimal
+  cash           Decimal
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+  positions      PaperPosition[]
+  trades         PaperTrade[]
+  snapshots      PaperPortfolioSnapshot[]
+}
+
+model PaperPosition {
+  id           String         @id @default(uuid(7))
+  portfolioId  String
+  symbol       String
+  quantity     Decimal        @default(0)
+  averagePrice Decimal        @default(0)
+  updatedAt    DateTime       @updatedAt
+  portfolio    PaperPortfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+
+  @@unique([portfolioId, symbol])
+}
+
+model PaperTrade {
+  id               String         @id @default(uuid(7))
+  portfolioId      String
+  recommendationId String         @unique
+  symbol           String
+  side             TradeSide
+  quantity         Decimal
+  unitPrice        Decimal
+  total            Decimal
+  currency         String         @default("USD")
+  tradedAt         DateTime       @default(now())
+  portfolio        PaperPortfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  recommendation   Recommendation @relation(fields: [recommendationId], references: [id], onDelete: Restrict)
+
+  @@index([symbol, tradedAt])
+}
+
+model PaperPortfolioSnapshot {
+  id          String                  @id @default(uuid(7))
+  portfolioId String
+  capturedAt  DateTime                @default(now())
+  cash        Decimal
+  totalValue  Decimal
+  portfolio   PaperPortfolio          @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  positions   PaperPositionSnapshot[]
+
+  @@index([portfolioId, capturedAt])
+}
+
+model PaperPositionSnapshot {
+  id          String                 @id @default(uuid(7))
+  snapshotId  String
+  symbol      String
+  quantity    Decimal
+  marketValue Decimal
+  profitLoss  Decimal
+  snapshot    PaperPortfolioSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+
+  @@unique([snapshotId, symbol])
+  @@index([symbol])
+}
+
+model MarketQuote {
+  symbol    String   @id
+  price     Decimal
+  currency  String   @default("USD")
+  source    String   @default("finnhub")
+  fetchedAt DateTime
+}

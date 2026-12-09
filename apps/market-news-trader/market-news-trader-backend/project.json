@@ -1,0 +1,111 @@
+{
+  "name": "market-news-trader-backend",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/market-news-trader/market-news-trader-backend/src",
+  "projectType": "application",
+  "tags": [],
+  "implicitDependencies": ["market-news-trader-persistence", "market-news-trader-web"],
+  "targets": {
+    "build": {
+      "defaultConfiguration": "production",
+      "dependsOn": [
+        {
+          "target": "prisma-generate",
+          "projects": ["market-news-trader-persistence"]
+        }
+      ],
+      "configurations": {
+        "api-spec": {},
+        "development": {},
+        "production": {}
+      }
+    },
+    "complete-lockfile": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": ["build"],
+      "options": {
+        "command": "sh tools/scripts/prepare-deployment-lockfile.sh dist/apps/market-news-trader/market-news-trader-backend"
+      }
+    },
+    "serve": {
+      "executor": "@nx/js:node",
+      "continuous": true,
+      "defaultConfiguration": "development",
+      "dependsOn": [
+        {
+          "target": "prisma-generate",
+          "projects": ["market-news-trader-persistence"]
+        },
+        {
+          "target": "prisma-deploy",
+          "projects": ["market-news-trader-persistence"]
+        }
+      ],
+      "options": {
+        "buildTarget": "market-news-trader-backend:build"
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "market-news-trader-backend:build:development"
+        },
+        "production": {
+          "buildTarget": "market-news-trader-backend:build:production"
+        }
+      }
+    },
+    "generate-api-spec": {
+      "executor": "@nx/js:node",
+      "dependsOn": [
+        {
+          "target": "prisma-generate",
+          "projects": ["market-news-trader-persistence"]
+        },
+        {
+          "target": "prisma-deploy",
+          "projects": ["market-news-trader-persistence"]
+        }
+      ],
+      "options": {
+        "buildTarget": "market-news-trader-backend:build:api-spec",
+        "watch": false
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/market-news-trader/market-news-trader-backend",
+        "command": "eslint ."
+      }
+    },
+    "test": {
+      "dependsOn": [
+        {
+          "target": "prisma-generate",
+          "projects": ["market-news-trader-persistence"]
+        }
+      ],
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/market-news-trader/market-news-trader-backend",
+        "command": "vitest run --config vite.config.mts"
+      }
+    },
+    "typecheck": {
+      "dependsOn": [
+        {
+          "target": "prisma-generate",
+          "projects": ["market-news-trader-persistence"]
+        }
+      ],
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "tsc --noEmit -p apps/market-news-trader/market-news-trader-backend/tsconfig.app.json",
+          "tsc --noEmit -p apps/market-news-trader/market-news-trader-backend/tsconfig.spec.json"
+        ],
+        "parallel": false
+      }
+    }
+  }
+}

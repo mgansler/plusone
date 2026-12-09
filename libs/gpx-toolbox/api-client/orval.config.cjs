@@ -1,6 +1,6 @@
 module.exports = {
   api: {
-    input: { target: '../../../apps/gpx-toolbox/gpx-toolbox-backend/gpx-toolbox-internal.json' },
+    input: { target: './openapi.json' },
     output: {
       httpClient: 'axios',
       client: 'react-query',

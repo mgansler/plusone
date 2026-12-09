@@ -1,6 +1,6 @@
 module.exports = {
   api: {
-    input: { target: '../../../apps/trailcare/trailcare-backend/trailcare-internal.json' },
+    input: { target: './openapi.json' },
     output: {
       httpClient: 'axios',
       client: 'react-query',

@@ -32,7 +32,10 @@
     "prisma-seed": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "yarn ts-node libs/stgtrails/persistence/src/seed.ts"
+        "env": {
+          "TS_NODE_PROJECT": "libs/stgtrails/persistence/tsconfig.lib.json"
+        },
+        "command": "yarn ts-node -r tsconfig-paths/register libs/stgtrails/persistence/src/seed.ts"
       }
     },
     "lint": {

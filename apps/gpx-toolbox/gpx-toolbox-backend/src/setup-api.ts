@@ -94,7 +94,7 @@ export function setupApi(app: INestApplication): OpenAPIObject {
 }
 
 export function writeApiSpec(document: OpenAPIObject) {
-  const outputPath = resolve(process.cwd(), 'apps/gpx-toolbox/gpx-toolbox-backend', 'gpx-toolbox-internal.json')
+  const outputPath = resolve(process.cwd(), 'libs/gpx-toolbox/api-client/openapi.json')
   writeFileSync(outputPath, JSON.stringify(document, undefined, 2), { encoding: 'utf-8' })
   Logger.log('OpenAPI spec has been written.')
 }

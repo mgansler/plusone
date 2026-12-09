@@ -15,7 +15,7 @@
         "{projectRoot}/orval.config.ts",
         "{projectRoot}/src/**/*",
         "!{projectRoot}/src/gen/*",
-        "{workspaceRoot}/apps/feeds/feeds-backend/feeds-internal.json"
+        "{projectRoot}/openapi.json"
       ],
       "outputs": ["{projectRoot}/src/gen/*"],
       "options": {

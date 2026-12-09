@@ -1,0 +1,30 @@
+{
+  "name": "rss",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/rss/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "libs/rss",
+        "command": "eslint ."
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "libs/rss",
+        "command": "vitest run --config vite.config.mts"
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": ["tsc --noEmit -p libs/rss/tsconfig.lib.json", "tsc --noEmit -p libs/rss/tsconfig.spec.json"],
+        "parallel": false
+      }
+    }
+  }
+}

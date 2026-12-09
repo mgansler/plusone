@@ -1,0 +1,51 @@
+{
+  "name": "market-news-trader-app",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/market-news-trader/market-news-trader-app",
+  "projectType": "application",
+  "targets": {
+    "package": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "docker buildx build --file apps/market-news-trader/market-news-trader-app/Dockerfile --tag ${DOCKER_IMAGE_NAME} ."
+      },
+      "configurations": {
+        "ci": {
+          "command": "docker buildx build --file apps/market-news-trader/market-news-trader-app/Dockerfile --tag ${CI_REGISTRY_IMAGE}/market-news-trader-app/${CI_COMMIT_REF_SLUG} --push ."
+        },
+        "macos": {
+          "command": "docker buildx build --file apps/market-news-trader/market-news-trader-app/Dockerfile --tag market-news-trader-app --platform linux/arm64/v8 ."
+        }
+      },
+      "dependsOn": [
+        {
+          "target": "build",
+          "dependencies": true
+        },
+        {
+          "target": "complete-lockfile",
+          "dependencies": true
+        }
+      ]
+    },
+    "deploy": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "docker compose -f apps/market-news-trader/market-news-trader-app/docker-compose.yml up -d --remove-orphans"
+        ],
+        "parallel": false
+      },
+      "configurations": {
+        "ci": {
+          "commands": [
+            "DOCKER_IMAGE_NAME=${CI_REGISTRY_IMAGE}/market-news-trader-app/${CI_COMMIT_REF_SLUG} docker compose -f apps/market-news-trader/market-news-trader-app/docker-compose.yml pull",
+            "DOCKER_IMAGE_NAME=${CI_REGISTRY_IMAGE}/market-news-trader-app/${CI_COMMIT_REF_SLUG} docker compose -f apps/market-news-trader/market-news-trader-app/docker-compose.yml up -d --remove-orphans"
+          ]
+        }
+      }
+    }
+  },
+  "tags": ["nas"],
+  "implicitDependencies": ["market-news-trader-backend", "market-news-trader-web"]
+}

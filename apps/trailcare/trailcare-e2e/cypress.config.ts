@@ -7,6 +7,10 @@ const crewPassword = 'e2e-crew'
 // which would run the tests against the dev database and its passwords.
 const port = 3205
 
+// The isolated database prepared by the setup-db target, instead of the dev database of the backend's .local.env.
+// Relative to the persistence lib, as Prisma resolves it relative to its prisma.config.ts.
+process.env.TRAILCARE_DATABASE_URL = 'file:./trailcare-e2e.db'
+
 // Set explicitly, as protected CI/CD variables on main would otherwise take precedence over .local.env.
 // Not as a prefix of the web server command, as @nx/cypress then no longer infers the task and disables parallelism.
 process.env.TRAILCARE_ADMIN_PASSWORD = adminPassword

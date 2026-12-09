@@ -1,0 +1,43 @@
+{
+  "name": "market-news-trader-api-client",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/market-news-trader/api-client/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "generate-api-client": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "dependsOn": [
+        {
+          "target": "generate-api-spec",
+          "projects": ["market-news-trader-backend"]
+        }
+      ],
+      "inputs": [
+        { "externalDependencies": ["orval"] },
+        "{projectRoot}/orval.config.ts",
+        "{projectRoot}/src/custom-axios.ts",
+        "{projectRoot}/openapi.json"
+      ],
+      "outputs": ["{projectRoot}/src/generated/*"],
+      "options": {
+        "command": "yarn orval --config libs/market-news-trader/api-client/orval.config.ts"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "libs/market-news-trader/api-client",
+        "command": "eslint ."
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": ["tsc --noEmit -p libs/market-news-trader/api-client/tsconfig.lib.json"],
+        "parallel": false
+      }
+    }
+  }
+}
