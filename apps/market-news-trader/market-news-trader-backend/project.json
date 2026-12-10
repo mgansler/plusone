@@ -10,6 +10,10 @@
       "defaultConfiguration": "production",
       "dependsOn": [
         {
+          "target": "build",
+          "projects": ["market-news-trader-web"]
+        },
+        {
           "target": "prisma-generate",
           "projects": ["market-news-trader-persistence"]
         }
