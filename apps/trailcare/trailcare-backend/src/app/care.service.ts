@@ -33,33 +33,109 @@ export class CareService {
   }
 
   async listAllEntries(cursor?: number): Promise<PaginatedAdminCareEntriesDto> {
-    if (cursor !== undefined && cursor < 1) {
-      throw new BadRequestException('Der Cursor muss eine positive ID sein')
+    if (cursor === 0) {
+      throw new BadRequestException('Der Cursor muss eine positive oder negative ID sein')
     }
 
     const pageSize = this.config.get(TRAILCARE_ADMIN_ACTIVITY_PAGE_SIZE)
-    const [totalCount, entries] = await this.prisma.$transaction([
+    const isReportCursor = cursor !== undefined && cursor < 0
+    const cursorId = cursor === undefined ? undefined : Math.abs(cursor)
+    const anchor =
+      cursorId === undefined
+        ? undefined
+        : isReportCursor
+          ? await this.prisma.trailReport.findUnique({
+              where: { id: cursorId },
+              select: { id: true, performedAt: true },
+            })
+          : await this.prisma.careEntry.findUnique({
+              where: { id: cursorId },
+              select: { id: true, performedAt: true },
+            })
+    if (cursor !== undefined && !anchor) {
+      throw new BadRequestException('Der Cursor verweist auf keinen Logeintrag')
+    }
+
+    const careEntryWhere = !anchor
+      ? { reportId: null }
+      : {
+          reportId: null,
+          OR: [
+            { performedAt: { lt: anchor.performedAt } },
+            ...(isReportCursor
+              ? [{ performedAt: anchor.performedAt }]
+              : [{ performedAt: anchor.performedAt, id: { lt: anchor.id } }]),
+          ],
+        }
+    const reportWhere = !anchor
+      ? {}
+      : {
+          OR: [
+            { performedAt: { lt: anchor.performedAt } },
+            ...(isReportCursor ? [{ performedAt: anchor.performedAt, id: { lt: anchor.id } }] : []),
+          ],
+        }
+
+    const [careEntryCount, reportCount, careEntries, reports] = await this.prisma.$transaction([
       this.prisma.careEntry.count({ where: { reportId: null } }),
+      this.prisma.trailReport.count(),
       this.prisma.careEntry.findMany({
-        where: { reportId: null },
-        ...(cursor === undefined ? {} : { cursor: { id: cursor }, skip: 1 }),
+        where: careEntryWhere,
         take: pageSize + 1,
         include: { trail: { select: { name: true, trailArea: { select: { name: true } } } } },
         orderBy: [{ performedAt: 'desc' }, { id: 'desc' }],
       }),
+      this.prisma.trailReport.findMany({
+        where: reportWhere,
+        take: pageSize + 1,
+        include: {
+          workEntries: { select: { type: true }, orderBy: { id: 'asc' } },
+          trail: { select: { name: true, trailArea: { select: { name: true } } } },
+        },
+        orderBy: [{ performedAt: 'desc' }, { id: 'desc' }],
+      }),
     ])
-    const hasMore = entries.length > pageSize
-    const content = entries.slice(0, pageSize).map((entry) => ({
-      ...toCareEntryDto(entry),
-      trailName: entry.trail.name,
-      trailAreaName: entry.trail.trailArea.name,
-    }))
+    const activities = [
+      ...careEntries.map((entry) => ({
+        kind: 'CARE_ENTRY' as const,
+        id: entry.id,
+        trailId: entry.trailId,
+        type: entry.type,
+        performedAt: entry.performedAt,
+        comment: entry.comment ?? undefined,
+        performedBy: entry.performedBy ?? undefined,
+        createdAt: entry.createdAt,
+        trailName: entry.trail.name,
+        trailAreaName: entry.trail.trailArea.name,
+      })),
+      ...reports.map((report) => ({
+        kind: 'TRAIL_REPORT' as const,
+        id: report.id,
+        trailId: report.trailId,
+        condition: report.condition,
+        workTypes: report.workEntries.map((entry) => entry.type),
+        performedAt: report.performedAt,
+        comment: report.comment ?? undefined,
+        performedBy: report.performedBy ?? undefined,
+        createdAt: report.createdAt,
+        trailName: report.trail.name,
+        trailAreaName: report.trail.trailArea.name,
+      })),
+    ].sort(
+      (left, right) =>
+        right.performedAt.getTime() - left.performedAt.getTime() ||
+        (left.kind === right.kind ? 0 : left.kind === 'TRAIL_REPORT' ? -1 : 1) ||
+        right.id - left.id,
+    )
+    const hasMore = activities.length > pageSize
+    const content = activities.slice(0, pageSize)
+    const lastEntry = content[content.length - 1]
 
     return {
       content,
       pageSize,
-      totalCount,
-      lastCursor: hasMore ? content[content.length - 1]?.id : undefined,
+      totalCount: careEntryCount + reportCount,
+      lastCursor: hasMore && lastEntry ? (lastEntry.kind === 'TRAIL_REPORT' ? -lastEntry.id : lastEntry.id) : undefined,
     }
   }
 

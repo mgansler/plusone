@@ -207,8 +207,8 @@ describe('trail page', () => {
   })
 
   it('hides editing from users', async () => {
-    setup()
-    await screen.findByText('Fichte nach dem Drop')
+    setup(USER, LOG, REPORTS)
+    await screen.findByText('Fichte liegt quer')
     expect(screen.queryByRole('button', { name: 'Bearbeiten' })).toBeNull()
     expect(screen.queryByRole('link', { name: 'Trail bearbeiten' })).toBeNull()
   })
@@ -238,6 +238,37 @@ describe('trail page', () => {
       expect(fakeApi.bodies('PUT', '/api/care-entries/2')).toEqual([
         { type: CareType.CUT_BACK, performedAt: undefined, performedBy: '', comment: 'Ast statt Baum' },
       ])
+    })
+
+    it('edits a trail report and its bundled work', async () => {
+      fakeApi.on('PUT', '/api/trails/4/reports/8', REPORTS[0])
+      setup(ADMIN, LOG, REPORTS)
+
+      const reportItem = (await screen.findByText('Fichte liegt quer')).closest('li') as HTMLElement
+      fireEvent.click(within(reportItem).getByRole('button', { name: 'Bearbeiten' }))
+
+      fireEvent.click(within(reportItem).getByLabelText('Passierbar'))
+      fireEvent.click(within(reportItem).getByLabelText('Repariert'))
+      fireEvent.change(within(reportItem).getByLabelText('Datum'), { target: { value: '2026-10-28' } })
+      fireEvent.change(within(reportItem).getByLabelText('Name'), { target: { value: 'Mika' } })
+      fireEvent.change(within(reportItem).getByLabelText('Kommentar'), { target: { value: 'Freier Weg' } })
+      fireEvent.click(within(reportItem).getByRole('button', { name: 'Speichern' }))
+
+      await waitFor(() => expect(fakeApi.calls('PUT', '/api/trails/4/reports/8')).toHaveLength(1))
+      const [body] = fakeApi.bodies('PUT', '/api/trails/4/reports/8') as Array<{
+        condition: TrailCondition
+        workTypes: Array<CareType>
+        performedAt: string
+        performedBy: string
+        comment: string
+      }>
+      expect(body).toMatchObject({
+        condition: TrailCondition.PASSABLE_OBSTRUCTION,
+        workTypes: [CareType.SWEPT, CareType.REPAIR],
+        performedBy: 'Mika',
+        comment: 'Freier Weg',
+      })
+      expect(toDayKey(new Date(body.performedAt))).toBe('2026-10-28')
     })
 
     it('moves an entry to another day', async () => {

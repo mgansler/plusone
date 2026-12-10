@@ -3,7 +3,7 @@ import { useState } from 'react'
 
 import { useGetAdminCareEntriesInfinite } from '@plusone/trailcare-api-client'
 
-import { CARE_TYPE_LABEL } from '../lib/care-types'
+import { CARE_TYPE_LABEL, TRAIL_CONDITION_LABEL } from '../lib/care-types'
 import { formatDateTime, formatTime, formatWeekday } from '../lib/format'
 
 export function ActivityLogAdmin() {
@@ -74,7 +74,7 @@ export function ActivityLogAdmin() {
           </thead>
           <tbody>
             {pageEntries.map((entry) => (
-              <tr key={entry.id}>
+              <tr key={`${entry.kind}-${entry.id}`}>
                 <td className="admin-activity-date">
                   <time dateTime={entry.performedAt}>
                     <span className="admin-activity-date-full">{formatDateTime(entry.performedAt)}</span>
@@ -95,7 +95,17 @@ export function ActivityLogAdmin() {
                   </Link>
                 </td>
                 <td>
-                  <span className="admin-activity-action">{CARE_TYPE_LABEL[entry.type]}</span>
+                  <span className="admin-activity-action">
+                    {entry.kind === 'TRAIL_REPORT'
+                      ? `Kontrolle · ${entry.condition ? TRAIL_CONDITION_LABEL[entry.condition] : 'Zustand unbekannt'}${
+                          entry.workTypes?.length
+                            ? ` · ${entry.workTypes.map((type) => CARE_TYPE_LABEL[type]).join(', ')}`
+                            : ''
+                        }`
+                      : entry.type
+                        ? CARE_TYPE_LABEL[entry.type]
+                        : '—'}
+                  </span>
                 </td>
                 <td>{entry.comment || '—'}</td>
                 <td>{entry.performedBy || '—'}</td>

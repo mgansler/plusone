@@ -186,6 +186,59 @@
       }
     },
     "/api/trails/{trailId}/reports/{reportId}": {
+      "put": {
+        "description": "Updates a condition report and its bundled work",
+        "operationId": "updateTrailReport",
+        "parameters": [
+          {
+            "name": "trailId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "reportId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTrailReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrailReportDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "trailcare_session": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "trail-reports"
+        ]
+      },
       "delete": {
         "description": "Undo a report and its bundled work together",
         "operationId": "deleteTrailReport",
@@ -1772,6 +1825,41 @@
           "condition"
         ]
       },
+      "UpdateTrailReportDto": {
+        "type": "object",
+        "properties": {
+          "condition": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TrailCondition"
+              }
+            ]
+          },
+          "workTypes": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "enum": [
+                "SWEPT",
+                "CUT_BACK",
+                "REPAIR",
+                "INSPECTION"
+              ]
+            }
+          },
+          "performedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "performedBy": {
+            "type": "string"
+          }
+        }
+      },
       "CreateCareEntryDto": {
         "type": "object",
         "properties": {
@@ -1884,11 +1972,24 @@
       "AdminCareEntryDto": {
         "type": "object",
         "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "CARE_ENTRY",
+              "TRAIL_REPORT"
+            ]
+          },
           "id": {
             "type": "number"
           },
           "trailId": {
             "type": "number"
+          },
+          "trailName": {
+            "type": "string"
+          },
+          "trailAreaName": {
+            "type": "string"
           },
           "type": {
             "allOf": [
@@ -1896,6 +1997,19 @@
                 "$ref": "#/components/schemas/CareType"
               }
             ]
+          },
+          "condition": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TrailCondition"
+              }
+            ]
+          },
+          "workTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CareType"
+            }
           },
           "performedAt": {
             "format": "date-time",
@@ -1910,27 +2024,16 @@
           "createdAt": {
             "format": "date-time",
             "type": "string"
-          },
-          "undoableUntil": {
-            "format": "date-time",
-            "type": "string",
-            "description": "Set when the current session may still undo this entry"
-          },
-          "trailName": {
-            "type": "string"
-          },
-          "trailAreaName": {
-            "type": "string"
           }
         },
         "required": [
+          "kind",
           "id",
           "trailId",
-          "type",
-          "performedAt",
-          "createdAt",
           "trailName",
-          "trailAreaName"
+          "trailAreaName",
+          "performedAt",
+          "createdAt"
         ]
       },
       "PaginatedAdminCareEntriesDto": {

@@ -86,6 +86,39 @@ export class CreateTrailReportDto {
   performedBy?: string
 }
 
+export class UpdateTrailReportDto {
+  @ApiPropertyOptional({ enum: TrailCondition, enumName: 'TrailCondition' })
+  @IsOptional()
+  @IsEnum(TrailCondition)
+  condition?: TrailCondition
+
+  @ApiPropertyOptional({ enum: TRAIL_REPORT_WORK_TYPES, isArray: true, maxItems: TRAIL_REPORT_WORK_TYPES.length })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(TRAIL_REPORT_WORK_TYPES.length)
+  @ArrayUnique()
+  @IsIn(TRAIL_REPORT_WORK_TYPES, { each: true })
+  workTypes?: Array<(typeof TRAIL_REPORT_WORK_TYPES)[number]>
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Type(() => Date)
+  @IsDate()
+  performedAt?: Date
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  comment?: string
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  performedBy?: string
+}
+
 export function toTrailReportDto(
   report: {
     id: number

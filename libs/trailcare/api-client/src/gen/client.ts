@@ -154,6 +154,21 @@ export interface CreateTrailReportDto {
   performedBy?: string
 }
 
+export enum UpdateTrailReportDtoWorkTypesItem {
+  SWEPT = 'SWEPT',
+  CUT_BACK = 'CUT_BACK',
+  REPAIR = 'REPAIR',
+  INSPECTION = 'INSPECTION',
+}
+export interface UpdateTrailReportDto {
+  condition?: TrailCondition
+  /** @maxItems 4 */
+  workTypes?: UpdateTrailReportDtoWorkTypesItem[]
+  performedAt?: string
+  comment?: string
+  performedBy?: string
+}
+
 export interface CreateCareEntryDto {
   type: CareType
   /** Defaults to now */
@@ -193,18 +208,23 @@ export interface UpdateCareNeedDto {
   isDone?: boolean
 }
 
+export enum AdminCareEntryDtoKind {
+  CARE_ENTRY = 'CARE_ENTRY',
+  TRAIL_REPORT = 'TRAIL_REPORT',
+}
 export interface AdminCareEntryDto {
+  kind: AdminCareEntryDtoKind
   id: number
   trailId: number
-  type: CareType
+  trailName: string
+  trailAreaName: string
+  type?: CareType
+  condition?: TrailCondition
+  workTypes?: CareType[]
   performedAt: string
   comment?: string
   performedBy?: string
   createdAt: string
-  /** Set when the current session may still undo this entry */
-  undoableUntil?: string
-  trailName: string
-  trailAreaName: string
 }
 
 export interface PaginatedAdminCareEntriesDto {
@@ -744,6 +764,83 @@ export const useCreateTrailReport = <TError = unknown, TContext = unknown>(
   TContext
 > => {
   return useMutation(getCreateTrailReportMutationOptions(options), queryClient)
+}
+
+/**
+ * Updates a condition report and its bundled work
+ */
+export const updateTrailReport = (
+  trailId: number,
+  reportId: number,
+  updateTrailReportDto: UpdateTrailReportDto,
+  signal?: AbortSignal,
+) => {
+  return customAxiosInstance<TrailReportDto>({
+    url: `/api/trails/${trailId}/reports/${reportId}`,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    data: updateTrailReportDto,
+    signal,
+  })
+}
+
+export const getUpdateTrailReportMutationKey = () => ['updateTrailReport'] as const
+
+export const getUpdateTrailReportMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateTrailReport>>,
+    TError,
+    UpdateTrailReportMutationVariables,
+    TContext
+  >
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateTrailReport>>,
+  TError,
+  UpdateTrailReportMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUpdateTrailReportMutationKey()
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateTrailReport>>,
+    UpdateTrailReportMutationVariables
+  > = (props) => {
+    const { trailId, reportId, data } = props ?? {}
+
+    return updateTrailReport(trailId, reportId, data)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type UpdateTrailReportMutationResult = NonNullable<Awaited<ReturnType<typeof updateTrailReport>>>
+export type UpdateTrailReportMutationBody = UpdateTrailReportDto
+export type UpdateTrailReportMutationError = unknown
+export type UpdateTrailReportMutationVariables = { trailId: number; reportId: number; data: UpdateTrailReportDto }
+
+/** Updates a condition report and its bundled work */
+export const useUpdateTrailReport = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateTrailReport>>,
+      TError,
+      UpdateTrailReportMutationVariables,
+      TContext
+    >
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateTrailReport>>,
+  TError,
+  UpdateTrailReportMutationVariables,
+  TContext
+> => {
+  return useMutation(getUpdateTrailReportMutationOptions(options), queryClient)
 }
 
 /**

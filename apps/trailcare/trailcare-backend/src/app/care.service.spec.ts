@@ -37,6 +37,11 @@ describe('CareService', () => {
       update: vi.fn(),
       delete: vi.fn(),
     },
+    trailReport: {
+      count: vi.fn(),
+      findMany: vi.fn(),
+      findUnique: vi.fn(),
+    },
     $transaction: vi.fn(),
   }
 
@@ -46,6 +51,9 @@ describe('CareService', () => {
     prisma.trail.count.mockResolvedValue(1)
     prisma.careEntry.count.mockResolvedValue(0)
     prisma.careEntry.findMany.mockResolvedValue([])
+    prisma.trailReport.count.mockResolvedValue(0)
+    prisma.trailReport.findMany.mockResolvedValue([])
+    prisma.trailReport.findUnique.mockResolvedValue(null)
     prisma.$transaction.mockImplementation((queries) => Promise.all(queries))
     prisma.careEntry.create.mockImplementation(async ({ data }) => careEntry(data))
     prisma.careEntry.update.mockImplementation(async ({ data }) => careEntry(data))
@@ -96,8 +104,8 @@ describe('CareService', () => {
 
       expect(entries).toEqual({
         content: [
-          expect.objectContaining({ id: 2, trailName: 'Klabuster', trailAreaName: 'Heslach' }),
-          expect.objectContaining({ id: 1, trailName: 'Saubuckel', trailAreaName: 'Heslach' }),
+          expect.objectContaining({ id: 2, kind: 'CARE_ENTRY', trailName: 'Klabuster', trailAreaName: 'Heslach' }),
+          expect.objectContaining({ id: 1, kind: 'CARE_ENTRY', trailName: 'Saubuckel', trailAreaName: 'Heslach' }),
         ],
         pageSize: 20,
         totalCount: 2,
@@ -143,19 +151,41 @@ describe('CareService', () => {
     })
 
     it('uses the last entry as the cursor for the next page', async () => {
+      const performedAt = new Date('2026-10-30T12:00:00.000Z')
+      prisma.careEntry.findUnique.mockResolvedValue(careEntry({ id: 20, performedAt }))
+
       await service.listAllEntries(20)
 
       expect(prisma.careEntry.findMany).toHaveBeenCalledWith({
-        where: { reportId: null },
-        cursor: { id: 20 },
-        skip: 1,
+        where: {
+          reportId: null,
+          OR: [{ performedAt: { lt: performedAt } }, { performedAt, id: { lt: 20 } }],
+        },
         take: 21,
         include: { trail: { select: { name: true, trailArea: { select: { name: true } } } } },
         orderBy: [{ performedAt: 'desc' }, { id: 'desc' }],
       })
     })
 
-    it('rejects a non-positive cursor', async () => {
+    it('uses a negative report cursor and keeps same-time care entries after it', async () => {
+      const performedAt = new Date('2026-10-30T12:00:00.000Z')
+      prisma.trailReport.findUnique.mockResolvedValue({ id: 20, performedAt })
+
+      await service.listAllEntries(-20)
+
+      expect(prisma.careEntry.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { reportId: null, OR: [{ performedAt: { lt: performedAt } }, { performedAt }] },
+        }),
+      )
+      expect(prisma.trailReport.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { OR: [{ performedAt: { lt: performedAt } }, { performedAt, id: { lt: 20 } }] },
+        }),
+      )
+    })
+
+    it('rejects a zero cursor', async () => {
       await expect(service.listAllEntries(0)).rejects.toThrow(BadRequestException)
       expect(prisma.careEntry.findMany).not.toHaveBeenCalled()
     })

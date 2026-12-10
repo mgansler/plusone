@@ -543,6 +543,77 @@ describe('Trailcare API', () => {
       expect((await api().get(`/api/trails/${trail.id}`).set('Cookie', user).expect(200)).body.sweepStatus).toBe('RED')
     })
 
+    it('lets admins edit a report and updates its bundled work together', async () => {
+      const trail = await createTrail(await createArea('Bericht bearbeiten'), 'Bearbeitbarer Trail')
+      const created = await api()
+        .post(`/api/trails/${trail.id}/reports`)
+        .set('Cookie', user)
+        .send({ condition: 'DANGEROUS_OBSTRUCTION', workTypes: ['SWEPT', 'INSPECTION'], comment: 'Alt' })
+        .expect(201)
+
+      await api()
+        .put(`/api/trails/${trail.id}/reports/${created.body.id}`)
+        .set('Cookie', user)
+        .send({ condition: 'PASSABLE_OBSTRUCTION' })
+        .expect(403)
+
+      const updated = await api()
+        .put(`/api/trails/${trail.id}/reports/${created.body.id}`)
+        .set('Cookie', admin)
+        .send({
+          condition: 'PASSABLE_OBSTRUCTION',
+          workTypes: ['REPAIR'],
+          performedAt: '2026-10-28T12:00:00.000Z',
+          performedBy: 'Mika',
+          comment: 'Freier Weg',
+        })
+        .expect(200)
+
+      expect(updated.body).toMatchObject({
+        id: created.body.id,
+        condition: 'PASSABLE_OBSTRUCTION',
+        performedAt: '2026-10-28T12:00:00.000Z',
+        performedBy: 'Mika',
+        comment: 'Freier Weg',
+        workEntries: [
+          { type: 'REPAIR', performedAt: '2026-10-28T12:00:00.000Z', performedBy: 'Mika', comment: 'Freier Weg' },
+        ],
+      })
+      expect(await prisma.careEntry.count({ where: { reportId: created.body.id } })).toBe(1)
+    })
+
+    it('includes reports as single events in the global admin care log', async () => {
+      const trail = await createTrail(await createArea('Globale Berichte'), 'Globaler Trail')
+      const careEntry = await api()
+        .post(`/api/trails/${trail.id}/care-entries`)
+        .set('Cookie', user)
+        .send({ type: 'SWEPT' })
+        .expect(201)
+      const report = await api()
+        .post(`/api/trails/${trail.id}/reports`)
+        .set('Cookie', user)
+        .send({ condition: 'PASSABLE_OBSTRUCTION', workTypes: ['REPAIR'] })
+        .expect(201)
+
+      const page = await api().get('/api/admin/care-entries').set('Cookie', admin).expect(200)
+      const careEntryIndex = page.body.content.findIndex(
+        (entry: { kind: string; id: number }) => entry.kind === 'CARE_ENTRY' && entry.id === careEntry.body.id,
+      )
+      const reportIndex = page.body.content.findIndex(
+        (entry: { kind: string; id: number }) => entry.kind === 'TRAIL_REPORT' && entry.id === report.body.id,
+      )
+
+      expect(careEntryIndex).toBeGreaterThanOrEqual(0)
+      expect(reportIndex).toBeGreaterThanOrEqual(0)
+      expect(page.body.content[careEntryIndex]).toMatchObject({ kind: 'CARE_ENTRY', type: 'SWEPT' })
+      expect(page.body.content[reportIndex]).toMatchObject({
+        kind: 'TRAIL_REPORT',
+        condition: 'PASSABLE_OBSTRUCTION',
+        workTypes: ['REPAIR'],
+        trailName: 'Globaler Trail',
+      })
+    })
+
     it('allows admins to delete reports after the creator undo window has expired', async () => {
       const trail = await createTrail(await createArea('Admin Undo'), 'Admintrail')
       const created = await api()

@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { AxiosRequestConfig } from 'axios'
 
 import type { AccessPasswordDto, AdminCareEntryDto, PaginatedAdminCareEntriesDto } from '@plusone/trailcare-api-client'
-import { CareType } from '@plusone/trailcare-api-client'
+import { AdminCareEntryDtoKind, CareType, TrailCondition } from '@plusone/trailcare-api-client'
 
 import { fakeApi, httpError } from '../../test/fake-api'
 import { ADMIN, AREAS } from '../../test/fixtures'
@@ -106,6 +106,7 @@ describe('admin page', () => {
     it('lists care entries across trails newest first', async () => {
       setup(AREAS, [
         {
+          kind: AdminCareEntryDtoKind.CARE_ENTRY,
           id: 2,
           trailId: 2,
           trailName: 'Saubuckel',
@@ -117,6 +118,7 @@ describe('admin page', () => {
           comment: 'Wurzel freigelegt',
         },
         {
+          kind: AdminCareEntryDtoKind.CARE_ENTRY,
           id: 1,
           trailId: 1,
           trailName: 'Klabuster',
@@ -148,8 +150,38 @@ describe('admin page', () => {
       expect(rows[2].textContent).toContain('Gefegt')
     })
 
+    it('shows reports and their bundled work as global activities', async () => {
+      setup(AREAS, [
+        {
+          kind: AdminCareEntryDtoKind.TRAIL_REPORT,
+          id: 8,
+          trailId: 4,
+          trailName: 'Jojo',
+          trailAreaName: 'Solitude',
+          condition: TrailCondition.PASSABLE_OBSTRUCTION,
+          workTypes: [CareType.REPAIR],
+          performedAt: '2026-10-31T10:00:00.000Z',
+          createdAt: '2026-10-31T10:00:00.000Z',
+          performedBy: 'Mika',
+          comment: 'Hindernis beseitigt',
+        },
+      ])
+
+      const section = (await screen.findByRole('heading', { name: 'Letzte Aktivitäten' })).closest(
+        'section',
+      ) as HTMLElement
+      const rows = await within(section).findAllByRole('row')
+
+      expect(rows).toHaveLength(2)
+      expect(rows[1].textContent).toContain('Jojo')
+      expect(rows[1].textContent).toContain('Kontrolle · Passierbar · Repariert')
+      expect(rows[1].textContent).toContain('Hindernis beseitigt')
+      expect(rows[1].textContent).toContain('Mika')
+    })
+
     it('fetches activity entries in pages of 20 on demand', async () => {
       const entries = Array.from({ length: 25 }, (_, index): AdminCareEntryDto => ({
+        kind: AdminCareEntryDtoKind.CARE_ENTRY,
         id: index + 1,
         trailId: 1,
         trailName: `Trail ${index + 1}`,

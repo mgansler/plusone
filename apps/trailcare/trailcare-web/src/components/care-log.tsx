@@ -2,11 +2,28 @@ import { useQueryClient } from '@tanstack/react-query'
 import type { FormEvent } from 'react'
 import { useState } from 'react'
 
-import type { CareEntryDto, CareType, TrailReportDto } from '@plusone/trailcare-api-client'
-import { deleteCareEntry, useUpdateCareEntry } from '@plusone/trailcare-api-client'
+import type {
+  CareEntryDto,
+  CareType,
+  TrailCondition,
+  TrailReportDto,
+  UpdateTrailReportDtoWorkTypesItem,
+} from '@plusone/trailcare-api-client'
+import {
+  deleteCareEntry,
+  deleteTrailReport,
+  useUpdateCareEntry,
+  useUpdateTrailReport,
+} from '@plusone/trailcare-api-client'
 
 import { errorMessage } from '../lib/api-error'
-import { CARE_TYPE_LABEL, CARE_TYPES, TRAIL_CONDITION_LABEL } from '../lib/care-types'
+import {
+  CARE_TYPE_LABEL,
+  CARE_TYPES,
+  TRAIL_CONDITIONS,
+  TRAIL_CONDITION_LABEL,
+  TRAIL_REPORT_WORK_TYPES,
+} from '../lib/care-types'
 import { formatDate, performedAtForDay, toDayKey } from '../lib/format'
 import { useSession } from '../lib/session'
 
@@ -57,6 +74,17 @@ export function CareLog({ entries, reports = [] }: { entries: Array<CareEntryDto
 }
 
 function TrailReportLogItem({ report }: { report: TrailReportDto }) {
+  const { isAdmin } = useSession()
+  const [isEditing, setIsEditing] = useState(false)
+
+  if (isEditing) {
+    return (
+      <li className="care-log-item care-log-report" data-condition={report.condition}>
+        <TrailReportEditor report={report} onDone={() => setIsEditing(false)} />
+      </li>
+    )
+  }
+
   return (
     <li className="care-log-item care-log-report" data-condition={report.condition}>
       <div className="care-log-head">
@@ -70,7 +98,134 @@ function TrailReportLogItem({ report }: { report: TrailReportDto }) {
       )}
       {report.comment && <p className="care-log-comment">{report.comment}</p>}
       {report.performedBy && <p className="care-log-by">{report.performedBy}</p>}
+      {isAdmin && (
+        <button className="text-button" type="button" onClick={() => setIsEditing(true)}>
+          Bearbeiten
+        </button>
+      )}
     </li>
+  )
+}
+
+function TrailReportEditor({ report, onDone }: { report: TrailReportDto; onDone: () => void }) {
+  const queryClient = useQueryClient()
+  const { notifyError } = useUndo()
+  const today = toDayKey(new Date())
+  const originalDay = toDayKey(new Date(report.performedAt))
+  const [condition, setCondition] = useState<TrailCondition>(report.condition)
+  const [workTypes, setWorkTypes] = useState<Array<UpdateTrailReportDtoWorkTypesItem>>(() =>
+    report.workEntries.map((entry) => entry.type as unknown as UpdateTrailReportDtoWorkTypesItem),
+  )
+  const [day, setDay] = useState(originalDay)
+  const [performedBy, setPerformedBy] = useState(report.performedBy ?? '')
+  const [comment, setComment] = useState(report.comment ?? '')
+
+  const refresh = async () => {
+    await queryClient.invalidateQueries()
+    onDone()
+  }
+
+  const { mutate, isPending } = useUpdateTrailReport({
+    mutation: { onSuccess: refresh, onError: (error) => notifyError(errorMessage(error)) },
+  })
+
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault()
+    mutate({
+      trailId: report.trailId,
+      reportId: report.id,
+      data: {
+        condition,
+        workTypes,
+        performedAt: day !== originalDay ? (performedAtForDay(day) ?? new Date().toISOString()) : undefined,
+        performedBy,
+        comment,
+      },
+    })
+  }
+
+  const onDelete = async () => {
+    if (!window.confirm(`Kontrollmeldung vom ${formatDate(report.performedAt)} löschen?`)) {
+      return
+    }
+    try {
+      await deleteTrailReport(report.trailId, report.id)
+      await refresh()
+    } catch (error) {
+      notifyError(errorMessage(error))
+    }
+  }
+
+  return (
+    <form className="care-form care-form-compact" onSubmit={onSubmit}>
+      <fieldset className="chips">
+        <legend>Zustand</legend>
+        {TRAIL_CONDITIONS.map((trailCondition) => (
+          <label key={trailCondition} className="chip" data-condition={trailCondition}>
+            <input
+              type="radio"
+              name={`trail-condition-${report.id}`}
+              value={trailCondition}
+              checked={condition === trailCondition}
+              onChange={() => setCondition(trailCondition)}
+            />
+            <span>{TRAIL_CONDITION_LABEL[trailCondition]}</span>
+          </label>
+        ))}
+      </fieldset>
+      <fieldset className="chips">
+        <legend>Arbeiten</legend>
+        {TRAIL_REPORT_WORK_TYPES.map(({ type, label }) => {
+          const updateType = type as unknown as UpdateTrailReportDtoWorkTypesItem
+          return (
+            <label key={type} className="chip">
+              <input
+                type="checkbox"
+                checked={workTypes.includes(updateType)}
+                onChange={(event) =>
+                  setWorkTypes((current) =>
+                    event.target.checked
+                      ? [...current, updateType]
+                      : current.filter((workType) => workType !== updateType),
+                  )
+                }
+              />
+              <span>{label}</span>
+            </label>
+          )
+        })}
+      </fieldset>
+      <div className="field-row">
+        <label className="field">
+          <span>Datum</span>
+          <input type="date" value={day} max={today} onChange={(event) => setDay(event.target.value || day)} />
+        </label>
+        <label className="field">
+          <span>Name</span>
+          <input
+            type="text"
+            value={performedBy}
+            maxLength={100}
+            onChange={(event) => setPerformedBy(event.target.value)}
+          />
+        </label>
+      </div>
+      <label className="field">
+        <span>Kommentar</span>
+        <textarea rows={2} value={comment} maxLength={1000} onChange={(event) => setComment(event.target.value)} />
+      </label>
+      <div className="button-row">
+        <button className="button button-primary" type="submit" disabled={isPending}>
+          Speichern
+        </button>
+        <button className="button" type="button" onClick={onDone}>
+          Abbrechen
+        </button>
+        <button className="button button-danger" type="button" onClick={onDelete}>
+          Löschen
+        </button>
+      </div>
+    </form>
   )
 }
 

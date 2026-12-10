@@ -2,7 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
 import { Type } from 'class-transformer'
 import { IsDate, IsEnum, IsOptional, IsString, MaxLength } from 'class-validator'
 
-import { CareType } from '@plusone/trailcare-persistence'
+import { CareType, TrailCondition } from '@plusone/trailcare-persistence'
 
 export class CareEntryDto {
   @ApiProperty()
@@ -30,12 +30,42 @@ export class CareEntryDto {
   undoableUntil?: Date
 }
 
-export class AdminCareEntryDto extends CareEntryDto {
+export class AdminCareEntryDto {
+  @ApiProperty({ enum: ['CARE_ENTRY', 'TRAIL_REPORT'] })
+  kind: 'CARE_ENTRY' | 'TRAIL_REPORT'
+
+  @ApiProperty()
+  id: number
+
+  @ApiProperty()
+  trailId: number
+
   @ApiProperty()
   trailName: string
 
   @ApiProperty()
   trailAreaName: string
+
+  @ApiPropertyOptional({ enum: CareType, enumName: 'CareType' })
+  type?: CareType
+
+  @ApiPropertyOptional({ enum: TrailCondition, enumName: 'TrailCondition' })
+  condition?: TrailCondition
+
+  @ApiPropertyOptional({ enum: CareType, isArray: true, enumName: 'CareType' })
+  workTypes?: Array<CareType>
+
+  @ApiProperty()
+  performedAt: Date
+
+  @ApiPropertyOptional()
+  comment?: string
+
+  @ApiPropertyOptional()
+  performedBy?: string
+
+  @ApiProperty()
+  createdAt: Date
 }
 
 export class PaginatedAdminCareEntriesDto {

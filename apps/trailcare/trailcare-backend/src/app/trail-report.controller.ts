@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Post } from '@nestjs/common'
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Post, Put } from '@nestjs/common'
 import {
   ApiCookieAuth,
   ApiCreatedResponse,
@@ -8,10 +8,10 @@ import {
   ApiTags,
 } from '@nestjs/swagger'
 
-import { CurrentSession } from './auth/auth.decorators'
+import { AdminOnly, CurrentSession } from './auth/auth.decorators'
 import { SESSION_COOKIE } from './auth/session-cookie'
 import { ActiveSession } from './auth/session.service'
-import { CreateTrailReportDto, TrailReportDto } from './dto/trail-report.dto'
+import { CreateTrailReportDto, TrailReportDto, UpdateTrailReportDto } from './dto/trail-report.dto'
 import { TrailReportService } from './trail-report.service'
 
 @ApiTags('trail-reports')
@@ -39,6 +39,18 @@ export class TrailReportController {
     @CurrentSession() session: ActiveSession,
   ) {
     return this.trailReportService.createReport(trailId, body, session)
+  }
+
+  @AdminOnly()
+  @Put('trails/:trailId/reports/:reportId')
+  @ApiOperation({ operationId: 'updateTrailReport', description: 'Updates a condition report and its bundled work' })
+  @ApiOkResponse({ type: TrailReportDto })
+  updateTrailReport(
+    @Param('trailId', ParseIntPipe) trailId: number,
+    @Param('reportId', ParseIntPipe) reportId: number,
+    @Body() body: UpdateTrailReportDto,
+  ) {
+    return this.trailReportService.updateReport(trailId, reportId, body)
   }
 
   @Delete('trails/:trailId/reports/:reportId')
