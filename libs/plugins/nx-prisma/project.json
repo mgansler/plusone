@@ -5,7 +5,13 @@
   "projectType": "library",
   "tags": [],
   "targets": {
-    "build_": {
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "yarn vitest run --config libs/plugins/nx-prisma/vitest.config.mts"
+      }
+    },
+    "build": {
       "executor": "@nx/js:tsc",
       "outputs": ["{options.outputPath}"],
       "options": {

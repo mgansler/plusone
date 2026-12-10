@@ -9,7 +9,7 @@
     "e2e": {
       "dependsOn": [
         {
-          "target": "setup-db",
+          "target": "e2e-db-setup",
           "projects": ["gpx-toolbox-e2e"]
         },
         {
@@ -23,19 +23,11 @@
         }
       }
     },
-    "setup-db": {
-      "executor": "nx:run-commands",
+    "e2e-db-setup": {
+      "executor": "@mgansler/nx-prisma:e2e-db-setup",
       "cache": false,
       "options": {
-        "env": {
-          "GPX_TOOLBOX_DATABASE_URL": "file:./gpx-toolbox-e2e.db"
-        },
-        "commands": [
-          "rm -f libs/gpx-toolbox/persistence/gpx-toolbox-e2e.db",
-          "prisma --config libs/gpx-toolbox/persistence/prisma.config.ts generate",
-          "prisma --config libs/gpx-toolbox/persistence/prisma.config.ts migrate deploy"
-        ],
-        "parallel": false
+        "databaseFile": "../../../libs/gpx-toolbox/persistence/gpx-toolbox-e2e.db"
       }
     },
     "lint": {

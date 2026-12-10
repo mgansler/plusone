@@ -6,11 +6,11 @@ const DATABASE_FILE_NAME = 'gpx-toolbox-e2e.db'
 
 /**
  * Relative to the persistence lib, as Prisma resolves it relative to its prisma.config.ts
- * and the backend falls back to the lib directory. Must match the `setup-db` target.
+ * and the backend falls back to the lib directory. Must match the `e2e-db-setup` target.
  */
 export const DATABASE_URL = `file:./${DATABASE_FILE_NAME}`
 
-/** Created by the `setup-db` target */
+/** Created by the `e2e-db-setup` target */
 const DATABASE_FILE = join(__dirname, '../../../../../libs/gpx-toolbox/persistence', DATABASE_FILE_NAME)
 
 /** Delete all data, so every test starts with an empty database */

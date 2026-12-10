@@ -56,6 +56,11 @@
     },
     "typecheck": {
       "executor": "nx:run-commands",
+      "dependsOn": [
+        {
+          "target": "prisma-generate"
+        }
+      ],
       "options": {
         "commands": ["tsc --noEmit -p libs/stgtrails/persistence/tsconfig.lib.json"],
         "parallel": false

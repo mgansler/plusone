@@ -7,7 +7,7 @@ const crewPassword = 'e2e-crew'
 // which would run the tests against the dev database and its passwords.
 const port = 3205
 
-// The isolated database prepared by the setup-db target, instead of the dev database of the backend's .local.env.
+// The isolated database prepared by the e2e-db-setup target, instead of the dev database of the backend's .local.env.
 // Relative to the persistence lib, as Prisma resolves it relative to its prisma.config.ts.
 process.env.TRAILCARE_DATABASE_URL = 'file:./trailcare-e2e.db'
 

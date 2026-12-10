@@ -18,7 +18,7 @@ const GOOGLE_MOCK_PORT = 3435
 // Not as a prefix of the web server command, as @nx/cypress then no longer infers the task and disables parallelism.
 Object.assign(process.env, {
   PORT: `${PORT}`,
-  // The isolated database prepared by the setup-db target, instead of the dev database of the backend's .local.env
+  // The isolated database prepared by the e2e-db-setup target, instead of the dev database of the backend's .local.env
   GPX_TOOLBOX_DATABASE_URL: DATABASE_URL,
   GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET,

@@ -9,7 +9,7 @@
     "e2e": {
       "dependsOn": [
         {
-          "target": "setup-db",
+          "target": "e2e-db-setup",
           "projects": ["stgtrails-e2e"]
         },
         {
@@ -23,20 +23,12 @@
         }
       }
     },
-    "setup-db": {
-      "executor": "nx:run-commands",
+    "e2e-db-setup": {
+      "executor": "@mgansler/nx-prisma:e2e-db-setup",
       "options": {
-        "env": {
-          "STGTRAILS_DATABASE_URL": "file:./stgtrails-e2e.db",
-          "TS_NODE_PROJECT": "libs/stgtrails/persistence/tsconfig.lib.json"
-        },
-        "commands": [
-          "rm -f libs/stgtrails/persistence/stgtrails-e2e.db",
-          "prisma --config libs/stgtrails/persistence/prisma.config.ts generate",
-          "prisma --config libs/stgtrails/persistence/prisma.config.ts migrate deploy",
-          "yarn ts-node -r tsconfig-paths/register libs/stgtrails/persistence/src/seed.ts"
-        ],
-        "parallel": false
+        "databaseFile": "../../../libs/stgtrails/persistence/stgtrails-e2e.db",
+        "seedFile": "../../../libs/stgtrails/persistence/src/seed.ts",
+        "seedTsConfig": "../../../libs/stgtrails/persistence/tsconfig.lib.json"
       }
     },
     "lint": {

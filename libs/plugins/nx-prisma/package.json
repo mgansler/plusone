@@ -4,7 +4,8 @@
     "email": "packages@martingansler.de"
   },
   "peerDependencies": {
-    "prisma": "latest"
+    "prisma": "latest",
+    "typescript": ">=4.8.0"
   },
   "description": "Nx Plugin for Prisma",
   "executors": "./executors.json",

@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "outputCapture": "direct-nodejs",
+  "$schema": "http://json-schema.org/schema",
+  "title": "Prisma E2E database setup executor",
+  "description": "Prepare a fresh database for end-to-end tests.",
+  "type": "object",
+  "properties": {
+    "databaseFile": {
+      "description": "Database file to remove before setup, relative to the project root. Its directory must contain prisma.config.ts.",
+      "type": "string"
+    },
+    "databaseUrlEnv": {
+      "description": "Optional override for the database URL environment variable used by prisma.config.ts. Otherwise it is read from datasource.url.",
+      "type": "string",
+      "minLength": 1
+    },
+    "env": {
+      "description": "Environment variables passed to Prisma and the optional seed script.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "seedFile": {
+      "description": "Optional TypeScript seed script, relative to the project root.",
+      "type": "string"
+    },
+    "seedTsConfig": {
+      "description": "Optional TypeScript config for ts-node, relative to the project root.",
+      "type": "string"
+    }
+  },
+  "required": ["databaseFile"]
+}
