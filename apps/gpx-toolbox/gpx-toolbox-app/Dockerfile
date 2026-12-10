@@ -1,6 +1,6 @@
-FROM node:24.24.0-alpine3.24
+FROM node:26.15.0-alpine3.24
 RUN apk add --no-cache curl openssl
-RUN corepack enable
+RUN npm install --global corepack && corepack enable
 
 WORKDIR /usr/gpx-toolbox
 CMD ["sh", "./entrypoint.sh"]

@@ -12,6 +12,8 @@
 
 set -u
 
+npm install --global corepack && corepack enable || exit 1
+
 max_attempts=3
 attempt_timeout="${YARN_INSTALL_TIMEOUT:-240}"
 attempt=1

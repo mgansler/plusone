@@ -1,6 +1,6 @@
-FROM node:24.24.0-alpine3.24
+FROM node:26.15.0-alpine3.24
 RUN apk add --no-cache avahi avahi-tools curl openssl tzdata
-RUN corepack enable
+RUN npm install --global corepack && corepack enable
 
 WORKDIR /usr/elgato
 CMD ["sh", "./entrypoint.sh"]

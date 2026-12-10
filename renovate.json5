@@ -5,8 +5,8 @@
   osvVulnerabilityAlerts: true,
   packageRules: [
     {
-      matchPackageNames: ['node'],
-      allowedVersions: '24.x',
+      matchPackageNames: ['node', '@types/node'],
+      allowedVersions: '26.x',
     },
     {
       // nginx:stable-alpine has no version in its tag, so updates are only possible via digest
