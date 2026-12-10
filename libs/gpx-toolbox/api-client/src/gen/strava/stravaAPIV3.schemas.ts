@@ -385,6 +385,7 @@ export const UpdateActivityByIdBodySportType = {
   Handcycle: 'Handcycle',
   HighIntensityIntervalTraining: 'HighIntensityIntervalTraining',
   Hike: 'Hike',
+  HybridRacing: 'HybridRacing',
   IceSkate: 'IceSkate',
   InlineSkate: 'InlineSkate',
   Kayaking: 'Kayaking',
@@ -548,6 +549,7 @@ export type GetLoggedInAthleteActivities200Item = {
     | 'Handcycle'
     | 'HighIntensityIntervalTraining'
     | 'Hike'
+    | 'HybridRacing'
     | 'IceSkate'
     | 'InlineSkate'
     | 'Kayaking'
