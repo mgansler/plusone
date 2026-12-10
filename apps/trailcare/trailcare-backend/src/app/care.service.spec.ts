@@ -17,6 +17,7 @@ function careEntry(overrides: Record<string, unknown> = {}) {
     comment: null,
     performedBy: null,
     createdBySessionId: USER_SESSION.id,
+    reportId: null,
     createdAt: new Date(),
     updatedAt: new Date(),
     ...overrides,
@@ -66,7 +67,7 @@ describe('CareService', () => {
 
       expect(entries.map((entry) => entry.id)).toEqual([2, 1])
       expect(prisma.careEntry.findMany).toHaveBeenCalledWith({
-        where: { trailId: 1 },
+        where: { trailId: 1, reportId: null },
         orderBy: [{ performedAt: 'desc' }, { id: 'desc' }],
       })
     })
@@ -103,6 +104,7 @@ describe('CareService', () => {
         lastCursor: undefined,
       })
       expect(prisma.careEntry.findMany).toHaveBeenCalledWith({
+        where: { reportId: null },
         take: 21,
         include: { trail: { select: { name: true, trailArea: { select: { name: true } } } } },
         orderBy: [{ performedAt: 'desc' }, { id: 'desc' }],
@@ -144,6 +146,7 @@ describe('CareService', () => {
       await service.listAllEntries(20)
 
       expect(prisma.careEntry.findMany).toHaveBeenCalledWith({
+        where: { reportId: null },
         cursor: { id: 20 },
         skip: 1,
         take: 21,

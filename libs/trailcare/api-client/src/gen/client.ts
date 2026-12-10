@@ -98,6 +98,12 @@ export interface TrailDto {
   sweepStatus: SweepStatus
   /** Whether a reported obstacle is currently affecting the traffic light */
   hasActiveObstacle: boolean
+  /** Comment for the active dangerous report; empty when none was provided */
+  activeObstacleReportComment?: string
+  /** Date when the active dangerous report was performed */
+  activeObstacleReportPerformedAt?: string
+  /** Date when the latest trail report was performed */
+  lastControlAt?: string
   lastSweptAt?: string
   /** Calendar days since the last sweep or status reset, 0 = today */
   daysSinceSwept?: number
@@ -112,6 +118,40 @@ export interface TrailAreaDto {
   id: number
   name: string
   trails: TrailDto[]
+}
+
+export enum TrailCondition {
+  CLEAR = 'CLEAR',
+  PASSABLE_OBSTRUCTION = 'PASSABLE_OBSTRUCTION',
+  DANGEROUS_OBSTRUCTION = 'DANGEROUS_OBSTRUCTION',
+}
+export interface TrailReportDto {
+  id: number
+  trailId: number
+  condition: TrailCondition
+  performedAt: string
+  comment?: string
+  performedBy?: string
+  createdAt: string
+  workEntries: CareEntryDto[]
+  /** Set when the current session may still undo this report */
+  undoableUntil?: string
+}
+
+export enum CreateTrailReportDtoWorkTypesItem {
+  SWEPT = 'SWEPT',
+  CUT_BACK = 'CUT_BACK',
+  REPAIR = 'REPAIR',
+  INSPECTION = 'INSPECTION',
+}
+export interface CreateTrailReportDto {
+  condition: TrailCondition
+  /** @maxItems 4 */
+  workTypes?: CreateTrailReportDtoWorkTypesItem[]
+  /** Defaults to now */
+  performedAt?: string
+  comment?: string
+  performedBy?: string
 }
 
 export interface CreateCareEntryDto {
@@ -543,6 +583,233 @@ export function useGetTrail<TData = Awaited<ReturnType<typeof getTrail>>, TError
   }
 
   return withQueryKey(query, queryOptions.queryKey)
+}
+
+/**
+ * Condition reports for a trail, newest first
+ */
+export const getTrailReports = (trailId: number, signal?: AbortSignal) => {
+  return customAxiosInstance<TrailReportDto[]>({ url: `/api/trails/${trailId}/reports`, method: 'GET', signal })
+}
+
+export const getGetTrailReportsQueryKey = (trailId: number) => {
+  return [`/api/trails/${trailId}/reports`] as const
+}
+
+export const getGetTrailReportsQueryOptions = <TData = Awaited<ReturnType<typeof getTrailReports>>, TError = unknown>(
+  trailId: number,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTrailReports>>, TError, TData>> },
+) => {
+  const { query: queryOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getGetTrailReportsQueryKey(trailId)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getTrailReports>>> = ({ signal }) =>
+    getTrailReports(trailId, signal)
+
+  return { queryKey, queryFn, enabled: trailId !== null && trailId !== undefined, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getTrailReports>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetTrailReportsQueryResult = NonNullable<Awaited<ReturnType<typeof getTrailReports>>>
+export type GetTrailReportsQueryError = unknown
+
+/** Condition reports for a trail, newest first */
+export function useGetTrailReports<TData = Awaited<ReturnType<typeof getTrailReports>>, TError = unknown>(
+  trailId: number,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTrailReports>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTrailReports>>,
+          TError,
+          Awaited<ReturnType<typeof getTrailReports>>
+        >,
+        'initialData'
+      >
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Condition reports for a trail, newest first */
+export function useGetTrailReports<TData = Awaited<ReturnType<typeof getTrailReports>>, TError = unknown>(
+  trailId: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTrailReports>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTrailReports>>,
+          TError,
+          Awaited<ReturnType<typeof getTrailReports>>
+        >,
+        'initialData'
+      >
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Condition reports for a trail, newest first */
+export function useGetTrailReports<TData = Awaited<ReturnType<typeof getTrailReports>>, TError = unknown>(
+  trailId: number,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTrailReports>>, TError, TData>> },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Condition reports for a trail, newest first */
+export function useGetTrailReports<TData = Awaited<ReturnType<typeof getTrailReports>>, TError = unknown>(
+  trailId: number,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTrailReports>>, TError, TData>> },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetTrailReportsQueryOptions(trailId, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+/**
+ * Record a trail condition and optional work together
+ */
+export const createTrailReport = (
+  trailId: number,
+  createTrailReportDto: CreateTrailReportDto,
+  signal?: AbortSignal,
+) => {
+  return customAxiosInstance<TrailReportDto>({
+    url: `/api/trails/${trailId}/reports`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: createTrailReportDto,
+    signal,
+  })
+}
+
+export const getCreateTrailReportMutationKey = () => ['createTrailReport'] as const
+
+export const getCreateTrailReportMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createTrailReport>>,
+    TError,
+    CreateTrailReportMutationVariables,
+    TContext
+  >
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createTrailReport>>,
+  TError,
+  CreateTrailReportMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreateTrailReportMutationKey()
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createTrailReport>>,
+    CreateTrailReportMutationVariables
+  > = (props) => {
+    const { trailId, data } = props ?? {}
+
+    return createTrailReport(trailId, data)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type CreateTrailReportMutationResult = NonNullable<Awaited<ReturnType<typeof createTrailReport>>>
+export type CreateTrailReportMutationBody = CreateTrailReportDto
+export type CreateTrailReportMutationError = unknown
+export type CreateTrailReportMutationVariables = { trailId: number; data: CreateTrailReportDto }
+
+/** Record a trail condition and optional work together */
+export const useCreateTrailReport = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createTrailReport>>,
+      TError,
+      CreateTrailReportMutationVariables,
+      TContext
+    >
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createTrailReport>>,
+  TError,
+  CreateTrailReportMutationVariables,
+  TContext
+> => {
+  return useMutation(getCreateTrailReportMutationOptions(options), queryClient)
+}
+
+/**
+ * Undo a report and its bundled work together
+ */
+export const deleteTrailReport = (trailId: number, reportId: number, signal?: AbortSignal) => {
+  return customAxiosInstance<void>({ url: `/api/trails/${trailId}/reports/${reportId}`, method: 'DELETE', signal })
+}
+
+export const getDeleteTrailReportMutationKey = () => ['deleteTrailReport'] as const
+
+export const getDeleteTrailReportMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteTrailReport>>,
+    TError,
+    DeleteTrailReportMutationVariables,
+    TContext
+  >
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteTrailReport>>,
+  TError,
+  DeleteTrailReportMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDeleteTrailReportMutationKey()
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteTrailReport>>,
+    DeleteTrailReportMutationVariables
+  > = (props) => {
+    const { trailId, reportId } = props ?? {}
+
+    return deleteTrailReport(trailId, reportId)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type DeleteTrailReportMutationResult = NonNullable<Awaited<ReturnType<typeof deleteTrailReport>>>
+
+export type DeleteTrailReportMutationError = unknown
+export type DeleteTrailReportMutationVariables = { trailId: number; reportId: number }
+
+/** Undo a report and its bundled work together */
+export const useDeleteTrailReport = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteTrailReport>>,
+      TError,
+      DeleteTrailReportMutationVariables,
+      TContext
+    >
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof deleteTrailReport>>,
+  TError,
+  DeleteTrailReportMutationVariables,
+  TContext
+> => {
+  return useMutation(getDeleteTrailReportMutationOptions(options), queryClient)
 }
 
 /**

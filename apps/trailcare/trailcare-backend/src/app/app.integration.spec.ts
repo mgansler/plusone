@@ -298,8 +298,10 @@ describe('Trailcare API', () => {
     it('returns 404 for unknown trails and entries', async () => {
       await api().get('/api/trails/99999').set('Cookie', user).expect(404)
       await api().get('/api/trails/99999/care-entries').set('Cookie', user).expect(404)
+      await api().get('/api/trails/99999/reports').set('Cookie', user).expect(404)
       await api().post('/api/trails/99999/care-entries').set('Cookie', user).send({ type: 'SWEPT' }).expect(404)
       await api().delete('/api/care-entries/99999').set('Cookie', admin).expect(404)
+      await api().delete('/api/trails/99999/reports/99999').set('Cookie', admin).expect(404)
       await api().put('/api/admin/trails/99999').set('Cookie', admin).send({ name: 'x' }).expect(404)
       await api().delete('/api/admin/trail-areas/99999').set('Cookie', admin).expect(404)
     })
@@ -403,6 +405,158 @@ describe('Trailcare API', () => {
         .send({ sweepGreenMaxDays: 1, sweepYellowMaxDays: 2 })
         .expect(200)
       expect(updated.body.sweepStatus).toBe('GREEN')
+    })
+
+    it('records a condition report and projects clear, passable, and dangerous states', async () => {
+      const trail = await createTrail(await createArea('Reports'), 'Reporttrail')
+      const clear = await api()
+        .post(`/api/trails/${trail.id}/reports`)
+        .set('Cookie', user)
+        .send({ condition: 'CLEAR', workTypes: ['SWEPT', 'INSPECTION'], comment: 'Kontrolliert' })
+        .expect(201)
+
+      expect(clear.body).toMatchObject({
+        trailId: trail.id,
+        condition: 'CLEAR',
+        comment: 'Kontrolliert',
+        workEntries: [{ type: 'SWEPT' }, { type: 'INSPECTION' }],
+      })
+      expect(clear.body.undoableUntil).toBeDefined()
+      expect((await api().get(`/api/trails/${trail.id}`).set('Cookie', user).expect(200)).body).toMatchObject({
+        sweepStatus: 'GREEN',
+        hasActiveObstacle: false,
+        daysSinceSwept: 0,
+      })
+
+      await api()
+        .post(`/api/trails/${trail.id}/reports`)
+        .set('Cookie', user)
+        .send({ condition: 'PASSABLE_OBSTRUCTION' })
+        .expect(201)
+      expect((await api().get(`/api/trails/${trail.id}`).set('Cookie', user).expect(200)).body).toMatchObject({
+        sweepStatus: 'YELLOW',
+        hasActiveObstacle: true,
+      })
+
+      await api()
+        .post(`/api/trails/${trail.id}/reports`)
+        .set('Cookie', user)
+        .send({ condition: 'DANGEROUS_OBSTRUCTION' })
+        .expect(201)
+      expect((await api().get(`/api/trails/${trail.id}`).set('Cookie', user).expect(200)).body).toMatchObject({
+        sweepStatus: 'RED',
+        hasActiveObstacle: true,
+      })
+
+      const resolved = await api()
+        .post(`/api/trails/${trail.id}/reports`)
+        .set('Cookie', user)
+        .send({ condition: 'CLEAR' })
+        .expect(201)
+      expect((await api().get(`/api/trails/${trail.id}`).set('Cookie', user).expect(200)).body).toMatchObject({
+        sweepStatus: 'GREEN',
+        hasActiveObstacle: false,
+      })
+
+      await prisma.trailReport.update({
+        where: { id: resolved.body.id },
+        data: { performedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000) },
+      })
+      expect((await api().get(`/api/trails/${trail.id}`).set('Cookie', user).expect(200)).body.sweepStatus).toBe('RED')
+    })
+
+    it('lets a newer report replace legacy obstacles and validates the whole bundled report', async () => {
+      const trail = await createTrail(await createArea('Legacy'), 'Alte Meldung')
+      await api()
+        .post(`/api/trails/${trail.id}/care-entries`)
+        .set('Cookie', user)
+        .send({ type: 'FALLEN_TREE' })
+        .expect(201)
+
+      await api()
+        .post(`/api/trails/${trail.id}/reports`)
+        .set('Cookie', user)
+        .send({ condition: 'PASSABLE_OBSTRUCTION' })
+        .expect(201)
+      expect((await api().get(`/api/trails/${trail.id}`).set('Cookie', user).expect(200)).body.sweepStatus).toBe(
+        'YELLOW',
+      )
+
+      await api()
+        .post(`/api/trails/${trail.id}/reports`)
+        .set('Cookie', user)
+        .send({ condition: 'CLEAR', workTypes: ['REPAIR'] })
+        .expect(201)
+      expect((await api().get(`/api/trails/${trail.id}`).set('Cookie', user).expect(200)).body).toMatchObject({
+        sweepStatus: 'GREEN',
+        hasActiveObstacle: false,
+      })
+
+      const reportsBefore = await prisma.trailReport.count({ where: { trailId: trail.id } })
+      const workBefore = await prisma.careEntry.count({ where: { trailId: trail.id } })
+      await api()
+        .post(`/api/trails/${trail.id}/reports`)
+        .set('Cookie', user)
+        .send({ condition: 'UNKNOWN', workTypes: ['FALLEN_TREE'] })
+        .expect(400)
+      await api()
+        .post(`/api/trails/${trail.id}/reports`)
+        .set('Cookie', user)
+        .send({ condition: 'CLEAR', workTypes: ['SWEPT', 'SWEPT'] })
+        .expect(400)
+      expect(await prisma.trailReport.count({ where: { trailId: trail.id } })).toBe(reportsBefore)
+      expect(await prisma.careEntry.count({ where: { trailId: trail.id } })).toBe(workBefore)
+    })
+
+    it('lists bundled work with its report and undoes the entire report within the creator window', async () => {
+      const trail = await createTrail(await createArea('Historie'), 'Reportverlauf')
+      const otherUser = await login(USER_PASSWORD)
+      const created = await api()
+        .post(`/api/trails/${trail.id}/reports`)
+        .set('Cookie', user)
+        .send({ condition: 'CLEAR', workTypes: ['REPAIR', 'INSPECTION'], comment: 'Kontrollgang' })
+        .expect(201)
+      const reportId = created.body.id
+      const workEntryIds = created.body.workEntries.map((entry: { id: number }) => entry.id)
+
+      const reports = await api().get(`/api/trails/${trail.id}/reports`).set('Cookie', user).expect(200)
+      expect(reports.body).toMatchObject([
+        {
+          id: reportId,
+          condition: 'CLEAR',
+          comment: 'Kontrollgang',
+          workEntries: [{ type: 'REPAIR' }, { type: 'INSPECTION' }],
+        },
+      ])
+      expect((await api().get(`/api/trails/${trail.id}/care-entries`).set('Cookie', user).expect(200)).body).toEqual([])
+      expect((await api().get(`/api/trails/${trail.id}`).set('Cookie', user).expect(200)).body.sweepStatus).toBe(
+        'GREEN',
+      )
+
+      await api().delete(`/api/care-entries/${workEntryIds[0]}`).set('Cookie', user).expect(400)
+      await api().delete(`/api/trails/${trail.id}/reports/${reportId}`).set('Cookie', otherUser).expect(403)
+      expect(await prisma.trailReport.count({ where: { id: reportId } })).toBe(1)
+
+      await api().delete(`/api/trails/${trail.id}/reports/${reportId}`).set('Cookie', user).expect(204)
+      expect(await prisma.trailReport.count({ where: { id: reportId } })).toBe(0)
+      expect(await prisma.careEntry.count({ where: { id: { in: workEntryIds } } })).toBe(0)
+      expect((await api().get(`/api/trails/${trail.id}`).set('Cookie', user).expect(200)).body.sweepStatus).toBe('RED')
+    })
+
+    it('allows admins to delete reports after the creator undo window has expired', async () => {
+      const trail = await createTrail(await createArea('Admin Undo'), 'Admintrail')
+      const created = await api()
+        .post(`/api/trails/${trail.id}/reports`)
+        .set('Cookie', user)
+        .send({ condition: 'CLEAR' })
+        .expect(201)
+      await prisma.trailReport.update({
+        where: { id: created.body.id },
+        data: { createdAt: new Date(Date.now() - 20_000) },
+      })
+
+      await api().delete(`/api/trails/${trail.id}/reports/${created.body.id}`).set('Cookie', user).expect(403)
+      await api().delete(`/api/trails/${trail.id}/reports/${created.body.id}`).set('Cookie', admin).expect(204)
     })
 
     it('changes the thresholds of all trails except those with their own', async () => {

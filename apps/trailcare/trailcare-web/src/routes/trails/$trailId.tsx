@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router'
 
-import { useGetCareEntries, useGetTrail } from '@plusone/trailcare-api-client'
+import { useGetCareEntries, useGetTrail, useGetTrailReports } from '@plusone/trailcare-api-client'
 
 import { AppHeader } from '../../components/app-header'
 import { Blaze } from '../../components/blaze'
@@ -8,6 +8,7 @@ import { CareEntryForm } from '../../components/care-entry-form'
 import { CareLog } from '../../components/care-log'
 import { CareNeedChecklist } from '../../components/care-need-checklist'
 import { BackIcon, BroomIcon, StarIcon } from '../../components/icons'
+import { TrailReportQuickActions } from '../../components/trail-report-quick-actions'
 import { errorMessage } from '../../lib/api-error'
 import { sweptLabelFromDate } from '../../lib/format'
 import { useSession } from '../../lib/session'
@@ -25,6 +26,7 @@ function TrailPage() {
   const favorites = useFavoriteTrails('trailcare-favorite-trails')
   const { data: trail, error } = useGetTrail(trailId)
   const { data: entries } = useGetCareEntries(trailId)
+  const { data: reports, error: reportsError } = useGetTrailReports(trailId)
   const { sweepNow, isPending } = useRecordCare(trailId, trail?.name ?? '')
 
   const back = (
@@ -38,6 +40,11 @@ function TrailPage() {
       <AppHeader back={back} title={trail?.trailAreaName ?? ''} />
       <main className="content">
         {!!error && <p className="form-error">{errorMessage(error, 'Diesen Trail gibt es nicht (mehr).')}</p>}
+        {!!reportsError && (
+          <p className="form-error">
+            {errorMessage(reportsError, 'Die Kontrollhistorie konnte nicht geladen werden.')}
+          </p>
+        )}
         {trail && (
           <>
             <section className="trail-hero" data-status={trail.sweepStatus}>
@@ -73,19 +80,26 @@ function TrailPage() {
               </div>
             </section>
 
+            <section className="trail-report-panel" aria-labelledby="trail-report-title">
+              <h2 className="section-title" id="trail-report-title">
+                Kontrollzustand melden
+              </h2>
+              <TrailReportQuickActions trailId={trail.id} trailName={trail.name} />
+            </section>
+
             <button className="button button-sweep" onClick={sweepNow} disabled={isPending}>
               <BroomIcon className="sweep-icon" />
               Heute gefegt
             </button>
 
             <details className="panel">
-              <summary>Anderes Datum oder andere Arbeit eintragen</summary>
+              <summary>Kontrollmeldung mit Arbeit oder weiteren Angaben</summary>
               <CareEntryForm trailId={trail.id} trailName={trail.name} />
             </details>
 
             <section>
               <h2 className="section-title">Pflegelog</h2>
-              {entries && <CareLog entries={entries} />}
+              {entries && reports && <CareLog entries={entries} reports={reports} />}
             </section>
 
             {isCareTeamOrAdmin && <CareNeedChecklist trailId={trail.id} />}

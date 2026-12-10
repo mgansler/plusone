@@ -2,27 +2,75 @@ import { useQueryClient } from '@tanstack/react-query'
 import type { FormEvent } from 'react'
 import { useState } from 'react'
 
-import type { CareEntryDto, CareType } from '@plusone/trailcare-api-client'
+import type { CareEntryDto, CareType, TrailReportDto } from '@plusone/trailcare-api-client'
 import { deleteCareEntry, useUpdateCareEntry } from '@plusone/trailcare-api-client'
 
 import { errorMessage } from '../lib/api-error'
-import { CARE_TYPE_LABEL, CARE_TYPES } from '../lib/care-types'
+import { CARE_TYPE_LABEL, CARE_TYPES, TRAIL_CONDITION_LABEL } from '../lib/care-types'
 import { formatDate, performedAtForDay, toDayKey } from '../lib/format'
 import { useSession } from '../lib/session'
 
 import { useUndo } from './undo-toast'
 
-export function CareLog({ entries }: { entries: Array<CareEntryDto> }) {
-  if (entries.length === 0) {
+type CareLogTimelineItem =
+  | { kind: 'care'; id: number; performedAt: string; createdAt: string; entry: CareEntryDto }
+  | { kind: 'report'; id: number; performedAt: string; createdAt: string; report: TrailReportDto }
+
+export function CareLog({ entries, reports = [] }: { entries: Array<CareEntryDto>; reports?: Array<TrailReportDto> }) {
+  const items: Array<CareLogTimelineItem> = [
+    ...entries.map((entry) => ({
+      kind: 'care' as const,
+      id: entry.id,
+      performedAt: entry.performedAt,
+      createdAt: entry.createdAt,
+      entry,
+    })),
+    ...reports.map((report) => ({
+      kind: 'report' as const,
+      id: report.id,
+      performedAt: report.performedAt,
+      createdAt: report.createdAt,
+      report,
+    })),
+  ].sort(
+    (left, right) =>
+      Date.parse(right.performedAt) - Date.parse(left.performedAt) ||
+      Date.parse(right.createdAt) - Date.parse(left.createdAt) ||
+      right.id - left.id,
+  )
+
+  if (items.length === 0) {
     return <p className="hint">Noch keine Einträge. Trag ein, was du am Trail gemacht hast.</p>
   }
 
   return (
     <ol className="care-log">
-      {entries.map((entry) => (
-        <CareLogItem key={entry.id} entry={entry} />
-      ))}
+      {items.map((item) =>
+        item.kind === 'report' ? (
+          <TrailReportLogItem key={`report-${item.id}`} report={item.report} />
+        ) : (
+          <CareLogItem key={`care-${item.id}`} entry={item.entry} />
+        ),
+      )}
     </ol>
+  )
+}
+
+function TrailReportLogItem({ report }: { report: TrailReportDto }) {
+  return (
+    <li className="care-log-item care-log-report" data-condition={report.condition}>
+      <div className="care-log-head">
+        <span className="care-log-type">Kontrolle · {TRAIL_CONDITION_LABEL[report.condition]}</span>
+        <time dateTime={report.performedAt}>{formatDate(report.performedAt)}</time>
+      </div>
+      {report.workEntries.length > 0 && (
+        <p className="care-log-work">
+          Gemacht: {report.workEntries.map((entry) => CARE_TYPE_LABEL[entry.type]).join(', ')}
+        </p>
+      )}
+      {report.comment && <p className="care-log-comment">{report.comment}</p>}
+      {report.performedBy && <p className="care-log-by">{report.performedBy}</p>}
+    </li>
   )
 }
 

@@ -61,35 +61,37 @@ describe('trail care', () => {
     cy.findByText('Saubuckel').should('not.exist')
   })
 
-  it('records a fallen tree from yesterday on the trail page', () => {
+  it('reports a dangerous obstacle from yesterday on the trail page', () => {
     trailRow('Saubuckel').findByRole('link', { name: 'Saubuckel' }).click()
     cy.findByRole('heading', { name: 'Saubuckel' }).should('be.visible')
 
-    cy.findByText('Anderes Datum oder andere Arbeit eintragen').click()
-    cy.findByRole('radio', { name: 'Baum im Trail' }).check({ force: true })
+    cy.findByText('Kontrollmeldung mit Arbeit oder weiteren Angaben').click()
+    cy.findByRole('radio', { name: 'Gefährlich oder blockiert' }).check({ force: true })
     const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toLocaleDateString('en-CA', {
       timeZone: 'Europe/Berlin',
     })
-    cy.findByLabelText('Wann?').clear()
-    cy.findByLabelText('Wann?').type(yesterday)
+    cy.findByLabelText('Datum (optional)').type(yesterday)
     cy.findByLabelText('Dein Name (optional)').type('Mia')
     cy.findByLabelText('Kommentar (optional)').type('Buche nach dem Steinfeld')
-    cy.findByRole('button', { name: 'Eintragen' }).click()
+    cy.findByRole('button', { name: 'Kontrollmeldung speichern' }).click()
 
-    cy.findByText('Baum im Trail gemeldet: Saubuckel').should('be.visible')
+    cy.findByText('Kontrollmeldung gespeichert: Saubuckel').should('be.visible')
     cy.findByRole('heading', { name: 'Pflegelog' })
       .next('ol')
       .children()
       .first()
-      .should('contain.text', 'Baum im Trail')
+      .should('contain.text', 'Kontrolle · Gefährlich oder blockiert')
       .and('contain.text', 'Buche nach dem Steinfeld')
       .and('contain.text', 'Mia')
 
-    // A fallen tree does not count as sweeping
+    // A reported obstacle does not count as sweeping
     cy.findByText('Vor 3 Tagen gefegt').should('be.visible')
 
     cy.findByRole('button', { name: 'Zurück zur Übersicht' }).click()
-    trailRow('Saubuckel').should('contain.text', 'Gestern: Baum im Trail')
+    trailRow('Saubuckel')
+      .should('have.attr', 'data-status', 'RED')
+      .and('contain.text', 'Gestern: Kontrolliert')
+      .and('contain.text', 'Gestern: Buche nach dem Steinfeld')
   })
 
   it('sweeps from the trail page', () => {

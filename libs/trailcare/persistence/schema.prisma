@@ -30,6 +30,7 @@ model Trail {
 
   careEntries CareEntry[]
   careNeeds   CareNeed[]
+  reports     TrailReport[]
 
   trailArea   TrailArea @relation(fields: [trailAreaId], references: [id], onDelete: Cascade)
   trailAreaId Int
@@ -78,6 +79,30 @@ enum CareType {
   BRANCH_IN_TRAIL
 }
 
+enum TrailCondition {
+  CLEAR
+  PASSABLE_OBSTRUCTION
+  DANGEROUS_OBSTRUCTION
+}
+
+model TrailReport {
+  id                 Int            @id @default(autoincrement())
+  condition          TrailCondition
+  performedAt        DateTime
+  comment            String?
+  performedBy        String?
+  createdBySessionId String?
+
+  trail       Trail       @relation(fields: [trailId], references: [id], onDelete: Cascade)
+  trailId     Int
+  workEntries CareEntry[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([trailId, createdAt])
+}
+
 model CareEntry {
   id          Int      @id @default(autoincrement())
   type        CareType
@@ -91,10 +116,14 @@ model CareEntry {
   trail   Trail @relation(fields: [trailId], references: [id], onDelete: Cascade)
   trailId Int
 
+  report   TrailReport? @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  reportId Int?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([trailId, type, performedAt])
+  @@index([reportId])
 }
 
 /// Passwords for the public (non-admin) area, all grant the same access but can be rotated individually

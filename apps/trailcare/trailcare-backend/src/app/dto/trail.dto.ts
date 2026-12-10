@@ -42,6 +42,15 @@ export class TrailDto {
   @ApiProperty({ description: 'Whether a reported obstacle is currently affecting the traffic light' })
   hasActiveObstacle: boolean
 
+  @ApiPropertyOptional({ description: 'Comment for the active dangerous report; empty when none was provided' })
+  activeObstacleReportComment?: string
+
+  @ApiPropertyOptional({ description: 'Date when the active dangerous report was performed' })
+  activeObstacleReportPerformedAt?: Date
+
+  @ApiPropertyOptional({ description: 'Date when the latest trail report was performed' })
+  lastControlAt?: Date
+
   @ApiPropertyOptional()
   lastSweptAt?: Date
 

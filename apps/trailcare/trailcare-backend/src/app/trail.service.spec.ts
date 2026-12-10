@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 
-import { CareType, Prisma, PrismaService } from '@plusone/trailcare-persistence'
+import { CareType, Prisma, PrismaService, TrailCondition } from '@plusone/trailcare-persistence'
 
 import { USER_SESSION } from './controller-test-app'
 import { SweepStatus } from './sweep-status'
@@ -49,6 +49,7 @@ describe('TrailService', () => {
     trailArea: { findMany: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
     trail: { findUnique: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
     careEntry: { findMany: vi.fn() },
+    trailReport: { findMany: vi.fn() },
     sweepSettings: { findUnique: vi.fn(), upsert: vi.fn() },
     sweepPause: { findMany: vi.fn(), findFirst: vi.fn(), create: vi.fn(), update: vi.fn() },
     $transaction: vi.fn(),
@@ -57,6 +58,7 @@ describe('TrailService', () => {
   beforeEach(async () => {
     vi.resetAllMocks()
     prisma.careEntry.findMany.mockResolvedValue([])
+    prisma.trailReport.findMany.mockResolvedValue([])
     prisma.sweepSettings.findUnique.mockResolvedValue(null)
     prisma.sweepPause.findMany.mockResolvedValue([])
     prisma.sweepPause.findFirst.mockResolvedValue(null)
@@ -116,6 +118,47 @@ describe('TrailService', () => {
           distinct: ['trailId'],
         }),
       )
+    })
+
+    it('includes the comment from the active dangerous report', async () => {
+      const reportAt = new Date()
+      const previousInspectionAt = new Date(reportAt.getTime() - 3 * DAY)
+      prisma.trailArea.findMany.mockResolvedValue([
+        {
+          id: 10,
+          name: 'Heslach',
+          trails: [
+            trailRecord({
+              careEntries: [
+                careEntry({
+                  type: CareType.INSPECTION,
+                  performedAt: previousInspectionAt,
+                  createdAt: previousInspectionAt,
+                }),
+              ],
+            }),
+          ],
+        },
+      ])
+      prisma.trailReport.findMany.mockResolvedValueOnce([]).mockResolvedValueOnce([
+        {
+          trailId: 1,
+          condition: TrailCondition.DANGEROUS_OBSTRUCTION,
+          performedAt: reportAt,
+          createdAt: reportAt,
+          comment: 'Baum blockiert den Trail',
+        },
+      ])
+
+      const [area] = await service.listTrailAreas()
+
+      expect(area.trails[0]).toMatchObject({
+        sweepStatus: SweepStatus.RED,
+        hasActiveObstacle: true,
+        activeObstacleReportComment: 'Baum blockiert den Trail',
+        activeObstacleReportPerformedAt: reportAt,
+        lastControlAt: reportAt,
+      })
     })
   })
 

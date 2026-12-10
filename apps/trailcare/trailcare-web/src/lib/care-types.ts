@@ -1,4 +1,29 @@
-import { CareType } from '@plusone/trailcare-api-client'
+import { CareType, CreateTrailReportDtoWorkTypesItem, TrailCondition } from '@plusone/trailcare-api-client'
+
+export const TRAIL_CONDITION_LABEL: Record<TrailCondition, string> = {
+  [TrailCondition.CLEAR]: 'Frei',
+  [TrailCondition.PASSABLE_OBSTRUCTION]: 'Passierbar',
+  [TrailCondition.DANGEROUS_OBSTRUCTION]: 'Gefährlich oder blockiert',
+}
+
+export const TRAIL_CONDITIONS = [
+  TrailCondition.CLEAR,
+  TrailCondition.PASSABLE_OBSTRUCTION,
+  TrailCondition.DANGEROUS_OBSTRUCTION,
+] as const
+
+export const TRAIL_CONDITION_DESCRIPTION: Record<TrailCondition, string> = {
+  [TrailCondition.CLEAR]: 'Kein akutes Hindernis; die Ampel altert wieder nach den Fegeschwellen.',
+  [TrailCondition.PASSABLE_OBSTRUCTION]: 'Ein kleines Hindernis ist vorhanden, aber sicher passierbar.',
+  [TrailCondition.DANGEROUS_OBSTRUCTION]: 'Ein gefährliches oder blockierendes Hindernis ist vorhanden.',
+}
+
+export const TRAIL_REPORT_WORK_TYPES: Array<{ type: CreateTrailReportDtoWorkTypesItem; label: string }> = [
+  { type: CreateTrailReportDtoWorkTypesItem.SWEPT, label: 'Gefegt' },
+  { type: CreateTrailReportDtoWorkTypesItem.CUT_BACK, label: 'Freigeschnitten' },
+  { type: CreateTrailReportDtoWorkTypesItem.REPAIR, label: 'Repariert' },
+  { type: CreateTrailReportDtoWorkTypesItem.INSPECTION, label: 'Kontrolliert' },
+]
 
 export const CARE_TYPE_LABEL: Record<CareType, string> = {
   [CareType.SWEPT]: 'Gefegt',

@@ -11,6 +11,7 @@ const entry: CareEntry = {
   comment: null,
   performedBy: null,
   createdBySessionId: 'session-a',
+  reportId: null,
   createdAt,
   updatedAt: createdAt,
 }

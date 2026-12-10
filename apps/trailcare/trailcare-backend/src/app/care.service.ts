@@ -26,7 +26,7 @@ export class CareService {
   async listEntries(trailId: number, session?: ActiveSession): Promise<Array<CareEntryDto>> {
     await this.requireTrail(trailId)
     const entries = await this.prisma.careEntry.findMany({
-      where: { trailId },
+      where: { trailId, reportId: null },
       orderBy: [{ performedAt: 'desc' }, { id: 'desc' }],
     })
     return entries.map((entry) => toCareEntryDto(entry, session))
@@ -39,8 +39,9 @@ export class CareService {
 
     const pageSize = this.config.get(TRAILCARE_ADMIN_ACTIVITY_PAGE_SIZE)
     const [totalCount, entries] = await this.prisma.$transaction([
-      this.prisma.careEntry.count(),
+      this.prisma.careEntry.count({ where: { reportId: null } }),
       this.prisma.careEntry.findMany({
+        where: { reportId: null },
         ...(cursor === undefined ? {} : { cursor: { id: cursor }, skip: 1 }),
         take: pageSize + 1,
         include: { trail: { select: { name: true, trailArea: { select: { name: true } } } } },
@@ -81,7 +82,7 @@ export class CareService {
   }
 
   async updateEntry(entryId: number, input: UpdateCareEntryDto, session: ActiveSession): Promise<CareEntryDto> {
-    await this.requireEntry(entryId)
+    await this.requireStandaloneEntry(entryId)
     if (input.performedAt) {
       validatePerformedAt(input.performedAt)
     }
@@ -100,7 +101,7 @@ export class CareService {
 
   /** Admins may delete any entry, everybody else only undo their own entry shortly after creating it */
   async deleteEntry(entryId: number, session: ActiveSession): Promise<void> {
-    const entry = await this.requireEntry(entryId)
+    const entry = await this.requireStandaloneEntry(entryId)
     if (session.role !== Role.ADMIN && !undoableUntil(entry, session)) {
       throw new ForbiddenException('Der Eintrag kann nicht mehr rückgängig gemacht werden')
     }
@@ -117,6 +118,14 @@ export class CareService {
     const entry = await this.prisma.careEntry.findUnique({ where: { id: entryId } })
     if (!entry) {
       throw new NotFoundException()
+    }
+    return entry
+  }
+
+  private async requireStandaloneEntry(entryId: number) {
+    const entry = await this.requireEntry(entryId)
+    if (entry.reportId !== null) {
+      throw new BadRequestException('Gebündelte Pflegeaktionen können nur mit dem Report geändert werden')
     }
     return entry
   }

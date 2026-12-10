@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
 
-import { CareType, Prisma, PrismaService } from '@plusone/trailcare-persistence'
+import { CareType, Prisma, PrismaService, TrailCondition } from '@plusone/trailcare-persistence'
 
 import { isCareTeamOrAdmin } from './auth/auth.decorators'
 import { ActiveSession } from './auth/session.service'
@@ -30,11 +30,18 @@ const ISSUE_STATUS_TYPES = [
 const trailInclude = {
   trailArea: { select: { name: true } },
   aliases: { orderBy: { name: 'asc' } },
-  careEntries: { orderBy: { id: 'desc' }, take: 1 },
+  careEntries: { where: { reportId: null }, orderBy: { id: 'desc' }, take: 1 },
   careNeeds: { orderBy: { createdAt: 'asc' }, include: { category: true } },
 } satisfies Prisma.TrailInclude
 
 type TrailWithRelations = Prisma.TrailGetPayload<{ include: typeof trailInclude }>
+type LatestIssueStatus = {
+  status: Exclude<SweepStatus, typeof SweepStatus.GREEN> | undefined
+  authoritative: boolean
+  comment?: string | null
+  reportPerformedAt?: Date
+  reportCreatedAt?: Date
+}
 type SweepConfiguration = {
   thresholds: SweepThresholds
   automaticDeteriorationEnabled: boolean
@@ -204,23 +211,76 @@ export class TrailService {
   }
 
   private async lastStatusResetAtByTrail(trailId?: number): Promise<Map<number, Date>> {
-    const entries = await this.prisma.careEntry.findMany({
-      where: { type: { in: STATUS_RESET_TYPES }, trailId },
-      orderBy: { id: 'desc' },
-      distinct: ['trailId'],
-      select: { trailId: true, performedAt: true },
-    })
-    return new Map(entries.map((entry) => [entry.trailId, entry.performedAt]))
+    const [entries, reports] = await Promise.all([
+      this.prisma.careEntry.findMany({
+        where: { type: { in: STATUS_RESET_TYPES }, trailId },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        distinct: ['trailId'],
+        select: { trailId: true, performedAt: true, createdAt: true },
+      }),
+      this.prisma.trailReport.findMany({
+        where: { condition: TrailCondition.CLEAR, trailId },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        distinct: ['trailId'],
+        select: { trailId: true, performedAt: true, createdAt: true },
+      }),
+    ])
+    const entryByTrail = new Map(entries.map((entry) => [entry.trailId, entry]))
+    const reportByTrail = new Map(reports.map((report) => [report.trailId, report]))
+    const trailIds = new Set([...entryByTrail.keys(), ...reportByTrail.keys()])
+    const result = new Map<number, Date>()
+
+    for (const id of trailIds) {
+      const entry = entryByTrail.get(id)
+      const report = reportByTrail.get(id)
+      if (report && (!entry || report.createdAt >= entry.createdAt)) {
+        result.set(id, report.performedAt)
+      } else if (entry) {
+        result.set(id, entry.performedAt)
+      }
+    }
+
+    return result
   }
 
-  private async latestIssueStatusByTrail(trailId?: number): Promise<Map<number, CareType>> {
-    const entries = await this.prisma.careEntry.findMany({
-      where: { type: { in: ISSUE_STATUS_TYPES }, trailId },
-      orderBy: { id: 'desc' },
-      distinct: ['trailId'],
-      select: { trailId: true, type: true },
-    })
-    return new Map(entries.map((entry) => [entry.trailId, entry.type]))
+  private async latestIssueStatusByTrail(trailId?: number): Promise<Map<number, LatestIssueStatus>> {
+    const [entries, reports] = await Promise.all([
+      this.prisma.careEntry.findMany({
+        where: { type: { in: ISSUE_STATUS_TYPES }, reportId: null, trailId },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        distinct: ['trailId'],
+        select: { trailId: true, type: true, createdAt: true },
+      }),
+      this.prisma.trailReport.findMany({
+        where: { trailId },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        distinct: ['trailId'],
+        select: { trailId: true, condition: true, performedAt: true, createdAt: true, comment: true },
+      }),
+    ])
+    const entryByTrail = new Map(entries.map((entry) => [entry.trailId, entry]))
+    const reportByTrail = new Map(reports.map((report) => [report.trailId, report]))
+    const trailIds = new Set([...entryByTrail.keys(), ...reportByTrail.keys()])
+    const result = new Map<number, LatestIssueStatus>()
+
+    for (const id of trailIds) {
+      const entry = entryByTrail.get(id)
+      const report = reportByTrail.get(id)
+      const latestReport = report && (!entry || report.createdAt >= entry.createdAt)
+      const reportDates = report ? { reportPerformedAt: report.performedAt, reportCreatedAt: report.createdAt } : {}
+      if (latestReport) {
+        result.set(id, {
+          status: conditionToIssueStatus(report.condition),
+          authoritative: true,
+          comment: report.comment,
+          ...reportDates,
+        })
+      } else if (entry) {
+        result.set(id, { status: careTypeToIssueStatus(entry.type), authoritative: false, ...reportDates })
+      }
+    }
+
+    return result
   }
 
   private async getSweepConfiguration(): Promise<SweepConfiguration> {
@@ -248,7 +308,7 @@ function toTrailDto(
   trail: TrailWithRelations,
   lastSweptAt: Date | undefined,
   statusResetAt: Date | undefined,
-  latestIssueType: CareType | undefined,
+  latestIssueStatus: LatestIssueStatus | undefined,
   configuration: SweepConfiguration,
   session?: ActiveSession,
 ): TrailDto {
@@ -256,20 +316,23 @@ function toTrailDto(
     sweepGreenMaxDays: trail.sweepGreenMaxDays ?? configuration.thresholds.sweepGreenMaxDays,
     sweepYellowMaxDays: trail.sweepYellowMaxDays ?? configuration.thresholds.sweepYellowMaxDays,
   }
-  const activeIssueStatus =
-    latestIssueType === CareType.FALLEN_TREE
-      ? SweepStatus.RED
-      : latestIssueType === CareType.BRANCH_IN_TRAIL
-        ? SweepStatus.YELLOW
-        : undefined
-  const { status, daysSinceSwept } = computeTrailStatus(
+  const { status: computedStatus, daysSinceSwept } = computeTrailStatus(
     lastSweptAt,
     statusResetAt,
-    activeIssueStatus,
+    latestIssueStatus?.authoritative ? undefined : latestIssueStatus?.status,
     thresholds,
     configuration.pauses,
   )
+  const status =
+    latestIssueStatus?.authoritative && latestIssueStatus.status !== undefined
+      ? latestIssueStatus.status
+      : computedStatus
   const lastCareEntry = trail.careEntries[0]
+  const lastControlAt =
+    latestIssueStatus?.reportCreatedAt &&
+    (!lastCareEntry || latestIssueStatus.reportCreatedAt >= lastCareEntry.createdAt)
+      ? latestIssueStatus.reportPerformedAt
+      : undefined
 
   const result: TrailDto = {
     id: trail.id,
@@ -280,7 +343,14 @@ function toTrailDto(
     ...thresholds,
     hasCustomSweepThresholds: trail.sweepGreenMaxDays !== null,
     sweepStatus: status,
-    hasActiveObstacle: activeIssueStatus !== undefined,
+    hasActiveObstacle: latestIssueStatus?.status !== undefined,
+    ...(latestIssueStatus?.authoritative && latestIssueStatus.status === SweepStatus.RED
+      ? {
+          activeObstacleReportComment: latestIssueStatus.comment ?? '',
+          activeObstacleReportPerformedAt: latestIssueStatus.reportPerformedAt,
+        }
+      : {}),
+    ...(lastControlAt ? { lastControlAt } : {}),
     lastSweptAt,
     daysSinceSwept,
     lastCareEntry: lastCareEntry && toCareEntryDto(lastCareEntry, session),
@@ -294,6 +364,32 @@ function toTrailDto(
   }
 
   return result
+}
+
+function conditionToIssueStatus(condition: TrailCondition): Exclude<SweepStatus, typeof SweepStatus.GREEN> | undefined {
+  switch (condition) {
+    case TrailCondition.PASSABLE_OBSTRUCTION:
+      return SweepStatus.YELLOW
+    case TrailCondition.DANGEROUS_OBSTRUCTION:
+      return SweepStatus.RED
+    case TrailCondition.CLEAR:
+      return undefined
+  }
+}
+
+function careTypeToIssueStatus(type: CareType): Exclude<SweepStatus, typeof SweepStatus.GREEN> | undefined {
+  switch (type) {
+    case CareType.FALLEN_TREE:
+      return SweepStatus.RED
+    case CareType.BRANCH_IN_TRAIL:
+      return SweepStatus.YELLOW
+    case CareType.CUT_BACK:
+    case CareType.REPAIR:
+    case CareType.INSPECTION:
+      return undefined
+    case CareType.SWEPT:
+      return undefined
+  }
 }
 
 function validateThresholds(green: number, yellow: number) {

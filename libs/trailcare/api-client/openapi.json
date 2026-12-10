@@ -100,6 +100,129 @@
         ]
       }
     },
+    "/api/trails/{trailId}/reports": {
+      "get": {
+        "description": "Condition reports for a trail, newest first",
+        "operationId": "getTrailReports",
+        "parameters": [
+          {
+            "name": "trailId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TrailReportDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "trailcare_session": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "trail-reports"
+        ]
+      },
+      "post": {
+        "description": "Record a trail condition and optional work together",
+        "operationId": "createTrailReport",
+        "parameters": [
+          {
+            "name": "trailId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTrailReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrailReportDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "trailcare_session": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "trail-reports"
+        ]
+      }
+    },
+    "/api/trails/{trailId}/reports/{reportId}": {
+      "delete": {
+        "description": "Undo a report and its bundled work together",
+        "operationId": "deleteTrailReport",
+        "parameters": [
+          {
+            "name": "trailId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "reportId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "trailcare_session": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "trail-reports"
+        ]
+      }
+    },
     "/api/trails/{trailId}/care-entries": {
       "get": {
         "description": "Care log of a trail, newest first",
@@ -1479,6 +1602,20 @@
             "type": "boolean",
             "description": "Whether a reported obstacle is currently affecting the traffic light"
           },
+          "activeObstacleReportComment": {
+            "type": "string",
+            "description": "Comment for the active dangerous report; empty when none was provided"
+          },
+          "activeObstacleReportPerformedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Date when the active dangerous report was performed"
+          },
+          "lastControlAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Date when the latest trail report was performed"
+          },
           "lastSweptAt": {
             "format": "date-time",
             "type": "string"
@@ -1535,6 +1672,104 @@
           "id",
           "name",
           "trails"
+        ]
+      },
+      "TrailCondition": {
+        "type": "string",
+        "enum": [
+          "CLEAR",
+          "PASSABLE_OBSTRUCTION",
+          "DANGEROUS_OBSTRUCTION"
+        ]
+      },
+      "TrailReportDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "trailId": {
+            "type": "number"
+          },
+          "condition": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TrailCondition"
+              }
+            ]
+          },
+          "performedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "performedBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "workEntries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CareEntryDto"
+            }
+          },
+          "undoableUntil": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Set when the current session may still undo this report"
+          }
+        },
+        "required": [
+          "id",
+          "trailId",
+          "condition",
+          "performedAt",
+          "createdAt",
+          "workEntries"
+        ]
+      },
+      "CreateTrailReportDto": {
+        "type": "object",
+        "properties": {
+          "condition": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TrailCondition"
+              }
+            ]
+          },
+          "workTypes": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "enum": [
+                "SWEPT",
+                "CUT_BACK",
+                "REPAIR",
+                "INSPECTION"
+              ]
+            }
+          },
+          "performedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Defaults to now"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "performedBy": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "condition"
         ]
       },
       "CreateCareEntryDto": {

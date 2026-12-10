@@ -23,6 +23,8 @@ import { CareService } from './care.service'
 import { configSchema } from './config'
 import { HealthController } from './health.controller'
 import { TrailController } from './trail.controller'
+import { TrailReportController } from './trail-report.controller'
+import { TrailReportService } from './trail-report.service'
 import { TrailService } from './trail.service'
 
 @Module({
@@ -42,9 +44,17 @@ import { TrailService } from './trail.service'
     PrismaModule,
     AuthModule,
   ],
-  controllers: [HealthController, TrailController, CareController, CareNeedController, AdminController],
+  controllers: [
+    HealthController,
+    TrailController,
+    TrailReportController,
+    CareController,
+    CareNeedController,
+    AdminController,
+  ],
   providers: [
     TrailService,
+    TrailReportService,
     CareService,
     CareNeedService,
     CareNeedCategoryService,

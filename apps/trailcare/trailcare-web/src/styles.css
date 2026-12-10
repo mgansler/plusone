@@ -318,6 +318,10 @@ textarea {
   isolation: isolate;
 }
 
+.trail-row:has(.trail-report-menu[open]) {
+  z-index: 2;
+}
+
 .trail-row > .blaze {
   align-self: center;
   margin-right: 8px;
@@ -386,9 +390,95 @@ textarea {
   font-weight: 600;
 }
 
+.trail-row-obstacle-warning {
+  overflow: hidden;
+  color: var(--tree);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .trail-row-comment {
   font-weight: 400;
   color: var(--muted);
+}
+
+.trail-row-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.trail-report-menu {
+  position: relative;
+}
+
+.trail-report-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.trail-report-menu-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.trail-report-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.trail-report-menu .trail-report-quick-actions {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 2;
+  width: max-content;
+  flex-direction: column;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+}
+
+.trail-report-option {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.trail-report-option:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.trail-report-panel {
+  margin: 20px 0 12px;
+}
+
+.trail-report-extra-fields-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 0;
 }
 
 .trail-row-last[data-type='FALLEN_TREE'] {
@@ -609,6 +699,18 @@ textarea {
   background: var(--tree);
 }
 
+.care-log-item[data-condition='CLEAR']::before {
+  background: var(--status-green);
+}
+
+.care-log-item[data-condition='PASSABLE_OBSTRUCTION']::before {
+  background: var(--status-yellow);
+}
+
+.care-log-item[data-condition='DANGEROUS_OBSTRUCTION']::before {
+  background: var(--status-red);
+}
+
 .care-log-head {
   display: flex;
   flex-wrap: wrap;
@@ -633,6 +735,11 @@ textarea {
 
 .care-log-comment {
   overflow-wrap: anywhere;
+}
+
+.care-log-work {
+  margin: 0;
+  color: var(--muted);
 }
 
 /* ── Forms ───────────────────────────────────────────────────────────── */
@@ -781,6 +888,18 @@ fieldset.field-row > legend {
   background: var(--status-yellow);
   border-color: var(--status-yellow);
   color: #17251d;
+}
+
+.chip[data-condition='PASSABLE_OBSTRUCTION'] input:checked + span {
+  background: var(--status-yellow);
+  border-color: var(--status-yellow);
+  color: #17251d;
+}
+
+.chip[data-condition='DANGEROUS_OBSTRUCTION'] input:checked + span {
+  background: var(--status-red);
+  border-color: var(--status-red);
+  color: #fff;
 }
 
 .chip input:focus-visible + span {

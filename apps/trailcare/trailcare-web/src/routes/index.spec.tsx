@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 
-import { CareType } from '@plusone/trailcare-api-client'
+import { CareType, SweepStatus, TrailCondition } from '@plusone/trailcare-api-client'
 
 import { toDayKey } from '../lib/format'
 import { fakeApi, httpError } from '../test/fake-api'
@@ -70,6 +70,30 @@ describe('trail list', () => {
     })
     expect(blaze.querySelector('.blaze-warning')).not.toBeNull()
     expect(blaze.textContent).not.toContain('9')
+  })
+
+  it('shows an orange dangerous-obstacle warning with a fallback when there is no comment', async () => {
+    const reportAt = new Date().toISOString()
+    fakeApi.on('GET', '/api/trail-areas', [
+      {
+        ...AREAS[0],
+        trails: [
+          {
+            ...AREAS[0].trails[0],
+            sweepStatus: SweepStatus.RED,
+            hasActiveObstacle: true,
+            activeObstacleReportComment: '',
+            activeObstacleReportPerformedAt: reportAt,
+          },
+        ],
+      },
+    ])
+    renderApp('/')
+
+    const warning = within(await screen.findByText('Klabuster').then(() => row('Klabuster'))).getByText(
+      'Heute: Hindernis im Trail',
+    )
+    expect(warning.classList.contains('trail-row-obstacle-warning')).toBe(true)
   })
 
   it('places the favorite toggle beside the trail name, not beside the status or details', async () => {
@@ -279,6 +303,81 @@ describe('trail list', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Rückgängig' }))
     expect(await screen.findByText('Rückgängig gemacht')).toBeTruthy()
     expect(fakeApi.calls('DELETE', '/api/care-entries/9')).toHaveLength(1)
+  })
+
+  it('reports a dangerous condition from a trail row and shows its comment', async () => {
+    const reportAt = new Date().toISOString()
+    const previousInspectionAt = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString()
+    let areas = AREAS
+    areas = [
+      {
+        ...AREAS[0],
+        trails: AREAS[0].trails.map((item) =>
+          item.id === 1
+            ? { ...item, lastCareEntry: careEntry({ type: CareType.INSPECTION, performedAt: previousInspectionAt }) }
+            : item,
+        ),
+      },
+      AREAS[1],
+    ]
+    fakeApi.on('GET', '/api/trail-areas', () => areas)
+    fakeApi.on('POST', '/api/trails/1/reports', (config: { data?: unknown }) => {
+      const { condition } = config.data as { condition: TrailCondition }
+      areas = [
+        {
+          ...AREAS[0],
+          trails: AREAS[0].trails.map((item) =>
+            item.id === 1
+              ? {
+                  ...item,
+                  sweepStatus: SweepStatus.RED,
+                  hasActiveObstacle: true,
+                  activeObstacleReportComment: 'Baum blockiert den Trail',
+                  activeObstacleReportPerformedAt: reportAt,
+                  lastControlAt: reportAt,
+                }
+              : item,
+          ),
+        },
+        AREAS[1],
+      ]
+      return {
+        id: 8,
+        trailId: 1,
+        condition,
+        performedAt: reportAt,
+        comment: 'Baum blockiert den Trail',
+        createdAt: new Date().toISOString(),
+        workEntries: [],
+      }
+    })
+    renderApp('/')
+
+    const klabuster = await screen.findByText('Klabuster').then(() => row('Klabuster'))
+    fireEvent.click(within(klabuster).getByText('Melden'))
+    fireEvent.click(within(klabuster).getByRole('button', { name: /Gefährlich.*melden/ }))
+
+    expect(await screen.findByText('Kontrollmeldung gespeichert: Klabuster')).toBeTruthy()
+    expect(fakeApi.bodies('POST', '/api/trails/1/reports')).toEqual([
+      { condition: TrailCondition.DANGEROUS_OBSTRUCTION },
+    ])
+    await waitFor(() => expect(row('Klabuster').dataset.status).toBe(SweepStatus.RED))
+    expect(within(row('Klabuster')).getByText('Heute: Kontrolliert')).toBeTruthy()
+    const warning = within(row('Klabuster')).getByText('Heute: Baum blockiert den Trail')
+    expect(warning.classList.contains('trail-row-obstacle-warning')).toBe(true)
+  })
+
+  it('closes the report menu when clicking outside it', async () => {
+    renderApp('/')
+
+    const klabuster = await screen.findByText('Klabuster').then(() => row('Klabuster'))
+    const menu = within(klabuster).getByText('Melden').closest('details') as HTMLDetailsElement
+
+    fireEvent.click(within(klabuster).getByText('Melden'))
+    expect(menu.open).toBe(true)
+
+    fireEvent.click(document.body)
+    expect(menu.open).toBe(false)
   })
 
   it('reports a failed sweep', async () => {

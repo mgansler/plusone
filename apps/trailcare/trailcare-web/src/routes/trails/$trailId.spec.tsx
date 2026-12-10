@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 
-import { CareType, SweepStatus } from '@plusone/trailcare-api-client'
+import { CareType, CreateTrailReportDtoWorkTypesItem, SweepStatus, TrailCondition } from '@plusone/trailcare-api-client'
+import type { TrailReportDto } from '@plusone/trailcare-api-client'
 
 import { toDayKey } from '../../lib/format'
 import { fakeApi, httpError } from '../../test/fake-api'
@@ -29,11 +30,25 @@ const LOG = [
   careEntry({ id: 1, trailId: 4, type: CareType.SWEPT, performedAt: '2026-10-22T12:00:00.000Z' }),
 ]
 
-function setup(session = USER, entries = LOG) {
+const REPORTS: Array<TrailReportDto> = [
+  {
+    id: 8,
+    trailId: 4,
+    condition: TrailCondition.DANGEROUS_OBSTRUCTION,
+    performedAt: '2026-10-30T12:00:00.000Z',
+    comment: 'Fichte liegt quer',
+    performedBy: 'Jonas',
+    createdAt: '2026-10-30T12:00:00.000Z',
+    workEntries: [careEntry({ id: 80, trailId: 4, type: CareType.SWEPT })],
+  },
+]
+
+function setup(session = USER, entries = LOG, reports: Array<TrailReportDto> = []) {
   fakeApi
     .on('GET', '/api/auth/session', session)
     .on('GET', '/api/trails/4', JOJO)
     .on('GET', '/api/trails/4/care-entries', entries)
+    .on('GET', '/api/trails/4/reports', reports)
   return renderApp('/trails/4')
 }
 
@@ -56,6 +71,20 @@ describe('trail page', () => {
     expect(within(items[0]).getByText('Fichte nach dem Drop')).toBeTruthy()
     expect(within(items[0]).getByText('Mia')).toBeTruthy()
     expect(within(items[0]).getByText('Do., 29. Okt. 2026')).toBeTruthy()
+  })
+
+  it('shows reports and bundled work chronologically without duplicate entries', async () => {
+    setup(USER, LOG, REPORTS)
+
+    const items = await screen.findAllByRole('listitem')
+    expect(items.map((item) => item.querySelector('.care-log-type')?.textContent)).toEqual([
+      'Kontrolle · Gefährlich oder blockiert',
+      'Baum im Trail',
+      'Gefegt',
+    ])
+    expect(within(items[0]).getByText('Gemacht: Gefegt')).toBeTruthy()
+    expect(within(items[0]).getByText('Fichte liegt quer')).toBeTruthy()
+    expect(within(items[0]).getByText('Jonas')).toBeTruthy()
   })
 
   it('shows and toggles the favorite status beside the trail name', async () => {
@@ -84,6 +113,7 @@ describe('trail page', () => {
       throw httpError(404, 'Not Found', '/api/trails/99')
     })
     fakeApi.on('GET', '/api/trails/99/care-entries', [])
+    fakeApi.on('GET', '/api/trails/99/reports', [])
     renderApp('/trails/99')
     expect(await screen.findByText('Not Found')).toBeTruthy()
   })
@@ -98,63 +128,82 @@ describe('trail page', () => {
     expect(fakeApi.bodies('POST', '/api/trails/4/care-entries')).toEqual([{ type: CareType.SWEPT }])
   })
 
-  it('records other work on an earlier day and remembers the name', async () => {
-    fakeApi.on('POST', '/api/trails/4/care-entries', careEntry({ id: 9, trailId: 4, type: CareType.FALLEN_TREE }))
+  it('records a condition with optional work and details on an earlier day', async () => {
+    fakeApi.on('POST', '/api/trails/4/reports', {})
     setup()
 
-    fireEvent.click(await screen.findByText('Anderes Datum oder andere Arbeit eintragen'))
+    fireEvent.click(await screen.findByText('Kontrollmeldung mit Arbeit oder weiteren Angaben'))
     const today = toDayKey(new Date())
-    const dateInput = screen.getByLabelText<HTMLInputElement>('Wann?')
-    expect(dateInput.value).toBe(today)
+    fireEvent.click(screen.getByRole('radio', { name: 'Gefährlich oder blockiert' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Kontrolliert' }))
+    expect(screen.queryByText('Weitere Angaben (optional)')).toBeNull()
+    const dateInput = screen.getByLabelText<HTMLInputElement>('Datum (optional)')
+    expect(dateInput.value).toBe('')
     expect(dateInput.max).toBe(today)
 
-    fireEvent.click(screen.getByRole('radio', { name: 'Baum im Trail' }))
     expect(screen.getByLabelText<HTMLTextAreaElement>('Kommentar (optional)').placeholder).toBe(
-      'Wo liegt der Baum? Kommt man vorbei?',
+      'Wo ist die Gefahr? Ist die Passage blockiert?',
     )
     fireEvent.change(dateInput, { target: { value: '2026-10-30' } })
     fireEvent.change(screen.getByLabelText('Dein Name (optional)'), { target: { value: ' Jonas ' } })
     fireEvent.change(screen.getByLabelText('Kommentar (optional)'), { target: { value: 'Liegt quer' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Eintragen' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Kontrollmeldung speichern' }))
 
-    expect(await screen.findByText('Baum im Trail gemeldet: Jojo')).toBeTruthy()
-    const [body] = fakeApi.bodies('POST', '/api/trails/4/care-entries') as Array<Record<string, string>>
-    expect(body).toMatchObject({ type: CareType.FALLEN_TREE, performedBy: 'Jonas', comment: 'Liegt quer' })
+    expect(await screen.findByText('Kontrollmeldung gespeichert: Jojo')).toBeTruthy()
+    const [body] = fakeApi.bodies('POST', '/api/trails/4/reports') as Array<{
+      condition: TrailCondition
+      workTypes: Array<CreateTrailReportDtoWorkTypesItem>
+      performedAt: string
+      performedBy: string
+      comment: string
+    }>
+    expect(body).toMatchObject({
+      condition: TrailCondition.DANGEROUS_OBSTRUCTION,
+      workTypes: [CreateTrailReportDtoWorkTypesItem.INSPECTION],
+      performedBy: 'Jonas',
+      comment: 'Liegt quer',
+    })
     expect(toDayKey(new Date(body.performedAt))).toBe('2026-10-30')
     expect(new Date(body.performedAt).getHours()).toBe(12)
 
-    // The comment is cleared for the next entry, the name stays
+    // The details are reset for the next report, the name stays
     await waitFor(() => expect(screen.getByLabelText<HTMLTextAreaElement>('Kommentar (optional)').value).toBe(''))
     expect(localStorage.getItem('trailcare-name')).toBe('Jonas')
   })
 
-  it('explains obstacle severity immediately when selected, without hover', async () => {
+  it('explains reported conditions immediately when selected', async () => {
     setup()
 
-    fireEvent.click(await screen.findByText('Anderes Datum oder andere Arbeit eintragen'))
-    fireEvent.click(screen.getByRole('radio', { name: 'Ast im Trail' }))
-    expect(screen.getByText(/Gelb: Ein Ast, den mehrere Personen bewegen könnten/)).toBeTruthy()
+    fireEvent.click(await screen.findByText('Kontrollmeldung mit Arbeit oder weiteren Angaben'))
+    fireEvent.click(screen.getByRole('radio', { name: 'Passierbar' }))
+    expect(screen.getByText(/Ein kleines Hindernis ist vorhanden, aber sicher passierbar/)).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('radio', { name: 'Baum im Trail' }))
-    expect(screen.getByText(/Rot: Ein umgestürzter Baum blockiert den Trail/)).toBeTruthy()
-    expect(
-      screen.getByText(/Die Ampel wechselt nach einer passenden Arbeit oder Kontrolle wieder auf Grün/),
-    ).toBeTruthy()
+    fireEvent.click(screen.getByRole('radio', { name: 'Gefährlich oder blockiert' }))
+    expect(screen.getByText(/Ein gefährliches oder blockierendes Hindernis ist vorhanden/)).toBeTruthy()
   })
 
-  it('sends no date for today and prefills the remembered name', async () => {
+  it('sends a quick condition report without optional fields', async () => {
     localStorage.setItem('trailcare-name', 'Mia')
-    fakeApi.on('POST', '/api/trails/4/care-entries', careEntry({ id: 9, trailId: 4 }))
+    fakeApi.on('POST', '/api/trails/4/reports', {})
     setup()
 
-    fireEvent.click(await screen.findByText('Anderes Datum oder andere Arbeit eintragen'))
-    expect(screen.getByLabelText<HTMLInputElement>('Dein Name (optional)').value).toBe('Mia')
-    fireEvent.click(screen.getByRole('button', { name: 'Eintragen' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Jojo: Passierbar melden' }))
 
-    await screen.findByText('Gefegt eingetragen: Jojo')
-    expect(fakeApi.bodies('POST', '/api/trails/4/care-entries')).toEqual([
-      { type: CareType.SWEPT, performedAt: undefined, performedBy: 'Mia', comment: undefined },
+    await screen.findByText('Kontrollmeldung gespeichert: Jojo')
+    expect(fakeApi.bodies('POST', '/api/trails/4/reports')).toEqual([
+      { condition: TrailCondition.PASSABLE_OBSTRUCTION },
     ])
+  })
+
+  it('shows an error when a quick condition report fails', async () => {
+    fakeApi.on('POST', '/api/trails/4/reports', () => {
+      throw httpError(500)
+    })
+    setup()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Jojo: Gefährlich oder blockiert melden' }))
+
+    expect(await screen.findByText('Das hat nicht geklappt. Bitte versuch es nochmal.')).toBeTruthy()
   })
 
   it('hides editing from users', async () => {
