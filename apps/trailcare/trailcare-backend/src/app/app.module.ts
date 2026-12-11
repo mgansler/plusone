@@ -22,6 +22,7 @@ import { CareController } from './care.controller'
 import { CareService } from './care.service'
 import { configSchema } from './config'
 import { HealthController } from './health.controller'
+import { InternalController } from './internal.controller'
 import { TrailController } from './trail.controller'
 import { TrailReportController } from './trail-report.controller'
 import { TrailReportService } from './trail-report.service'
@@ -51,6 +52,7 @@ import { TrailService } from './trail.service'
     CareController,
     CareNeedController,
     AdminController,
+    InternalController,
   ],
   providers: [
     TrailService,

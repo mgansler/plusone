@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { PrismaService } from '@plusone/trailcare-persistence'
 
-import { BackupService } from '../backup.service'
+import { BackupService } from './backup.service'
 
 function createMockConfigService(backupDir: string | undefined, maxBackups = 3) {
   return {
@@ -92,6 +92,28 @@ describe('BackupService', () => {
       expect(result.path).toContain(backupDir)
       expect(result.sizeBytes).toBeGreaterThan(0)
       expect(result.createdAt).toBeDefined()
+    })
+
+    it('should not rotate backups when creating a backup manually', async () => {
+      for (let i = 1; i <= 5; i++) {
+        await writeFile(join(backupDir, `backup-2024-01-${String(i).padStart(2, '0')}T00-00-00.db`), 'test')
+      }
+
+      await service.createBackup()
+
+      expect(await service.listBackups()).toHaveLength(6)
+    })
+  })
+
+  describe('scheduledBackup', () => {
+    it('should rotate backups after creating the scheduled backup', async () => {
+      for (let i = 1; i <= 5; i++) {
+        await writeFile(join(backupDir, `backup-2024-01-${String(i).padStart(2, '0')}T00-00-00.db`), 'test')
+      }
+
+      await service.scheduledBackup()
+
+      expect(await service.listBackups()).toHaveLength(3)
     })
   })
 

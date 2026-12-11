@@ -48,6 +48,7 @@ export class BackupService implements OnModuleInit {
 
     try {
       const backup = await this.createBackup()
+      await this.rotateBackups()
       this.logger.log(`Scheduled backup created: ${backup.fileName}`)
     } catch (error) {
       this.logger.error('Scheduled backup failed', error)
@@ -67,8 +68,6 @@ export class BackupService implements OnModuleInit {
     // VACUUM INTO creates a consistent copy of the database
     await this.prisma.$executeRawUnsafe(`VACUUM INTO '${fullPath}'`)
     this.logger.log(`Backup created: ${fileName}`)
-
-    await this.rotateBackups()
 
     const fileStat = await stat(fullPath)
     return {
