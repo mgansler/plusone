@@ -20,7 +20,7 @@ services:
 
   database:
     restart: always
-    image: postgres:19-alpine
+    image: postgres:19.0-alpine3.25
     networks:
       - default
     environment:

@@ -1,6 +1,6 @@
 services:
   database:
-    image: postgres:19-alpine
+    image: postgres:19.0-alpine3.25
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: local_db_password

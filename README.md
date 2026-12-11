@@ -8,6 +8,8 @@
 
 A RSS feed reader.
 
+See the [PostgreSQL major-version upgrade runbook](apps/feeds/feeds-app/db-upgrade.md) for the production database upgrade procedure.
+
 ### Market News Trader
 
 An independent local-news analysis dashboard with rule-based recommendations and paper-trading simulation. It has no broker connection and does not place real orders.
