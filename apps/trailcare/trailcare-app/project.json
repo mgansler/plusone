@@ -38,6 +38,7 @@
         "ci": {
           "commands": [
             "DOCKER_IMAGE_NAME=${CI_REGISTRY_IMAGE}/trailcare-app/${CI_COMMIT_REF_SLUG} docker compose -f apps/trailcare/trailcare-app/docker-compose.yml pull",
+            "DOCKER_IMAGE_NAME=${CI_REGISTRY_IMAGE}/trailcare-app/${CI_COMMIT_REF_SLUG} docker compose -f apps/trailcare/trailcare-app/docker-compose.yml exec -T app curl -fsS -X POST http://127.0.0.1:3105/api/internal/backup",
             "DOCKER_IMAGE_NAME=${CI_REGISTRY_IMAGE}/trailcare-app/${CI_COMMIT_REF_SLUG} docker compose -f apps/trailcare/trailcare-app/docker-compose.yml up -d --remove-orphans"
           ]
         }
