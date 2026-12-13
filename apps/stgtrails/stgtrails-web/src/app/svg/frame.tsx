@@ -21,7 +21,7 @@ type FrameProps = {
 }
 
 export function Frame({ timestamps, sunriseSunset }: Readonly<FrameProps>) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const isDesktop = useIsDesktop()
 
   return (
@@ -43,14 +43,15 @@ export function Frame({ timestamps, sunriseSunset }: Readonly<FrameProps>) {
           .filter((datetime) => datetime.getHours() === 0)
           .map((datetime) => {
             const x = getXForTimestamp(datetime, timestamps[0], timestamps[timestamps.length - 1], isDesktop)
+            const formattedDate = datetime.toLocaleDateString(i18n.language)
 
             return (
-              <Fragment key={datetime.toLocaleDateString()}>
+              <Fragment key={formattedDate}>
                 <text x={x + 8} y={20} fill={'#52645b'} fontSize={13} fontWeight={600}>
-                  {t([WEEKDAYS[datetime.getDay()]])}, {datetime.toLocaleDateString()}
+                  {t([WEEKDAYS[datetime.getDay()]])}, {formattedDate}
                 </text>
                 <text x={x + 8} y={37} fill={'#829087'} fontSize={11}>
-                  {getSunsetString(t, datetime, sunriseSunset)}
+                  {getSunsetString(t, datetime, sunriseSunset, i18n.language)}
                 </text>
                 {x > 0 && x < getChartWidth(isDesktop) ? (
                   <line stroke={'#e4ebe7'} strokeWidth={1} x1={x} x2={x} y1={0} y2={getChartHeight(isDesktop)} />

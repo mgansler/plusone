@@ -45,14 +45,21 @@ export function getXForTimestamp(ts: number, weather: Array<WeatherDataResponseD
   return (getChartWidth(isDesktop) / end) * now
 }
 
-export function getSunsetString(t: TFunction, date: Date, sunriseSunsetData: Array<SunriseSunsetResponseDto>): string {
+export function getSunsetString(
+  t: TFunction,
+  date: Date,
+  sunriseSunsetData: Array<SunriseSunsetResponseDto>,
+  locale: string,
+): string {
   const sunriseSunsetForDay = sunriseSunsetData.find(
     (sunriseSunsetResponse) =>
       sunriseSunsetResponse.date ===
       `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')}`,
   )
   return sunriseSunsetForDay
-    ? t(['svg.sunset'], { time: new Date(sunriseSunsetForDay.sunset).toLocaleTimeString() })
+    ? t(['svg.sunset'], {
+        time: new Date(sunriseSunsetForDay.sunset).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
+      })
     : ''
 }
 

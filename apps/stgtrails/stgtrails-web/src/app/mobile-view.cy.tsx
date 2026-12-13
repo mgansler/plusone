@@ -86,7 +86,7 @@ function generateWeatherDay(date: Date): Array<WeatherDataResponseDto> {
 }
 
 function assertVisibleDay(date: Date) {
-  const formattedDate = date.toLocaleDateString()
+  const formattedDate = date.toLocaleDateString('en')
   cy.get('.svg-item svg text').should(($labels) => {
     expect(Array.from($labels).some((label) => label.textContent?.includes(formattedDate))).to.equal(true)
   })

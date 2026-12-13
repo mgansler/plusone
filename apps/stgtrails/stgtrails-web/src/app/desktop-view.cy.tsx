@@ -1,3 +1,4 @@
+import i18n from 'i18next'
 import type { ReactNode } from 'react'
 
 import type { SunriseSunsetResponseDto, WeatherDataResponseDto } from '@plusone/stgtrails-api-client'
@@ -12,6 +13,7 @@ const FIXED_NOW = new Date(2025, 0, 2, 12)
 
 describe('DesktopView', () => {
   beforeEach(() => cy.clock(FIXED_NOW.getTime()))
+  afterEach(() => cy.then(() => i18n.changeLanguage('en')))
 
   it('fills precipitation time slots without gaps in sparse and dense charts', () => {
     const assertBarsFillSlots = (pointCount: number) => {
@@ -126,8 +128,61 @@ describe('DesktopView', () => {
       .then((lines) => expect(Number(lines[0].getAttribute('x1'))).to.be.closeTo(490, 0.000001))
     cy.get('svg text').should(($labels) => {
       expect(
-        Array.from($labels).some((label) => label.textContent?.includes(timestamps[0].toLocaleDateString())),
+        Array.from($labels).some((label) => label.textContent?.includes(timestamps[0].toLocaleDateString('en'))),
       ).to.equal(true)
+    })
+  })
+
+  it('formats day labels using the active language instead of the browser default', () => {
+    const date = new Date(2025, 0, 15)
+    const nativeToLocaleDateString = Date.prototype.toLocaleDateString
+
+    cy.stub(Date.prototype, 'toLocaleDateString').callsFake(function (this: Date, locales, options) {
+      return nativeToLocaleDateString.call(this, locales ?? 'en-US', options)
+    })
+    cy.then(() => i18n.changeLanguage('de'))
+    cy.mount(
+      (
+        <svg viewBox="0 0 980 600">
+          <Frame timestamps={[date, new Date(2025, 0, 16), new Date(2025, 0, 17)]} sunriseSunset={[]} />
+        </svg>
+      ) as ReactNode,
+    )
+
+    const expectedDate = new Intl.DateTimeFormat('de').format(date)
+    cy.get('svg text').should(($labels) => {
+      expect(Array.from($labels).some((label) => label.textContent?.includes(expectedDate))).to.equal(true)
+    })
+  })
+
+  it('formats sunset times using the active language', () => {
+    const date = new Date(2025, 0, 15)
+    const sunset = new Date(2025, 0, 15, 16, 31)
+    const nativeToLocaleTimeString = Date.prototype.toLocaleTimeString
+
+    cy.stub(Date.prototype, 'toLocaleTimeString').callsFake(function (this: Date, locales, options) {
+      return nativeToLocaleTimeString.call(this, locales ?? 'en-US', options)
+    })
+    cy.then(() => i18n.changeLanguage('de'))
+    cy.mount(
+      (
+        <svg viewBox="0 0 980 600">
+          <Frame
+            timestamps={[date, new Date(2025, 0, 16), new Date(2025, 0, 17)]}
+            sunriseSunset={[
+              {
+                date: formatLocalDate(date),
+                sunrise: sunset.toISOString(),
+                sunset: sunset.toISOString(),
+              },
+            ]}
+          />
+        </svg>
+      ) as ReactNode,
+    )
+
+    cy.get('svg text').should(($labels) => {
+      expect(Array.from($labels).some((label) => label.textContent?.includes('16:31'))).to.equal(true)
     })
   })
 
@@ -163,7 +218,9 @@ describe('DesktopView', () => {
   it('shows sunset labels for the matching days', () => {
     const weather = generateWeatherData(-3)
     const sunriseSunset = generateSunriseSunsetData()
-    const expectedSunsetTimes = sunriseSunset.map(({ sunset }) => new Date(sunset).toLocaleTimeString())
+    const expectedSunsetTimes = sunriseSunset.map(({ sunset }) =>
+      new Date(sunset).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' }),
+    )
     cy.mount((<DesktopView weather={weather} sunriseSunset={sunriseSunset} threshold={0.33} />) as ReactNode)
 
     cy.findAllByText(/Sunset at.+/i).should(($sunsets) => {
