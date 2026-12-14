@@ -7,6 +7,11 @@
   "implicitDependencies": ["borgo-web"],
   "targets": {
     "e2e": {
+      "outputs": [
+        "{workspaceRoot}/coverage/cypress/borgo-e2e",
+        "{workspaceRoot}/dist/cypress/apps/borgo/borgo-e2e/videos",
+        "{workspaceRoot}/dist/cypress/apps/borgo/borgo-e2e/screenshots"
+      ],
       "configurations": {
         "watch": {
           "command": "cypress open --e2e"

@@ -9,6 +9,11 @@
     "e2e": {
       "defaultConfiguration": "production",
       "parallelism": true,
+      "outputs": [
+        "{workspaceRoot}/coverage/cypress/feeds-e2e",
+        "{workspaceRoot}/dist/cypress/apps/feeds/feeds-e2e/videos",
+        "{workspaceRoot}/dist/cypress/apps/feeds/feeds-e2e/screenshots"
+      ],
       "dependsOn": [
         {
           "target": "serve",

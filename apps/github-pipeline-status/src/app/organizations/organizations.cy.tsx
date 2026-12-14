@@ -34,10 +34,12 @@ describe('Organizations', () => {
 
   it('should render successfully with an empty result', () => {
     cy.graphql('organizations.empty.json').as('fetch')
+    cy.graphql('repository-overview.empty.json', { filter: 'RepositoryOverview' }).as('repository-overview')
 
     mountOrganizations()
 
     cy.wait('@fetch')
+    cy.wait('@repository-overview')
   })
 
   it('should render successfully with an entry', () => {

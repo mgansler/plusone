@@ -31,6 +31,11 @@
       }
     },
     "component-test": {
+      "outputs": [
+        "{workspaceRoot}/coverage/cypress/elgato-web",
+        "{workspaceRoot}/dist/cypress/apps/elgato/elgato-web/videos",
+        "{workspaceRoot}/dist/cypress/apps/elgato/elgato-web/screenshots"
+      ],
       "configurations": {
         "watch": {
           "command": "cypress open --component"

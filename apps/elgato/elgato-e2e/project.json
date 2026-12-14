@@ -7,6 +7,11 @@
   "implicitDependencies": ["elgato-web"],
   "targets": {
     "e2e": {
+      "outputs": [
+        "{workspaceRoot}/coverage/cypress/elgato-e2e",
+        "{workspaceRoot}/dist/cypress/apps/elgato/elgato-e2e/videos",
+        "{workspaceRoot}/dist/cypress/apps/elgato/elgato-e2e/screenshots"
+      ],
       "configurations": {
         "watch": {
           "command": "cypress open --e2e"

@@ -1,0 +1,7 @@
+{
+  "all": true,
+  "include": ["../../apps/github-pipeline-status/src/**/*.{js,jsx,ts,tsx}"],
+  "exclude": ["**/*.cy.*", "**/*.spec.*", "**/*.test.*", "**/*.gen.*", "**/test-*.{js,jsx,ts,tsx}"],
+  "report-dir": "../../coverage/cypress/github-pipeline-status-e2e",
+  "reporter": ["text-summary", "cobertura"]
+}

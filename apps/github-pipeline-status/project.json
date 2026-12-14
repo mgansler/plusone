@@ -47,6 +47,11 @@
       }
     },
     "component-test": {
+      "outputs": [
+        "{workspaceRoot}/coverage/cypress/github-pipeline-status",
+        "{workspaceRoot}/dist/cypress/apps/github-pipeline-status/videos",
+        "{workspaceRoot}/dist/cypress/apps/github-pipeline-status/screenshots"
+      ],
       "configurations": {
         "watch": {
           "command": "cypress open --component"

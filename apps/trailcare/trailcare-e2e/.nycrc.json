@@ -1,0 +1,7 @@
+{
+  "all": true,
+  "include": ["../../../apps/trailcare/trailcare-web/src/**/*.{js,jsx,ts,tsx}"],
+  "exclude": ["**/*.cy.*", "**/*.spec.*", "**/*.test.*", "**/*.gen.*", "**/test-*.{js,jsx,ts,tsx}"],
+  "report-dir": "../../../coverage/cypress/trailcare-e2e",
+  "reporter": ["text-summary", "cobertura"]
+}

@@ -10,6 +10,17 @@ import {
   startGoogleMock,
 } from './src/support/google-mock'
 
+const registerCodeCoverageTasks: (
+  on: Cypress.PluginEvents,
+  config: Cypress.PluginConfigOptions,
+) => Cypress.PluginConfigOptions = (on, config) => {
+  if (process.env.CYPRESS_COVERAGE !== 'true') {
+    return config
+  }
+  require('node:fs').rmSync(require('node:path').join(process.cwd(), '.nyc_output'), { recursive: true, force: true })
+  return require('@cypress/code-coverage/task')(on, config)
+}
+
 // Not the port of the dev backend (3333), so a running dev server is never reused with its database
 const PORT = 3433
 const GOOGLE_MOCK_PORT = 3435
@@ -51,6 +62,7 @@ export default defineConfig({
     viewportWidth: 1280,
     viewportHeight: 800,
     async setupNodeEvents(on, config) {
+      const coverageConfig = registerCodeCoverageTasks(on, config)
       await startGoogleMock(GOOGLE_MOCK_PORT)
       on('task', {
         'db:reset': () => {
@@ -59,7 +71,7 @@ export default defineConfig({
         },
         'google:user': setGoogleUser,
       })
-      return preset.setupNodeEvents(on, config)
+      return preset.setupNodeEvents(on, coverageConfig)
     },
   },
   // retries: 2,

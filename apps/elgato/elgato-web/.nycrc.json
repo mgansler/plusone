@@ -1,0 +1,7 @@
+{
+  "all": true,
+  "include": ["src/**/*.{js,jsx,ts,tsx}"],
+  "exclude": ["**/*.cy.*", "**/*.spec.*", "**/*.test.*", "**/*.gen.*", "**/test-*.{js,jsx,ts,tsx}"],
+  "report-dir": "../../../coverage/cypress/elgato-web",
+  "reporter": ["text-summary", "cobertura"]
+}

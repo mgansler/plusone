@@ -13,6 +13,7 @@
 // https://on.cypress.io/configuration
 // ***********************************************************
 
+import '@cypress/code-coverage/support'
 import '@testing-library/cypress/add-commands'
 
 // Import commands.ts using ES2015 syntax:

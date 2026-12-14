@@ -7,6 +7,11 @@
   "implicitDependencies": ["github-pipeline-status"],
   "targets": {
     "e2e": {
+      "outputs": [
+        "{workspaceRoot}/coverage/cypress/github-pipeline-status-e2e",
+        "{workspaceRoot}/dist/cypress/apps/github-pipeline-status-e2e/videos",
+        "{workspaceRoot}/dist/cypress/apps/github-pipeline-status-e2e/screenshots"
+      ],
       "configurations": {
         "watch": {
           "command": "cypress open --e2e"

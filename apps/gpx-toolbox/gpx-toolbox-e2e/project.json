@@ -7,6 +7,11 @@
   "implicitDependencies": ["gpx-toolbox-backend", "gpx-toolbox-web", "gpx-toolbox-persistence"],
   "targets": {
     "e2e": {
+      "outputs": [
+        "{workspaceRoot}/coverage/cypress/gpx-toolbox-e2e",
+        "{workspaceRoot}/dist/cypress/apps/gpx-toolbox/gpx-toolbox-e2e/videos",
+        "{workspaceRoot}/dist/cypress/apps/gpx-toolbox/gpx-toolbox-e2e/screenshots"
+      ],
       "dependsOn": [
         {
           "target": "e2e-db-setup",

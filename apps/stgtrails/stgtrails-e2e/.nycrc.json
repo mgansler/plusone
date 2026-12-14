@@ -1,0 +1,7 @@
+{
+  "all": true,
+  "include": ["../../../apps/stgtrails/stgtrails-web/src/**/*.{js,jsx,ts,tsx}"],
+  "exclude": ["**/*.cy.*", "**/*.spec.*", "**/*.test.*", "**/*.gen.*", "**/test-*.{js,jsx,ts,tsx}"],
+  "report-dir": "../../../coverage/cypress/stgtrails-e2e",
+  "reporter": ["text-summary", "cobertura"]
+}

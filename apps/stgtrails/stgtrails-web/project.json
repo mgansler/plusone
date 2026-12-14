@@ -58,6 +58,11 @@
       }
     },
     "component-test": {
+      "outputs": [
+        "{workspaceRoot}/coverage/cypress/stgtrails-web",
+        "{workspaceRoot}/dist/cypress/apps/stgtrails/stgtrails-web/videos",
+        "{workspaceRoot}/dist/cypress/apps/stgtrails/stgtrails-web/screenshots"
+      ],
       "configurations": {
         "watch": {
           "command": "cypress open --component"

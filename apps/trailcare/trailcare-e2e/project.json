@@ -7,6 +7,11 @@
   "implicitDependencies": ["trailcare-backend", "trailcare-web", "trailcare-persistence"],
   "targets": {
     "e2e": {
+      "outputs": [
+        "{workspaceRoot}/coverage/cypress/trailcare-e2e",
+        "{workspaceRoot}/dist/cypress/apps/trailcare/trailcare-e2e/videos",
+        "{workspaceRoot}/dist/cypress/apps/trailcare/trailcare-e2e/screenshots"
+      ],
       "dependsOn": [
         {
           "target": "e2e-db-setup",

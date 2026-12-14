@@ -7,6 +7,11 @@
   "implicitDependencies": ["stgtrails-backend", "stgtrails-web", "stgtrails-persistence"],
   "targets": {
     "e2e": {
+      "outputs": [
+        "{workspaceRoot}/coverage/cypress/stgtrails-e2e",
+        "{workspaceRoot}/dist/cypress/apps/stgtrails/stgtrails-e2e/videos",
+        "{workspaceRoot}/dist/cypress/apps/stgtrails/stgtrails-e2e/screenshots"
+      ],
       "dependsOn": [
         {
           "target": "e2e-db-setup",

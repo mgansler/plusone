@@ -75,7 +75,7 @@
     },
     "build": [
       {
-        "inputs": ["production", "^production"],
+        "inputs": ["production", "^production", { "env": "CYPRESS_COVERAGE" }],
         "cache": true,
         "dependsOn": ["^build"]
       },
@@ -96,7 +96,7 @@
     ],
     "e2e": [
       {
-        "inputs": ["default", "^production"],
+        "inputs": ["default", "^production", { "env": "CYPRESS_COVERAGE" }],
         "cache": true
       },
       {
@@ -111,7 +111,7 @@
     ],
     "component-test": [
       {
-        "inputs": ["default", "^production"],
+        "inputs": ["default", "^production", { "env": "CYPRESS_COVERAGE" }],
         "cache": true
       },
       {

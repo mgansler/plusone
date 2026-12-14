@@ -1,6 +1,17 @@
 import { nxE2EPreset } from '@nx/cypress/plugins/cypress-preset'
 import { defineConfig } from 'cypress'
 
+const registerCodeCoverageTasks: (
+  on: Cypress.PluginEvents,
+  config: Cypress.PluginConfigOptions,
+) => Cypress.PluginConfigOptions = (on, config) => {
+  if (process.env.CYPRESS_COVERAGE !== 'true') {
+    return config
+  }
+  require('node:fs').rmSync(require('node:path').join(process.cwd(), '.nyc_output'), { recursive: true, force: true })
+  return require('@cypress/code-coverage/task')(on, config)
+}
+
 const adminPassword = 'e2e-admin'
 const crewPassword = 'e2e-crew'
 // Not the dev server port (3105): @nx/cypress reuses a server that is already running on the base URL,
@@ -17,6 +28,15 @@ process.env.TRAILCARE_ADMIN_PASSWORD = adminPassword
 process.env.TRAILCARE_INITIAL_ACCESS_PASSWORD = crewPassword
 process.env.PORT = String(port)
 
+const preset = nxE2EPreset(__filename, {
+  webServerCommands: {
+    default: 'npx nx run trailcare-backend:serve:production',
+    production: 'npx nx run trailcare-backend:serve:production',
+  },
+  cypressDir: 'src',
+  bundler: 'vite',
+})
+
 export default defineConfig({
   reporter: 'junit',
   reporterOptions: {
@@ -24,14 +44,11 @@ export default defineConfig({
     testCaseSwitchClassnameAndName: true,
   },
   e2e: {
-    ...nxE2EPreset(__filename, {
-      webServerCommands: {
-        default: 'npx nx run trailcare-backend:serve:production',
-        production: 'npx nx run trailcare-backend:serve:production',
-      },
-      cypressDir: 'src',
-      bundler: 'vite',
-    }),
+    ...preset,
+    setupNodeEvents(on, config) {
+      const coverageConfig = registerCodeCoverageTasks(on, config)
+      return preset.setupNodeEvents(on, coverageConfig)
+    },
     baseUrl: `http://localhost:${port}`,
     // Trail crews use the app on their phones
     viewportWidth: 390,

@@ -124,6 +124,7 @@ test:
   script:
     - time yarn nx affected --base=$NX_BASE --head=$NX_HEAD -t typecheck --parallel=8
     - time yarn nx affected --base=$NX_BASE --head=$NX_HEAD -t test --parallel=8 --configuration=ci
+    - node tools/scripts/report-gitlab-coverage.mjs coverage/apps
   artifacts:
     when: always
     paths:
@@ -131,9 +132,6 @@ test:
       - coverage/**/cobertura-coverage.xml
     reports:
       junit: reports/test/*.xml
-      coverage_report:
-        coverage_format: cobertura
-        path: coverage/**/cobertura-coverage.xml
     expire_in: 2 weeks
 
 component-test:
@@ -146,16 +144,20 @@ component-test:
   retry: 2
   variables:
     CYPRESS_INSTALL_BINARY: '' # overrides the skip from .distributed, Cypress needs its binary here
+    CYPRESS_COVERAGE: 'true'
+    FORCE_COLOR: '0'
   before_script:
     - !reference [.distributed, before_script]
     - sh tools/scripts/install-cypress-dependencies.sh
     - sh tools/scripts/install-google-chrome.sh
   script:
     - time yarn nx affected --base=$NX_BASE --head=$NX_HEAD -t component-test --parallel=1 --configuration=ci --browser=chrome
+    - node tools/scripts/report-gitlab-coverage.mjs coverage/cypress
   artifacts:
     when: always
     paths:
       - reports/component-test/*.xml
+      - coverage/cypress/**/cobertura-coverage.xml
       - dist/cypress/*
     reports:
       junit: reports/component-test/*.xml
@@ -174,6 +176,8 @@ e2e:
     - test
   variables:
     CYPRESS_INSTALL_BINARY: '' # overrides the skip from .distributed, Cypress needs its binary here
+    CYPRESS_COVERAGE: 'true'
+    FORCE_COLOR: '0'
     FEEDS_DATABASE_URL: postgres://postgres:local_db_password@docker:5434/feeds
   before_script:
     - !reference [.dind, before_script]
@@ -181,13 +185,39 @@ e2e:
     - sh tools/scripts/install-google-chrome.sh
   script:
     - time yarn nx affected --base=$NX_BASE --head=$NX_HEAD -t e2e --parallel=1 --configuration=ci --browser=chrome
+    - node tools/scripts/report-gitlab-coverage.mjs coverage/cypress
   artifacts:
     when: always
     paths:
       - reports/e2e/*.xml
+      - coverage/cypress/**/cobertura-coverage.xml
       - dist/cypress/*
     reports:
       junit: reports/e2e/*.xml
+    expire_in: 2 weeks
+
+coverage-report:
+  stage: test
+  extends:
+    - .distributed
+  needs:
+    - job: test
+      artifacts: true
+    - job: component-test
+      artifacts: true
+    - job: e2e
+      artifacts: true
+  coverage: '/Coverage:\s*([\d.]+)%/'
+  script:
+    - node tools/scripts/merge-gitlab-coverage.mjs coverage
+  artifacts:
+    when: always
+    paths:
+      - coverage/merged/cobertura-coverage.xml
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/merged/cobertura-coverage.xml
     expire_in: 2 weeks
 
 build:

@@ -3,6 +3,7 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 import { nxReadySignal } from '@nx/vite/plugins/nx-ready-signal.plugin'
+import istanbul from 'vite-plugin-istanbul'
 
 // These options were migrated by @nx/vite:convert-to-inferred from the project.json file.
 const configValues = { default: { hmr: false }, development: { hmr: true }, production: { hmr: false } }
@@ -45,6 +46,14 @@ export default defineConfig({
   },
 
   plugins: [
+    istanbul({
+      cypress: true,
+      requireEnv: true,
+      forceBuildInstrument: true,
+      cwd: import.meta.dirname,
+      include: ['src/**/*.{js,jsx,ts,tsx}'],
+      exclude: ['**/*.cy.*', '**/*.spec.*', '**/*.test.*', '**/*.gen.*', '**/test-*.{js,jsx,ts,tsx}'],
+    }),
     tanstackRouter({ target: 'react', autoCodeSplitting: false, routeFileIgnorePattern: '\\.(spec|cy)\\.tsx?$' }),
     react(),
     tailwindcss(),

@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { nxReadySignal } from '@nx/vite/plugins/nx-ready-signal.plugin'
+import istanbul from 'vite-plugin-istanbul'
 
 // These options were migrated by @nx/vite:convert-to-inferred from the project.json file.
 const configValues = { default: { hmr: false }, development: { hmr: true }, production: { hmr: false } }
@@ -27,7 +28,18 @@ export default defineConfig(() => ({
     host: 'localhost',
   },
 
-  plugins: [react(), nxReadySignal()],
+  plugins: [
+    istanbul({
+      cypress: true,
+      requireEnv: true,
+      forceBuildInstrument: true,
+      cwd: import.meta.dirname,
+      include: ['src/**/*.{js,jsx,ts,tsx}'],
+      exclude: ['**/*.cy.*', '**/*.spec.*', '**/*.test.*', '**/*.gen.*', '**/test-*.{js,jsx,ts,tsx}'],
+    }),
+    react(),
+    nxReadySignal(),
+  ],
 
   resolve: {
     tsconfigPaths: true,

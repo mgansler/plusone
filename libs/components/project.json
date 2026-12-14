@@ -35,6 +35,11 @@
       }
     },
     "component-test": {
+      "outputs": [
+        "{workspaceRoot}/coverage/cypress/components",
+        "{workspaceRoot}/dist/cypress/libs/components/videos",
+        "{workspaceRoot}/dist/cypress/libs/components/screenshots"
+      ],
       "configurations": {
         "watch": {
           "command": "cypress open --component"
