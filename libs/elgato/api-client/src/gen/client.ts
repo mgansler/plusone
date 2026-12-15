@@ -233,7 +233,8 @@ export const discoveredDevices = (signal?: AbortSignal) => {
 }
 
 export const getDiscoveredDevicesQueryKey = () => {
-  return [`/api/discovery/devices`] as const
+  const queryKey = [`/api/discovery/devices`] as const
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof discoveredDevices>>, unknown>
 }
 
 export const getDiscoveredDevicesQueryOptions = <
@@ -253,7 +254,7 @@ export const getDiscoveredDevicesQueryOptions = <
     Awaited<ReturnType<typeof discoveredDevices>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof discoveredDevices>>, TError> }
 }
 
 export type DiscoveredDevicesQueryResult = NonNullable<Awaited<ReturnType<typeof discoveredDevices>>>
@@ -272,7 +273,9 @@ export function useDiscoveredDevices<TData = Awaited<ReturnType<typeof discovere
       >
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof discoveredDevices>>, TError>
+}
 export function useDiscoveredDevices<TData = Awaited<ReturnType<typeof discoveredDevices>>, TError = unknown>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof discoveredDevices>>, TError, TData>> &
@@ -286,19 +289,25 @@ export function useDiscoveredDevices<TData = Awaited<ReturnType<typeof discovere
       >
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof discoveredDevices>>, TError>
+}
 export function useDiscoveredDevices<TData = Awaited<ReturnType<typeof discoveredDevices>>, TError = unknown>(
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof discoveredDevices>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof discoveredDevices>>, TError>
+}
 export function useDiscoveredDevices<TData = Awaited<ReturnType<typeof discoveredDevices>>, TError = unknown>(
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof discoveredDevices>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof discoveredDevices>>, TError>
+} {
   const queryOptions = getDiscoveredDevicesQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof discoveredDevices>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -432,7 +441,8 @@ export const deviceList = (signal?: AbortSignal) => {
 }
 
 export const getDeviceListQueryKey = () => {
-  return [`/api/devices`] as const
+  const queryKey = [`/api/devices`] as const
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof deviceList>>, unknown>
 }
 
 export const getDeviceListQueryOptions = <TData = Awaited<ReturnType<typeof deviceList>>, TError = unknown>(options?: {
@@ -448,7 +458,7 @@ export const getDeviceListQueryOptions = <TData = Awaited<ReturnType<typeof devi
     Awaited<ReturnType<typeof deviceList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceList>>, TError> }
 }
 
 export type DeviceListQueryResult = NonNullable<Awaited<ReturnType<typeof deviceList>>>
@@ -467,7 +477,9 @@ export function useDeviceList<TData = Awaited<ReturnType<typeof deviceList>>, TE
       >
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceList>>, TError>
+}
 export function useDeviceList<TData = Awaited<ReturnType<typeof deviceList>>, TError = unknown>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof deviceList>>, TError, TData>> &
@@ -481,19 +493,19 @@ export function useDeviceList<TData = Awaited<ReturnType<typeof deviceList>>, TE
       >
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceList>>, TError> }
 export function useDeviceList<TData = Awaited<ReturnType<typeof deviceList>>, TError = unknown>(
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof deviceList>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceList>>, TError> }
 export function useDeviceList<TData = Awaited<ReturnType<typeof deviceList>>, TError = unknown>(
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof deviceList>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceList>>, TError> } {
   const queryOptions = getDeviceListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -504,7 +516,8 @@ export const deviceDetails = (macAddress: string, signal?: AbortSignal) => {
 }
 
 export const getDeviceDetailsQueryKey = (macAddress: string) => {
-  return [`/api/devices/${macAddress}`] as const
+  const queryKey = [`/api/devices/${macAddress}`] as const
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof deviceDetails>>, unknown>
 }
 
 export const getDeviceDetailsQueryOptions = <TData = Awaited<ReturnType<typeof deviceDetails>>, TError = unknown>(
@@ -524,7 +537,7 @@ export const getDeviceDetailsQueryOptions = <TData = Awaited<ReturnType<typeof d
     enabled: macAddress !== null && macAddress !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof deviceDetails>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceDetails>>, TError>
   }
 }
 
@@ -545,7 +558,9 @@ export function useDeviceDetails<TData = Awaited<ReturnType<typeof deviceDetails
       >
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceDetails>>, TError>
+}
 export function useDeviceDetails<TData = Awaited<ReturnType<typeof deviceDetails>>, TError = unknown>(
   macAddress: string,
   options?: {
@@ -560,21 +575,21 @@ export function useDeviceDetails<TData = Awaited<ReturnType<typeof deviceDetails
       >
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceDetails>>, TError> }
 export function useDeviceDetails<TData = Awaited<ReturnType<typeof deviceDetails>>, TError = unknown>(
   macAddress: string,
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof deviceDetails>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceDetails>>, TError> }
 export function useDeviceDetails<TData = Awaited<ReturnType<typeof deviceDetails>>, TError = unknown>(
   macAddress: string,
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof deviceDetails>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceDetails>>, TError> } {
   const queryOptions = getDeviceDetailsQueryOptions(macAddress, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof deviceDetails>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -850,7 +865,8 @@ export const currentDeviceSettings = (macAddress: string, signal?: AbortSignal) 
 }
 
 export const getCurrentDeviceSettingsQueryKey = (macAddress: string) => {
-  return [`/api/devices/${macAddress}/settings`] as const
+  const queryKey = [`/api/devices/${macAddress}/settings`] as const
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof currentDeviceSettings>>, unknown>
 }
 
 export const getCurrentDeviceSettingsQueryOptions = <
@@ -873,7 +889,7 @@ export const getCurrentDeviceSettingsQueryOptions = <
     enabled: macAddress !== null && macAddress !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof currentDeviceSettings>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof currentDeviceSettings>>, TError>
   }
 }
 
@@ -894,7 +910,9 @@ export function useCurrentDeviceSettings<TData = Awaited<ReturnType<typeof curre
       >
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof currentDeviceSettings>>, TError>
+}
 export function useCurrentDeviceSettings<TData = Awaited<ReturnType<typeof currentDeviceSettings>>, TError = unknown>(
   macAddress: string,
   options?: {
@@ -909,21 +927,27 @@ export function useCurrentDeviceSettings<TData = Awaited<ReturnType<typeof curre
       >
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof currentDeviceSettings>>, TError>
+}
 export function useCurrentDeviceSettings<TData = Awaited<ReturnType<typeof currentDeviceSettings>>, TError = unknown>(
   macAddress: string,
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof currentDeviceSettings>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof currentDeviceSettings>>, TError>
+}
 export function useCurrentDeviceSettings<TData = Awaited<ReturnType<typeof currentDeviceSettings>>, TError = unknown>(
   macAddress: string,
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof currentDeviceSettings>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof currentDeviceSettings>>, TError>
+} {
   const queryOptions = getCurrentDeviceSettingsQueryOptions(macAddress, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof currentDeviceSettings>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1006,7 +1030,8 @@ export const getHealthStatus = (signal?: AbortSignal) => {
 }
 
 export const getGetHealthStatusQueryKey = () => {
-  return [`/api/health`] as const
+  const queryKey = [`/api/health`] as const
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getHealthStatus>>, HealthCheckResultDto>
 }
 
 export const getGetHealthStatusQueryOptions = <
@@ -1025,7 +1050,7 @@ export const getGetHealthStatusQueryOptions = <
     Awaited<ReturnType<typeof getHealthStatus>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealthStatus>>, TError> }
 }
 
 export type GetHealthStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getHealthStatus>>>
@@ -1044,7 +1069,9 @@ export function useGetHealthStatus<TData = Awaited<ReturnType<typeof getHealthSt
       >
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealthStatus>>, TError>
+}
 export function useGetHealthStatus<TData = Awaited<ReturnType<typeof getHealthStatus>>, TError = HealthCheckResultDto>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getHealthStatus>>, TError, TData>> &
@@ -1058,19 +1085,21 @@ export function useGetHealthStatus<TData = Awaited<ReturnType<typeof getHealthSt
       >
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealthStatus>>, TError> }
 export function useGetHealthStatus<TData = Awaited<ReturnType<typeof getHealthStatus>>, TError = HealthCheckResultDto>(
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getHealthStatus>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealthStatus>>, TError> }
 export function useGetHealthStatus<TData = Awaited<ReturnType<typeof getHealthStatus>>, TError = HealthCheckResultDto>(
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getHealthStatus>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealthStatus>>, TError>
+} {
   const queryOptions = getGetHealthStatusQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealthStatus>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1143,7 +1172,8 @@ export const currentLocation = (signal?: AbortSignal) => {
 }
 
 export const getCurrentLocationQueryKey = () => {
-  return [`/api/location`] as const
+  const queryKey = [`/api/location`] as const
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof currentLocation>>, unknown>
 }
 
 export const getCurrentLocationQueryOptions = <
@@ -1162,7 +1192,7 @@ export const getCurrentLocationQueryOptions = <
     Awaited<ReturnType<typeof currentLocation>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof currentLocation>>, TError> }
 }
 
 export type CurrentLocationQueryResult = NonNullable<Awaited<ReturnType<typeof currentLocation>>>
@@ -1181,7 +1211,9 @@ export function useCurrentLocation<TData = Awaited<ReturnType<typeof currentLoca
       >
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof currentLocation>>, TError>
+}
 export function useCurrentLocation<TData = Awaited<ReturnType<typeof currentLocation>>, TError = unknown>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof currentLocation>>, TError, TData>> &
@@ -1195,19 +1227,21 @@ export function useCurrentLocation<TData = Awaited<ReturnType<typeof currentLoca
       >
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof currentLocation>>, TError> }
 export function useCurrentLocation<TData = Awaited<ReturnType<typeof currentLocation>>, TError = unknown>(
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof currentLocation>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof currentLocation>>, TError> }
 export function useCurrentLocation<TData = Awaited<ReturnType<typeof currentLocation>>, TError = unknown>(
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof currentLocation>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof currentLocation>>, TError>
+} {
   const queryOptions = getCurrentLocationQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof currentLocation>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1218,7 +1252,8 @@ export const getLocationData = (signal?: AbortSignal) => {
 }
 
 export const getGetLocationDataQueryKey = () => {
-  return [`/api/location/location-data`] as const
+  const queryKey = [`/api/location/location-data`] as const
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getLocationData>>, unknown>
 }
 
 export const getGetLocationDataQueryOptions = <
@@ -1237,7 +1272,7 @@ export const getGetLocationDataQueryOptions = <
     Awaited<ReturnType<typeof getLocationData>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLocationData>>, TError> }
 }
 
 export type GetLocationDataQueryResult = NonNullable<Awaited<ReturnType<typeof getLocationData>>>
@@ -1256,7 +1291,9 @@ export function useGetLocationData<TData = Awaited<ReturnType<typeof getLocation
       >
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLocationData>>, TError>
+}
 export function useGetLocationData<TData = Awaited<ReturnType<typeof getLocationData>>, TError = unknown>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getLocationData>>, TError, TData>> &
@@ -1270,19 +1307,21 @@ export function useGetLocationData<TData = Awaited<ReturnType<typeof getLocation
       >
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLocationData>>, TError> }
 export function useGetLocationData<TData = Awaited<ReturnType<typeof getLocationData>>, TError = unknown>(
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getLocationData>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLocationData>>, TError> }
 export function useGetLocationData<TData = Awaited<ReturnType<typeof getLocationData>>, TError = unknown>(
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getLocationData>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLocationData>>, TError>
+} {
   const queryOptions = getGetLocationDataQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLocationData>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1364,7 +1403,8 @@ export const toggleDevicePowerState = (macAddress: string, signal?: AbortSignal)
 }
 
 export const getToggleDevicePowerStateQueryKey = (macAddress: string) => {
-  return [`/api/public/stream-deck/toggle/${macAddress}`] as const
+  const queryKey = [`/api/public/stream-deck/toggle/${macAddress}`] as const
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof toggleDevicePowerState>>, unknown>
 }
 
 export const getToggleDevicePowerStateQueryOptions = <
@@ -1387,7 +1427,7 @@ export const getToggleDevicePowerStateQueryOptions = <
     enabled: macAddress !== null && macAddress !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof toggleDevicePowerState>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof toggleDevicePowerState>>, TError>
   }
 }
 
@@ -1409,7 +1449,9 @@ export function useToggleDevicePowerState<TData = Awaited<ReturnType<typeof togg
       >
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof toggleDevicePowerState>>, TError>
+}
 /** @summary Toggles devices on and off. */
 export function useToggleDevicePowerState<TData = Awaited<ReturnType<typeof toggleDevicePowerState>>, TError = unknown>(
   macAddress: string,
@@ -1425,23 +1467,29 @@ export function useToggleDevicePowerState<TData = Awaited<ReturnType<typeof togg
       >
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof toggleDevicePowerState>>, TError>
+}
 /** @summary Toggles devices on and off. */
 export function useToggleDevicePowerState<TData = Awaited<ReturnType<typeof toggleDevicePowerState>>, TError = unknown>(
   macAddress: string,
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof toggleDevicePowerState>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof toggleDevicePowerState>>, TError>
+}
 /** @summary Toggles devices on and off. */
 export function useToggleDevicePowerState<TData = Awaited<ReturnType<typeof toggleDevicePowerState>>, TError = unknown>(
   macAddress: string,
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof toggleDevicePowerState>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof toggleDevicePowerState>>, TError>
+} {
   const queryOptions = getToggleDevicePowerStateQueryOptions(macAddress, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof toggleDevicePowerState>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1509,7 +1557,8 @@ export const getCommands = (signal?: AbortSignal) => {
 }
 
 export const getGetCommandsQueryKey = () => {
-  return [`/api/commands`] as const
+  const queryKey = [`/api/commands`] as const
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCommands>>, unknown>
 }
 
 export const getGetCommandsQueryOptions = <
@@ -1528,7 +1577,7 @@ export const getGetCommandsQueryOptions = <
     Awaited<ReturnType<typeof getCommands>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCommands>>, TError> }
 }
 
 export type GetCommandsQueryResult = NonNullable<Awaited<ReturnType<typeof getCommands>>>
@@ -1547,7 +1596,9 @@ export function useGetCommands<TData = Awaited<ReturnType<typeof getCommands>>, 
       >
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCommands>>, TError>
+}
 export function useGetCommands<TData = Awaited<ReturnType<typeof getCommands>>, TError = unknown>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommands>>, TError, TData>> &
@@ -1561,19 +1612,19 @@ export function useGetCommands<TData = Awaited<ReturnType<typeof getCommands>>, 
       >
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCommands>>, TError> }
 export function useGetCommands<TData = Awaited<ReturnType<typeof getCommands>>, TError = unknown>(
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommands>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCommands>>, TError> }
 export function useGetCommands<TData = Awaited<ReturnType<typeof getCommands>>, TError = unknown>(
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommands>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCommands>>, TError> } {
   const queryOptions = getGetCommandsQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCommands>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1584,7 +1635,8 @@ export const getCommand = (commandId: number, signal?: AbortSignal) => {
 }
 
 export const getGetCommandQueryKey = (commandId: number) => {
-  return [`/api/commands/${commandId}`] as const
+  const queryKey = [`/api/commands/${commandId}`] as const
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCommand>>, unknown>
 }
 
 export const getGetCommandQueryOptions = <TData = Awaited<ReturnType<typeof getCommand>>, TError = unknown>(
@@ -1603,7 +1655,7 @@ export const getGetCommandQueryOptions = <TData = Awaited<ReturnType<typeof getC
     enabled: commandId !== null && commandId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getCommand>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCommand>>, TError>
   }
 }
 
@@ -1624,7 +1676,9 @@ export function useGetCommand<TData = Awaited<ReturnType<typeof getCommand>>, TE
       >
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCommand>>, TError>
+}
 export function useGetCommand<TData = Awaited<ReturnType<typeof getCommand>>, TError = unknown>(
   commandId: number,
   options?: {
@@ -1639,21 +1693,21 @@ export function useGetCommand<TData = Awaited<ReturnType<typeof getCommand>>, TE
       >
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCommand>>, TError> }
 export function useGetCommand<TData = Awaited<ReturnType<typeof getCommand>>, TError = unknown>(
   commandId: number,
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommand>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCommand>>, TError> }
 export function useGetCommand<TData = Awaited<ReturnType<typeof getCommand>>, TError = unknown>(
   commandId: number,
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommand>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCommand>>, TError> } {
   const queryOptions = getGetCommandQueryOptions(commandId, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCommand>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

@@ -509,7 +509,8 @@ export const getTrailsOfArea = (trailAreaId: number, signal?: AbortSignal) => {
 }
 
 export const getGetTrailsOfAreaQueryKey = (trailAreaId: number) => {
-  return [`/api/trailAreas/${trailAreaId}/trails`] as const
+  const queryKey = [`/api/trailAreas/${trailAreaId}/trails`] as const
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getTrailsOfArea>>, unknown>
 }
 
 export const getGetTrailsOfAreaQueryOptions = <TData = Awaited<ReturnType<typeof getTrailsOfArea>>, TError = unknown>(
@@ -529,7 +530,7 @@ export const getGetTrailsOfAreaQueryOptions = <TData = Awaited<ReturnType<typeof
     enabled: trailAreaId !== null && trailAreaId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getTrailsOfArea>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrailsOfArea>>, TError>
   }
 }
 
@@ -550,7 +551,9 @@ export function useGetTrailsOfArea<TData = Awaited<ReturnType<typeof getTrailsOf
       >
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrailsOfArea>>, TError>
+}
 export function useGetTrailsOfArea<TData = Awaited<ReturnType<typeof getTrailsOfArea>>, TError = unknown>(
   trailAreaId: number,
   options?: {
@@ -565,21 +568,23 @@ export function useGetTrailsOfArea<TData = Awaited<ReturnType<typeof getTrailsOf
       >
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrailsOfArea>>, TError> }
 export function useGetTrailsOfArea<TData = Awaited<ReturnType<typeof getTrailsOfArea>>, TError = unknown>(
   trailAreaId: number,
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTrailsOfArea>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrailsOfArea>>, TError> }
 export function useGetTrailsOfArea<TData = Awaited<ReturnType<typeof getTrailsOfArea>>, TError = unknown>(
   trailAreaId: number,
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTrailsOfArea>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrailsOfArea>>, TError>
+} {
   const queryOptions = getGetTrailsOfAreaQueryOptions(trailAreaId, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrailsOfArea>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -688,7 +693,8 @@ export const getHealthStatus = (signal?: AbortSignal) => {
 }
 
 export const getGetHealthStatusQueryKey = () => {
-  return [`/api/health`] as const
+  const queryKey = [`/api/health`] as const
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getHealthStatus>>, HealthCheckResultDto>
 }
 
 export const getGetHealthStatusQueryOptions = <
@@ -707,7 +713,7 @@ export const getGetHealthStatusQueryOptions = <
     Awaited<ReturnType<typeof getHealthStatus>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealthStatus>>, TError> }
 }
 
 export type GetHealthStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getHealthStatus>>>
@@ -726,7 +732,9 @@ export function useGetHealthStatus<TData = Awaited<ReturnType<typeof getHealthSt
       >
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealthStatus>>, TError>
+}
 export function useGetHealthStatus<TData = Awaited<ReturnType<typeof getHealthStatus>>, TError = HealthCheckResultDto>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getHealthStatus>>, TError, TData>> &
@@ -740,19 +748,21 @@ export function useGetHealthStatus<TData = Awaited<ReturnType<typeof getHealthSt
       >
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealthStatus>>, TError> }
 export function useGetHealthStatus<TData = Awaited<ReturnType<typeof getHealthStatus>>, TError = HealthCheckResultDto>(
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getHealthStatus>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealthStatus>>, TError> }
 export function useGetHealthStatus<TData = Awaited<ReturnType<typeof getHealthStatus>>, TError = HealthCheckResultDto>(
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getHealthStatus>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealthStatus>>, TError>
+} {
   const queryOptions = getGetHealthStatusQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealthStatus>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -763,7 +773,8 @@ export const getSunriseSunsetForTrailArea = (params: GetSunriseSunsetForTrailAre
 }
 
 export const getGetSunriseSunsetForTrailAreaQueryKey = (params?: GetSunriseSunsetForTrailAreaParams) => {
-  return [`/api/sunrise-sunset`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/sunrise-sunset`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getSunriseSunsetForTrailArea>>, unknown>
 }
 
 export const getGetSunriseSunsetForTrailAreaQueryOptions = <
@@ -786,7 +797,7 @@ export const getGetSunriseSunsetForTrailAreaQueryOptions = <
     Awaited<ReturnType<typeof getSunriseSunsetForTrailArea>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSunriseSunsetForTrailArea>>, TError> }
 }
 
 export type GetSunriseSunsetForTrailAreaQueryResult = NonNullable<
@@ -811,7 +822,9 @@ export function useGetSunriseSunsetForTrailArea<
       >
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSunriseSunsetForTrailArea>>, TError>
+}
 export function useGetSunriseSunsetForTrailArea<
   TData = Awaited<ReturnType<typeof getSunriseSunsetForTrailArea>>,
   TError = unknown,
@@ -829,7 +842,9 @@ export function useGetSunriseSunsetForTrailArea<
       >
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSunriseSunsetForTrailArea>>, TError>
+}
 export function useGetSunriseSunsetForTrailArea<
   TData = Awaited<ReturnType<typeof getSunriseSunsetForTrailArea>>,
   TError = unknown,
@@ -839,7 +854,9 @@ export function useGetSunriseSunsetForTrailArea<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getSunriseSunsetForTrailArea>>, TError, TData>>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSunriseSunsetForTrailArea>>, TError>
+}
 export function useGetSunriseSunsetForTrailArea<
   TData = Awaited<ReturnType<typeof getSunriseSunsetForTrailArea>>,
   TError = unknown,
@@ -849,11 +866,13 @@ export function useGetSunriseSunsetForTrailArea<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getSunriseSunsetForTrailArea>>, TError, TData>>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSunriseSunsetForTrailArea>>, TError>
+} {
   const queryOptions = getGetSunriseSunsetForTrailAreaQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSunriseSunsetForTrailArea>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -864,7 +883,8 @@ export const getCountries = (signal?: AbortSignal) => {
 }
 
 export const getGetCountriesQueryKey = () => {
-  return [`/api/trailAreas/countries`] as const
+  const queryKey = [`/api/trailAreas/countries`] as const
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCountries>>, unknown>
 }
 
 export const getGetCountriesQueryOptions = <
@@ -883,7 +903,7 @@ export const getGetCountriesQueryOptions = <
     Awaited<ReturnType<typeof getCountries>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCountries>>, TError> }
 }
 
 export type GetCountriesQueryResult = NonNullable<Awaited<ReturnType<typeof getCountries>>>
@@ -902,7 +922,9 @@ export function useGetCountries<TData = Awaited<ReturnType<typeof getCountries>>
       >
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCountries>>, TError>
+}
 export function useGetCountries<TData = Awaited<ReturnType<typeof getCountries>>, TError = unknown>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCountries>>, TError, TData>> &
@@ -916,19 +938,19 @@ export function useGetCountries<TData = Awaited<ReturnType<typeof getCountries>>
       >
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCountries>>, TError> }
 export function useGetCountries<TData = Awaited<ReturnType<typeof getCountries>>, TError = unknown>(
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCountries>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCountries>>, TError> }
 export function useGetCountries<TData = Awaited<ReturnType<typeof getCountries>>, TError = unknown>(
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCountries>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCountries>>, TError> } {
   const queryOptions = getGetCountriesQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCountries>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -939,7 +961,8 @@ export const getTrailAreas = (params?: GetTrailAreasParams, signal?: AbortSignal
 }
 
 export const getGetTrailAreasQueryKey = (params?: GetTrailAreasParams) => {
-  return [`/api/trailAreas`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/trailAreas`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getTrailAreas>>, unknown>
 }
 
 export const getGetTrailAreasQueryOptions = <TData = Awaited<ReturnType<typeof getTrailAreas>>, TError = unknown>(
@@ -957,7 +980,7 @@ export const getGetTrailAreasQueryOptions = <TData = Awaited<ReturnType<typeof g
     Awaited<ReturnType<typeof getTrailAreas>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrailAreas>>, TError> }
 }
 
 export type GetTrailAreasQueryResult = NonNullable<Awaited<ReturnType<typeof getTrailAreas>>>
@@ -977,7 +1000,9 @@ export function useGetTrailAreas<TData = Awaited<ReturnType<typeof getTrailAreas
       >
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrailAreas>>, TError>
+}
 export function useGetTrailAreas<TData = Awaited<ReturnType<typeof getTrailAreas>>, TError = unknown>(
   params?: GetTrailAreasParams,
   options?: {
@@ -992,21 +1017,21 @@ export function useGetTrailAreas<TData = Awaited<ReturnType<typeof getTrailAreas
       >
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrailAreas>>, TError> }
 export function useGetTrailAreas<TData = Awaited<ReturnType<typeof getTrailAreas>>, TError = unknown>(
   params?: GetTrailAreasParams,
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTrailAreas>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrailAreas>>, TError> }
 export function useGetTrailAreas<TData = Awaited<ReturnType<typeof getTrailAreas>>, TError = unknown>(
   params?: GetTrailAreasParams,
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTrailAreas>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrailAreas>>, TError> } {
   const queryOptions = getGetTrailAreasQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrailAreas>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1017,7 +1042,8 @@ export const getWeatherDataForTrailArea = (params: GetWeatherDataForTrailAreaPar
 }
 
 export const getGetWeatherDataForTrailAreaQueryKey = (params?: GetWeatherDataForTrailAreaParams) => {
-  return [`/api/weather`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/weather`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getWeatherDataForTrailArea>>, unknown>
 }
 
 export const getGetWeatherDataForTrailAreaQueryOptions = <
@@ -1038,7 +1064,7 @@ export const getGetWeatherDataForTrailAreaQueryOptions = <
     Awaited<ReturnType<typeof getWeatherDataForTrailArea>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWeatherDataForTrailArea>>, TError> }
 }
 
 export type GetWeatherDataForTrailAreaQueryResult = NonNullable<Awaited<ReturnType<typeof getWeatherDataForTrailArea>>>
@@ -1061,7 +1087,9 @@ export function useGetWeatherDataForTrailArea<
       >
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWeatherDataForTrailArea>>, TError>
+}
 export function useGetWeatherDataForTrailArea<
   TData = Awaited<ReturnType<typeof getWeatherDataForTrailArea>>,
   TError = unknown,
@@ -1079,7 +1107,9 @@ export function useGetWeatherDataForTrailArea<
       >
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWeatherDataForTrailArea>>, TError>
+}
 export function useGetWeatherDataForTrailArea<
   TData = Awaited<ReturnType<typeof getWeatherDataForTrailArea>>,
   TError = unknown,
@@ -1087,7 +1117,9 @@ export function useGetWeatherDataForTrailArea<
   params: GetWeatherDataForTrailAreaParams,
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeatherDataForTrailArea>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWeatherDataForTrailArea>>, TError>
+}
 export function useGetWeatherDataForTrailArea<
   TData = Awaited<ReturnType<typeof getWeatherDataForTrailArea>>,
   TError = unknown,
@@ -1095,11 +1127,13 @@ export function useGetWeatherDataForTrailArea<
   params: GetWeatherDataForTrailAreaParams,
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeatherDataForTrailArea>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWeatherDataForTrailArea>>, TError>
+} {
   const queryOptions = getGetWeatherDataForTrailAreaQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWeatherDataForTrailArea>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1110,7 +1144,8 @@ export const getElevationForCoordinates = (params: GetElevationForCoordinatesPar
 }
 
 export const getGetElevationForCoordinatesQueryKey = (params?: GetElevationForCoordinatesParams) => {
-  return [`/api/weather/elevation`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/weather/elevation`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getElevationForCoordinates>>, unknown>
 }
 
 export const getGetElevationForCoordinatesQueryOptions = <
@@ -1131,7 +1166,7 @@ export const getGetElevationForCoordinatesQueryOptions = <
     Awaited<ReturnType<typeof getElevationForCoordinates>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getElevationForCoordinates>>, TError> }
 }
 
 export type GetElevationForCoordinatesQueryResult = NonNullable<Awaited<ReturnType<typeof getElevationForCoordinates>>>
@@ -1154,7 +1189,9 @@ export function useGetElevationForCoordinates<
       >
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getElevationForCoordinates>>, TError>
+}
 export function useGetElevationForCoordinates<
   TData = Awaited<ReturnType<typeof getElevationForCoordinates>>,
   TError = unknown,
@@ -1172,7 +1209,9 @@ export function useGetElevationForCoordinates<
       >
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getElevationForCoordinates>>, TError>
+}
 export function useGetElevationForCoordinates<
   TData = Awaited<ReturnType<typeof getElevationForCoordinates>>,
   TError = unknown,
@@ -1180,7 +1219,9 @@ export function useGetElevationForCoordinates<
   params: GetElevationForCoordinatesParams,
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getElevationForCoordinates>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getElevationForCoordinates>>, TError>
+}
 export function useGetElevationForCoordinates<
   TData = Awaited<ReturnType<typeof getElevationForCoordinates>>,
   TError = unknown,
@@ -1188,11 +1229,13 @@ export function useGetElevationForCoordinates<
   params: GetElevationForCoordinatesParams,
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getElevationForCoordinates>>, TError, TData>> },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getElevationForCoordinates>>, TError>
+} {
   const queryOptions = getGetElevationForCoordinatesQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getElevationForCoordinates>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
