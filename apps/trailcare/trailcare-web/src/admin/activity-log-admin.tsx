@@ -86,7 +86,7 @@ export function ActivityLogAdmin() {
                 </td>
                 <td>
                   <Link
-                    to="/admin/trails/$trailId"
+                    to="/trails/$trailId"
                     params={{ trailId: String(entry.trailId) }}
                     className="admin-activity-trail"
                   >

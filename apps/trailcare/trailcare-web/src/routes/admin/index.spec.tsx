@@ -145,7 +145,7 @@ describe('admin page', () => {
       expect(rows[1].textContent).toContain('Saubuckel')
       expect(rows[1].textContent).toContain('Repariert')
       expect(rows[1].textContent).toContain('Wurzel freigelegt')
-      expect(within(rows[1]).getByRole('link').getAttribute('href')).toBe('/admin/trails/2')
+      expect(within(rows[1]).getByRole('link').getAttribute('href')).toBe('/trails/2')
       expect(rows[2].textContent).toContain('Klabuster')
       expect(rows[2].textContent).toContain('Gefegt')
     })
