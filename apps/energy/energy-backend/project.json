@@ -1,0 +1,95 @@
+{
+  "name": "energy-backend",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/energy/energy-backend/src",
+  "projectType": "application",
+  "implicitDependencies": ["energy-persistence", "energy-web"],
+  "tags": [],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "defaultConfiguration": "production",
+      "dependsOn": [
+        { "target": "prisma-generate", "dependencies": true },
+        { "target": "build", "projects": ["energy-web"] }
+      ],
+      "outputs": ["{workspaceRoot}/dist/apps/energy/energy-backend"],
+      "options": {
+        "cwd": "apps/energy/energy-backend",
+        "env": { "NODE_ENV": "production" },
+        "command": "webpack-cli build"
+      },
+      "configurations": {
+        "api-spec": { "env": { "NODE_ENV": "development" } },
+        "development": { "env": { "NODE_ENV": "development" } },
+        "production": {}
+      }
+    },
+    "complete-lockfile": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": ["build"],
+      "options": {
+        "command": "sh tools/scripts/prepare-deployment-lockfile.sh dist/apps/energy/energy-backend"
+      }
+    },
+    "serve": {
+      "executor": "@nx/js:node",
+      "defaultConfiguration": "development",
+      "dependsOn": [
+        { "target": "prisma-generate", "dependencies": true },
+        { "target": "prisma-deploy", "dependencies": true }
+      ],
+      "options": {
+        "buildTarget": "energy-backend:build"
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "energy-backend:build:development"
+        },
+        "production": {
+          "buildTarget": "energy-backend:build:production"
+        }
+      }
+    },
+    "generate-api-spec": {
+      "executor": "@nx/js:node",
+      "dependsOn": [
+        {
+          "target": "prisma-generate",
+          "dependencies": true
+        }
+      ],
+      "options": {
+        "buildTarget": "energy-backend:build:api-spec",
+        "watch": false
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "dependsOn": [{ "target": "prisma-generate", "dependencies": true }],
+      "options": {
+        "cwd": "apps/energy/energy-backend",
+        "command": "vitest run --config vite.config.mts"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/energy/energy-backend",
+        "command": "eslint ."
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "dependsOn": [{ "target": "prisma-generate", "dependencies": true }],
+      "options": {
+        "commands": [
+          "tsc --noEmit --project apps/energy/energy-backend/tsconfig.app.json",
+          "tsc --noEmit --project apps/energy/energy-backend/tsconfig.spec.json"
+        ],
+        "parallel": false
+      }
+    }
+  }
+}

@@ -4,13 +4,16 @@ module.exports = {
     output: {
       httpClient: 'axios',
       client: 'react-query',
-      target: './src/generated/client.ts',
+      target: './src/gen/client.ts',
       override: {
         mutator: {
           path: './src/custom-axios.ts',
           name: 'customAxiosInstance',
         },
       },
+    },
+    hooks: {
+      afterAllFilesWrite: 'nx format --files libs/market-news-trader/api-client/src/gen/client.ts',
     },
   },
 }

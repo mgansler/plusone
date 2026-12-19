@@ -39,7 +39,10 @@
       "@plusone/gpx-toolbox-api-client": ["libs/gpx-toolbox/api-client/src/index.ts"],
       "@plusone/gpx-toolbox-utils": ["libs/gpx-toolbox/utils/src/index.ts"],
       "@plusone/trailcare-persistence": ["libs/trailcare/persistence/src/index.ts"],
-      "@plusone/trailcare-api-client": ["libs/trailcare/api-client/src/index.ts"]
+      "@plusone/trailcare-api-client": ["libs/trailcare/api-client/src/index.ts"],
+      "@plusone/energy-api-client": ["./libs/energy/energy-api-client/src/index.ts"],
+      "@plusone/energy-local-store": ["./libs/energy/energy-local-store/src/index.ts"],
+      "@plusone/energy-persistence": ["./libs/energy/energy-persistence/src/index.ts"]
     },
     "strict": false,
     "noUncheckedSideEffectImports": false,

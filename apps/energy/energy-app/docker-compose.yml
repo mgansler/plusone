@@ -1,0 +1,31 @@
+services:
+  app:
+    image: ${DOCKER_IMAGE_NAME:-energy-app}
+    restart: on-failure
+    environment:
+      NODE_ENV: production
+      TZ: Europe/Berlin
+      PORT: 3105
+      ENERGY_DATABASE_URL: file:/usr/energy/data/energy.db
+      ENERGY_WEBAUTHN_ORIGIN: https://${ENERGY_HOST:-energie.martingansler.de}
+      ENERGY_BACKUP_DIR: /usr/energy/data/backups
+      ENERGY_BACKUP_MAX: 7
+      ENERGY_BOOTSTRAP_CODE: ${ENERGY_BOOTSTRAP_CODE:-}
+    volumes:
+      - energy-data:/usr/energy/data
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.services.energy-app.loadbalancer.server.port=3105'
+      - 'traefik.http.routers.energy-app.rule=Host(`${ENERGY_HOST:-energie.martingansler.de}`)'
+      - 'traefik.http.routers.energy-app.tls=true'
+      - 'traefik.http.routers.energy-app.tls.certresolver=letsencrypt'
+      - 'traefik.http.routers.energy-app.ruleSyntax=v3'
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: '3'
+
+volumes:
+  energy-data:
+    driver: local

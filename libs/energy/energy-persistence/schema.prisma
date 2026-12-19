@@ -1,0 +1,93 @@
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider   = "prisma-client"
+  output     = "src/lib/client"
+  engineType = "client"
+}
+
+model Meter {
+  id           String         @id @default(uuid())
+  label        String
+  energyType   EnergyType
+  unit         String
+  archivedAt   DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  version      Int            @default(1)
+  lastChangeId String?
+  readings     MeterReading[]
+
+  @@map("meters")
+}
+
+model MeterReading {
+  id           String   @id @default(uuid())
+  meterId      String
+  readingDate  String
+  readingValue Float
+  note         String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  version      Int      @default(1)
+  lastChangeId String?
+  meter        Meter    @relation(fields: [meterId], references: [id], onDelete: Cascade)
+
+  @@unique([meterId, readingDate])
+  @@index([meterId, readingDate])
+  @@map("meter_readings")
+}
+
+model GasBillingPeriod {
+  id             String   @id @default(uuid())
+  periodStart    String
+  periodEnd      String
+  consumptionKwh Float
+  note           String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  version        Int      @default(1)
+  lastChangeId   String?
+
+  @@index([periodStart, periodEnd])
+  @@map("gas_billing_periods")
+}
+
+model EnergyAuthState {
+  id               String   @id
+  userHandle       String
+  recoveryCodeHash String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@map("energy_auth_state")
+}
+
+model EnergyPasskey {
+  credentialId String    @id
+  publicKey    Bytes
+  counter      Int       @default(0)
+  transports   String?
+  deviceType   String
+  backedUp     Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  lastUsedAt   DateTime?
+
+  @@map("energy_passkeys")
+}
+
+model EnergySession {
+  tokenHash String   @id
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([expiresAt])
+  @@map("energy_sessions")
+}
+
+enum EnergyType {
+  electricity
+  gas
+}

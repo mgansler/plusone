@@ -8,6 +8,7 @@ const configValues = {
     assets: ['./src/assets'],
     compiler: 'tsc',
     generatePackageJson: true,
+    runtimeDependencies: ['@prisma/client', 'prisma'],
     main: './src/main.ts',
     target: 'node',
     tsConfig: join(__dirname, 'tsconfig.app.json'),

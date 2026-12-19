@@ -12,14 +12,12 @@ build/
 # Do not format generated API specs
 apps/elgato/elgato-backend/elgato-public.json
 libs/elgato/api-client/openapi.json
+libs/energy/energy-api-client/openapi.json
 libs/feeds/api-client/openapi.json
 libs/gpx-toolbox/api-client/openapi.json
 libs/market-news-trader/api-client/openapi.json
 libs/stgtrails/api-client/openapi.json
 libs/trailcare/api-client/openapi.json
-
-# Do not format generated API clients
-libs/market-news-trader/api-client/src/generated/client.ts
 
 # TanStack Router generated files
 **/routerTree.gen.ts

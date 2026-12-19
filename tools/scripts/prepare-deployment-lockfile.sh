@@ -21,4 +21,8 @@ fi
 printf 'nodeLinker: node-modules\nenableScripts: true\n' > "$OUTPUT_DIR/.yarnrc.yml"
 
 cd "$OUTPUT_DIR"
-corepack yarn install --mode=update-lockfile
+if command -v corepack >/dev/null 2>&1; then
+  corepack yarn install --mode=update-lockfile
+else
+  yarn install --mode=update-lockfile
+fi

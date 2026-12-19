@@ -1,0 +1,37 @@
+{
+  "name": "energy-app",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/energy/energy-app",
+  "projectType": "application",
+  "tags": [],
+  "implicitDependencies": ["energy-backend", "energy-web"],
+  "targets": {
+    "package": {
+      "executor": "nx:run-commands",
+      "dependsOn": [
+        { "target": "build", "projects": ["energy-backend"] },
+        { "target": "build", "projects": ["energy-web"] },
+        { "target": "complete-lockfile", "dependencies": true }
+      ],
+      "options": {
+        "command": "docker buildx build --file apps/energy/energy-app/Dockerfile --tag ${DOCKER_IMAGE_NAME:-energy-app} ."
+      },
+      "configurations": {
+        "ci": {
+          "command": "docker buildx build --file apps/energy/energy-app/Dockerfile --tag ${CI_REGISTRY_IMAGE}/energy-app/${CI_COMMIT_REF_SLUG} --push ."
+        }
+      }
+    },
+    "deploy": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "DOCKER_IMAGE_NAME=${DOCKER_IMAGE_NAME:-energy-app} docker compose -f apps/energy/energy-app/docker-compose.yml up -d --remove-orphans"
+      },
+      "configurations": {
+        "ci": {
+          "command": "DOCKER_IMAGE_NAME=${CI_REGISTRY_IMAGE}/energy-app/${CI_COMMIT_REF_SLUG} docker compose -f apps/energy/energy-app/docker-compose.yml pull && DOCKER_IMAGE_NAME=${CI_REGISTRY_IMAGE}/energy-app/${CI_COMMIT_REF_SLUG} docker compose -f apps/energy/energy-app/docker-compose.yml up -d --remove-orphans"
+        }
+      }
+    }
+  }
+}

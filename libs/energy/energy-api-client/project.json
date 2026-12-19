@@ -1,0 +1,32 @@
+{
+  "name": "energy-api-client",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/energy/energy-api-client/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "generate-api-client": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "dependsOn": [
+        {
+          "projects": ["energy-backend"],
+          "target": "generate-api-spec"
+        }
+      ],
+      "inputs": [
+        {
+          "externalDependencies": ["orval"]
+        },
+        "{projectRoot}/orval.config.ts",
+        "{projectRoot}/src/**/*",
+        "!{projectRoot}/src/gen/*",
+        "{projectRoot}/openapi.json"
+      ],
+      "outputs": ["{projectRoot}/src/gen/*"],
+      "options": {
+        "command": "yarn orval --config libs/energy/energy-api-client/orval.config.ts"
+      }
+    }
+  }
+}

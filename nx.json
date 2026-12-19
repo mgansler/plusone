@@ -75,7 +75,13 @@
     },
     "build": [
       {
-        "inputs": ["production", "^production", { "env": "CYPRESS_COVERAGE" }],
+        "inputs": [
+          "production",
+          "^production",
+          {
+            "env": "CYPRESS_COVERAGE"
+          }
+        ],
         "cache": true,
         "dependsOn": ["^build"]
       },
@@ -96,7 +102,13 @@
     ],
     "e2e": [
       {
-        "inputs": ["default", "^production", { "env": "CYPRESS_COVERAGE" }],
+        "inputs": [
+          "default",
+          "^production",
+          {
+            "env": "CYPRESS_COVERAGE"
+          }
+        ],
         "cache": true
       },
       {
@@ -111,7 +123,13 @@
     ],
     "component-test": [
       {
-        "inputs": ["default", "^production", { "env": "CYPRESS_COVERAGE" }],
+        "inputs": [
+          "default",
+          "^production",
+          {
+            "env": "CYPRESS_COVERAGE"
+          }
+        ],
         "cache": true
       },
       {
@@ -165,6 +183,8 @@
         "targetName": "lint"
       },
       "include": [
+        "apps/energy/energy-backend/**/*",
+        "apps/energy/energy-web/**/*",
         "apps/borgo/borgo-e2e/**/*",
         "apps/borgo/borgo-web/**/*",
         "apps/elgato/elgato-backend/**/*",
@@ -189,6 +209,9 @@
         "apps/trailcare/trailcare-app/**/*",
         "apps/trailcare/trailcare-e2e/**/*",
         "libs/components/**/*",
+        "libs/energy/energy-api-client/**/*",
+        "libs/energy/energy-local-store/**/*",
+        "libs/energy/energy-persistence/**/*",
         "libs/dark-mode-theme-provider/**/*",
         "libs/dom-utils/**/*",
         "libs/elgato/api-client/**/*",
@@ -296,6 +319,7 @@
         "serveStaticTargetName": "serve-static"
       },
       "include": [
+        "apps/energy/energy-web/**/*",
         "apps/borgo/borgo-web/**/*",
         "apps/elgato/elgato-web/**/*",
         "apps/feeds/feeds-web/**/*",
@@ -306,6 +330,19 @@
         "apps/trailcare/trailcare-web/**/*",
         "libs/fritzbox-client/**/*"
       ]
+    },
+    {
+      "plugin": "@nx/vite/plugin",
+      "options": {
+        "buildTargetName": "vite:build",
+        "serveTargetName": "vite:serve",
+        "devTargetName": "vite:dev",
+        "previewTargetName": "vite:preview",
+        "serveStaticTargetName": "vite:serve-static",
+        "typecheckTargetName": "typecheck",
+        "buildDepsTargetName": "vite:build-deps",
+        "watchDepsTargetName": "vite:watch-deps"
+      }
     }
   ],
   "affected": {

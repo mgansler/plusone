@@ -1,0 +1,990 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "getEnergyHealthStatus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnergyHealthStatusDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/auth/status": {
+      "get": {
+        "operationId": "getEnergyAuthStatusFromOpenApi",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnergyAuthStatusDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/bootstrap/options": {
+      "post": {
+        "operationId": "beginEnergyBootstrapFromOpenApi",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnergyBootstrapStartDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnergyWebAuthnOptionsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/bootstrap/verify": {
+      "post": {
+        "operationId": "finishEnergyBootstrapFromOpenApi",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnergyPasskeyCredentialEnvelopeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnergyAuthResultDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/recovery/options": {
+      "post": {
+        "operationId": "beginEnergyRecoveryFromOpenApi",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnergyRecoveryStartDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnergyWebAuthnOptionsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/recovery/verify": {
+      "post": {
+        "operationId": "finishEnergyRecoveryFromOpenApi",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnergyPasskeyCredentialEnvelopeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnergyAuthResultDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/login/options": {
+      "post": {
+        "operationId": "beginEnergyLoginFromOpenApi",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnergyWebAuthnOptionsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/login/verify": {
+      "post": {
+        "operationId": "finishEnergyLoginFromOpenApi",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnergyPasskeyCredentialEnvelopeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnergyAuthResultDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "operationId": "logoutEnergySessionFromOpenApi",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnergyLogoutResultDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/sync": {
+      "post": {
+        "operationId": "syncEnergyApi",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnergySyncRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnergySyncResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnergyReadingOrderConflictDetailsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "sync"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Energy API",
+    "description": "",
+    "version": "0.1",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "schemas": {
+      "EnergyHealthStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "EnergyAuthStatusDto": {
+        "type": "object",
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "initialized": {
+            "type": "boolean"
+          },
+          "authenticated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "configured",
+          "initialized",
+          "authenticated"
+        ]
+      },
+      "EnergyBootstrapStartDto": {
+        "type": "object",
+        "properties": {
+          "bootstrapCode": {
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "bootstrapCode"
+        ]
+      },
+      "EnergyWebAuthnOptionsDto": {
+        "type": "object",
+        "properties": {
+          "options": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "options"
+        ]
+      },
+      "EnergyPasskeyCredentialDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "rawId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "public-key"
+            ]
+          },
+          "response": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "clientExtensionResults": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "authenticatorAttachment": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "rawId",
+          "type",
+          "response",
+          "clientExtensionResults"
+        ]
+      },
+      "EnergyPasskeyCredentialEnvelopeDto": {
+        "type": "object",
+        "properties": {
+          "credential": {
+            "$ref": "#/components/schemas/EnergyPasskeyCredentialDto"
+          }
+        },
+        "required": [
+          "credential"
+        ]
+      },
+      "EnergyAuthResultDto": {
+        "type": "object",
+        "properties": {
+          "authenticated": {
+            "type": "boolean"
+          },
+          "recoveryCode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "authenticated"
+        ]
+      },
+      "EnergyRecoveryStartDto": {
+        "type": "object",
+        "properties": {
+          "recoveryCode": {
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "recoveryCode"
+        ]
+      },
+      "EnergyLogoutResultDto": {
+        "type": "object",
+        "properties": {
+          "authenticated": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          }
+        },
+        "required": [
+          "authenticated"
+        ]
+      },
+      "SyncMeterRecordDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "energyType": {
+            "type": "string",
+            "enum": [
+              "electricity",
+              "gas"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "kWh",
+              "m³"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "archivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "energyType",
+          "unit",
+          "createdAt",
+          "archivedAt",
+          "updatedAt"
+        ]
+      },
+      "SyncMeterChangeDto": {
+        "type": "object",
+        "properties": {
+          "baseVersion": {
+            "type": "number",
+            "minimum": 1,
+            "nullable": true
+          },
+          "changeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "record": {
+            "$ref": "#/components/schemas/SyncMeterRecordDto"
+          }
+        },
+        "required": [
+          "baseVersion",
+          "changeId",
+          "record"
+        ]
+      },
+      "SyncReadingRecordDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "meterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "readingDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "readingValue": {
+            "type": "number",
+            "minimum": 0,
+            "multipleOf": 0.001
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "meterId",
+          "readingDate",
+          "readingValue",
+          "note",
+          "updatedAt"
+        ]
+      },
+      "SyncReadingChangeDto": {
+        "type": "object",
+        "properties": {
+          "baseVersion": {
+            "type": "number",
+            "minimum": 1,
+            "nullable": true
+          },
+          "changeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "record": {
+            "$ref": "#/components/schemas/SyncReadingRecordDto"
+          }
+        },
+        "required": [
+          "baseVersion",
+          "changeId",
+          "record"
+        ]
+      },
+      "SyncGasBillingPeriodRecordDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "periodStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodEnd": {
+            "type": "string",
+            "format": "date"
+          },
+          "consumptionKwh": {
+            "type": "number",
+            "minimum": 0,
+            "multipleOf": 0.001
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "periodStart",
+          "periodEnd",
+          "consumptionKwh",
+          "note",
+          "updatedAt"
+        ]
+      },
+      "SyncGasBillingPeriodChangeDto": {
+        "type": "object",
+        "properties": {
+          "baseVersion": {
+            "type": "number",
+            "minimum": 1,
+            "nullable": true
+          },
+          "changeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "record": {
+            "$ref": "#/components/schemas/SyncGasBillingPeriodRecordDto"
+          }
+        },
+        "required": [
+          "baseVersion",
+          "changeId",
+          "record"
+        ]
+      },
+      "EnergySyncRequestDto": {
+        "type": "object",
+        "properties": {
+          "meters": {
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SyncMeterChangeDto"
+            }
+          },
+          "readings": {
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SyncReadingChangeDto"
+            }
+          },
+          "gasBillingPeriods": {
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SyncGasBillingPeriodChangeDto"
+            }
+          }
+        },
+        "required": [
+          "meters",
+          "readings",
+          "gasBillingPeriods"
+        ]
+      },
+      "EnergyMeterDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string"
+          },
+          "energyType": {
+            "type": "string",
+            "enum": [
+              "electricity",
+              "gas"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "kWh",
+              "m³"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "archivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "energyType",
+          "unit",
+          "createdAt",
+          "archivedAt",
+          "updatedAt",
+          "version"
+        ]
+      },
+      "EnergyReadingDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "meterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "readingDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "readingValue": {
+            "type": "number",
+            "minimum": 0,
+            "multipleOf": 0.001
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "meterId",
+          "readingDate",
+          "readingValue",
+          "note",
+          "updatedAt",
+          "version"
+        ]
+      },
+      "GasBillingPeriodDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "periodStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodEnd": {
+            "type": "string",
+            "format": "date"
+          },
+          "consumptionKwh": {
+            "type": "number",
+            "minimum": 0,
+            "multipleOf": 0.001
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "periodStart",
+          "periodEnd",
+          "consumptionKwh",
+          "note",
+          "updatedAt",
+          "version"
+        ]
+      },
+      "EnergySyncSnapshotDto": {
+        "type": "object",
+        "properties": {
+          "meters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnergyMeterDto"
+            }
+          },
+          "readings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnergyReadingDto"
+            }
+          },
+          "gasBillingPeriods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GasBillingPeriodDto"
+            }
+          }
+        },
+        "required": [
+          "meters",
+          "readings",
+          "gasBillingPeriods"
+        ]
+      },
+      "EnergySyncAcceptedDto": {
+        "type": "object",
+        "properties": {
+          "meters": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "readings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "gasBillingPeriods": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "meters",
+          "readings",
+          "gasBillingPeriods"
+        ]
+      },
+      "EnergySyncConflictDto": {
+        "type": "object",
+        "properties": {
+          "entityType": {
+            "type": "string",
+            "enum": [
+              "meter",
+              "reading",
+              "gasBillingPeriod"
+            ]
+          },
+          "recordId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "serverRecord": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EnergyMeterDto"
+              },
+              {
+                "$ref": "#/components/schemas/EnergyReadingDto"
+              },
+              {
+                "$ref": "#/components/schemas/GasBillingPeriodDto"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "entityType",
+          "recordId",
+          "serverRecord"
+        ]
+      },
+      "EnergySyncResponseDto": {
+        "type": "object",
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/EnergySyncSnapshotDto"
+          },
+          "accepted": {
+            "$ref": "#/components/schemas/EnergySyncAcceptedDto"
+          },
+          "conflicts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnergySyncConflictDto"
+            }
+          }
+        },
+        "required": [
+          "snapshot",
+          "accepted",
+          "conflicts"
+        ]
+      },
+      "EnergyReadingOrderBoundaryDto": {
+        "type": "object",
+        "properties": {
+          "readingDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "readingValue": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "readingDate",
+          "readingValue"
+        ]
+      },
+      "EnergyReadingOrderConflictDetailsDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "ENERGY_READING_ORDER_CONFLICT"
+            ]
+          },
+          "recordId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "previousReading": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EnergyReadingOrderBoundaryDto"
+              }
+            ]
+          },
+          "nextReading": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EnergyReadingOrderBoundaryDto"
+              }
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "recordId",
+          "previousReading",
+          "nextReading",
+          "message"
+        ]
+      }
+    }
+  }
+}
