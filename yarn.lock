@@ -9568,14 +9568,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@peculiar/asn1-schema@npm:2.11.1":
-  version: 2.11.1
-  resolution: "@peculiar/asn1-schema@npm:2.11.1"
+"@peculiar/asn1-schema@npm:3.1.1":
+  version: 3.1.1
+  resolution: "@peculiar/asn1-schema@npm:3.1.1"
   dependencies:
-    "@peculiar/utils": "npm:^2.0.2"
-    asn1js: "npm:^3.0.10"
-    tslib: "npm:^2.8.1"
-  checksum: 10c0/4c89e9dae21ecf7cba82f252718af5fc996753f0a25657331015042ea401ae7da74c3876cbc77e976c9abe6490b731911c02959b2872d438aed03c4c9b448c2e
+    "@peculiar/utils": "npm:^4.1.0"
+  peerDependencies:
+    asn1js: ^4.0.0
+  checksum: 10c0/f7276856f6b5093317ca4429b7d39446f359feb646a11f1599f00114b79191bb6982ac6850b24070abd95328bd540030173ea1829ba2cef0c3b94d37e99cc140
   languageName: node
   linkType: hard
 
@@ -9646,6 +9646,13 @@ __metadata:
   dependencies:
     tslib: "npm:^2.8.1"
   checksum: 10c0/e111a51c83334d6ff3c96b993ed0d718210620f3ad176853a4bf229f1cf4cd14e9388075318351b188862d34d2192d80f206f6bea53aa1459df3ec638cbcdbd5
+  languageName: node
+  linkType: hard
+
+"@peculiar/utils@npm:^4.1.0":
+  version: 4.1.1
+  resolution: "@peculiar/utils@npm:4.1.1"
+  checksum: 10c0/b7425c4b09845c9ca0101db261ad8b19b7ebe598d54bee9e10ee4f36e3a005fd55f01cef48d18aa88fe7868bd1eab95fa18449dc89a835c4210434f274c172cc
   languageName: node
   linkType: hard
 
