@@ -5,7 +5,7 @@
  * The [Swagger Playground](https://developers.strava.com/playground) is the easiest way to familiarize yourself with the Strava API by submitting HTTP requests and observing the responses before you write any client code. It will show what a response will look like with different endpoints depending on the authorization scope you receive from your athletes. To use the Playground, go to https://www.strava.com/settings/api and change your “Authorization Callback Domain” to developers.strava.com. Please note, we only support Swagger 2.0. There is a known issue where you can only select one scope at a time. For more information, please check the section “client code” at https://developers.strava.com/docs.
  * OpenAPI spec version: 3.0.0
  */
-import * as axios from 'axios'
+import axios from 'axios'
 import type { AxiosRequestConfig, AxiosResponse } from 'axios'
 
 import type { UpdateLoggedInAthleteParams } from './stravaAPIV3.schemas'
@@ -15,10 +15,10 @@ import type { UpdateLoggedInAthleteParams } from './stravaAPIV3.schemas'
  * @summary Get Athlete Stats
  */
 export const getStats = (id: number, options?: AxiosRequestConfig): Promise<AxiosResponse<void>> => {
-  return axios.default.get(`/athletes/${id}/stats`, options)
+  return axios.get(`/athletes/${id}/stats`, options)
 }
 export const getGetStatsUrl = (id: number) => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,
@@ -33,10 +33,10 @@ export const getGetStatsUrl = (id: number) => {
  * @summary Get Authenticated Athlete
  */
 export const getLoggedInAthlete = (options?: AxiosRequestConfig): Promise<AxiosResponse<void>> => {
-  return axios.default.get(`/athlete`, options)
+  return axios.get(`/athlete`, options)
 }
 export const getGetLoggedInAthleteUrl = () => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,
@@ -54,13 +54,13 @@ export const updateLoggedInAthlete = (
   params: UpdateLoggedInAthleteParams,
   options?: AxiosRequestConfig,
 ): Promise<AxiosResponse<void>> => {
-  return axios.default.put(`/athlete`, undefined, {
+  return axios.put(`/athlete`, undefined, {
     ...options,
     params: { ...params, ...options?.params },
   })
 }
 export const getUpdateLoggedInAthleteUrl = (params: UpdateLoggedInAthleteParams) => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,
@@ -76,10 +76,10 @@ export const getUpdateLoggedInAthleteUrl = (params: UpdateLoggedInAthleteParams)
  * @summary Get Zones
  */
 export const getLoggedInAthleteZones = (options?: AxiosRequestConfig): Promise<AxiosResponse<void>> => {
-  return axios.default.get(`/athlete/zones`, options)
+  return axios.get(`/athlete/zones`, options)
 }
 export const getGetLoggedInAthleteZonesUrl = () => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,

@@ -5,7 +5,7 @@
  * The [Swagger Playground](https://developers.strava.com/playground) is the easiest way to familiarize yourself with the Strava API by submitting HTTP requests and observing the responses before you write any client code. It will show what a response will look like with different endpoints depending on the authorization scope you receive from your athletes. To use the Playground, go to https://www.strava.com/settings/api and change your “Authorization Callback Domain” to developers.strava.com. Please note, we only support Swagger 2.0. There is a known issue where you can only select one scope at a time. For more information, please check the section “client code” at https://developers.strava.com/docs.
  * OpenAPI spec version: 3.0.0
  */
-import * as axios from 'axios'
+import axios from 'axios'
 import type { AxiosRequestConfig, AxiosResponse } from 'axios'
 
 import type { GetRoutesByAthleteId200Item, GetRoutesByAthleteIdParams } from './stravaAPIV3.schemas'
@@ -15,10 +15,10 @@ import type { GetRoutesByAthleteId200Item, GetRoutesByAthleteIdParams } from './
  * @summary Get Route
  */
 export const getRouteById = (id: number, options?: AxiosRequestConfig): Promise<AxiosResponse<void>> => {
-  return axios.default.get(`/routes/${id}`, options)
+  return axios.get(`/routes/${id}`, options)
 }
 export const getGetRouteByIdUrl = (id: number) => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,
@@ -37,13 +37,13 @@ export const getRoutesByAthleteId = (
   params?: GetRoutesByAthleteIdParams,
   options?: AxiosRequestConfig,
 ): Promise<AxiosResponse<GetRoutesByAthleteId200Item[]>> => {
-  return axios.default.get(`/athletes/${id}/routes`, {
+  return axios.get(`/athletes/${id}/routes`, {
     ...options,
     params: { ...params, ...options?.params },
   })
 }
 export const getGetRoutesByAthleteIdUrl = (id: number, params?: GetRoutesByAthleteIdParams) => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,
@@ -59,13 +59,13 @@ export const getGetRoutesByAthleteIdUrl = (id: number, params?: GetRoutesByAthle
  * @summary Export Route GPX
  */
 export const getRouteAsGPX = (id: number, options?: AxiosRequestConfig): Promise<AxiosResponse<Blob>> => {
-  return axios.default.get(`/routes/${id}/export_gpx`, {
+  return axios.get(`/routes/${id}/export_gpx`, {
     responseType: 'blob',
     ...options,
   })
 }
 export const getGetRouteAsGPXUrl = (id: number) => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,
@@ -80,13 +80,13 @@ export const getGetRouteAsGPXUrl = (id: number) => {
  * @summary Export Route TCX
  */
 export const getRouteAsTCX = (id: number, options?: AxiosRequestConfig): Promise<AxiosResponse<Blob>> => {
-  return axios.default.get(`/routes/${id}/export_tcx`, {
+  return axios.get(`/routes/${id}/export_tcx`, {
     responseType: 'blob',
     ...options,
   })
 }
 export const getGetRouteAsTCXUrl = (id: number) => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,

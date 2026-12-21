@@ -1,16 +1,15 @@
 {
   "extends": "../../tsconfig.base.json",
-  "files": [],
-  "include": ["src/**/*.ts", "src/**/*.js", "cypress.config.ts"],
-  "references": [],
   "compilerOptions": {
-    "sourceMap": false,
-    "outDir": "../../dist/out-tsc",
     "allowJs": true,
     "allowSyntheticDefaultImports": true,
+    "outDir": "../../dist/out-tsc",
     "resolveJsonModule": true,
-    "types": ["cypress", "node", "@testing-library/cypress"],
-    "ignoreDeprecations": "6.0"
+    "sourceMap": false,
+    "types": ["cypress", "node", "@testing-library/cypress"]
   },
-  "exclude": []
+  "files": [],
+  "include": ["src/**/*.ts", "src/**/*.js", "cypress.config.ts"],
+  "exclude": [],
+  "references": []
 }

@@ -1,9 +1,10 @@
 import type { RuleTesterConfig } from '@typescript-eslint/rule-tester'
 import { RuleTester } from '@typescript-eslint/rule-tester'
+import { afterAll } from 'vitest'
 
 import { rule, RULE_NAME } from './constructor-args'
 
-// Set the afterAll hook for RuleTester to work with Jest
+// Set the afterAll hook for RuleTester to work with Vitest
 RuleTester.afterAll = afterAll
 
 const ruleTester = new RuleTester({

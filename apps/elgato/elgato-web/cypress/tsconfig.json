@@ -1,13 +1,11 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": {
-    "outDir": "../../../dist/out-tsc",
     "module": "commonjs",
-    "moduleResolution": "node",
+    "outDir": "../../../dist/out-tsc",
     "resolveJsonModule": true,
-    "types": ["cypress", "node", "@testing-library/cypress"],
     "sourceMap": false,
-    "ignoreDeprecations": "6.0"
+    "types": ["cypress", "node", "@testing-library/cypress"]
   },
   "include": [
     "support/**/*.ts",

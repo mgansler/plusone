@@ -1,18 +1,7 @@
 {
   "extends": "../../../tsconfig.base.json",
+  "compilerOptions": { "esModuleInterop": true, "strictNullChecks": true },
   "files": [],
   "include": [],
-  "references": [
-    {
-      "path": "./tsconfig.app.json"
-    },
-    {
-      "path": "./tsconfig.spec.json"
-    }
-  ],
-  "compilerOptions": {
-    "esModuleInterop": true,
-    "strictNullChecks": true,
-    "ignoreDeprecations": "6.0"
-  }
+  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.spec.json" }]
 }

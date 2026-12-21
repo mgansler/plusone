@@ -1,9 +1,6 @@
 {
   "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "outDir": "../../dist/out-tsc",
-    "types": []
-  },
+  "compilerOptions": { "outDir": "../../dist/out-tsc", "types": [] },
   "include": ["**/*.ts"],
   "exclude": ["**/*.spec.ts"]
 }

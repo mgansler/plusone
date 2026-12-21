@@ -1,10 +1,10 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "outDir": "../../../dist/out-tsc",
     "declaration": true,
+    "outDir": "../../../dist/out-tsc",
     "types": ["cypress"]
   },
   "include": ["**/*.ts"],
-  "exclude": ["**/*.spec.ts", "jest.config.ts"]
+  "exclude": ["**/*.spec.ts"]
 }

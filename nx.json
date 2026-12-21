@@ -62,7 +62,6 @@
       "!{projectRoot}/cypress.config.[jt]s",
       "!{projectRoot}/**/?(*.)+(spec|test).[jt]s?(x)?(.snap)",
       "!{projectRoot}/tsconfig.spec.json",
-      "!{projectRoot}/jest.config.[jt]s",
       "!{projectRoot}/src/test-setup.[jt]s",
       "!{projectRoot}/eslint.config.js"
     ]
@@ -274,13 +273,6 @@
         "apps/stgtrails/stgtrails-web/**/*",
         "libs/components/**/*"
       ]
-    },
-    {
-      "plugin": "@nx/jest/plugin",
-      "options": {
-        "targetName": "test"
-      },
-      "include": ["tools/eslint-rules/**/*"]
     },
     {
       "plugin": "@nx/webpack/plugin",

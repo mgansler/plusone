@@ -5,7 +5,7 @@
  * The [Swagger Playground](https://developers.strava.com/playground) is the easiest way to familiarize yourself with the Strava API by submitting HTTP requests and observing the responses before you write any client code. It will show what a response will look like with different endpoints depending on the authorization scope you receive from your athletes. To use the Playground, go to https://www.strava.com/settings/api and change your “Authorization Callback Domain” to developers.strava.com. Please note, we only support Swagger 2.0. There is a known issue where you can only select one scope at a time. For more information, please check the section “client code” at https://developers.strava.com/docs.
  * OpenAPI spec version: 3.0.0
  */
-import * as axios from 'axios'
+import axios from 'axios'
 import type { AxiosRequestConfig, AxiosResponse } from 'axios'
 
 import type { CreateUploadBody } from './stravaAPIV3.schemas'
@@ -53,10 +53,10 @@ export const createUpload = (
           return formData
         })()
 
-  return axios.default.post(`/uploads`, formData, options)
+  return axios.post(`/uploads`, formData, options)
 }
 export const getCreateUploadUrl = () => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,
@@ -71,10 +71,10 @@ export const getCreateUploadUrl = () => {
  * @summary Get Upload
  */
 export const getUploadById = (uploadId: number, options?: AxiosRequestConfig): Promise<AxiosResponse<void>> => {
-  return axios.default.get(`/uploads/${uploadId}`, options)
+  return axios.get(`/uploads/${uploadId}`, options)
 }
 export const getGetUploadByIdUrl = (uploadId: number) => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,

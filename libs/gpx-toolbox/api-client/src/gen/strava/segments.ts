@@ -5,7 +5,7 @@
  * The [Swagger Playground](https://developers.strava.com/playground) is the easiest way to familiarize yourself with the Strava API by submitting HTTP requests and observing the responses before you write any client code. It will show what a response will look like with different endpoints depending on the authorization scope you receive from your athletes. To use the Playground, go to https://www.strava.com/settings/api and change your “Authorization Callback Domain” to developers.strava.com. Please note, we only support Swagger 2.0. There is a known issue where you can only select one scope at a time. For more information, please check the section “client code” at https://developers.strava.com/docs.
  * OpenAPI spec version: 3.0.0
  */
-import * as axios from 'axios'
+import axios from 'axios'
 import type { AxiosRequestConfig, AxiosResponse } from 'axios'
 
 import type {
@@ -20,10 +20,10 @@ import type {
  * @summary Get Segment
  */
 export const getSegmentById = (id: number, options?: AxiosRequestConfig): Promise<AxiosResponse<void>> => {
-  return axios.default.get(`/segments/${id}`, options)
+  return axios.get(`/segments/${id}`, options)
 }
 export const getGetSegmentByIdUrl = (id: number) => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,
@@ -41,13 +41,13 @@ export const getLoggedInAthleteStarredSegments = (
   params?: GetLoggedInAthleteStarredSegmentsParams,
   options?: AxiosRequestConfig,
 ): Promise<AxiosResponse<GetLoggedInAthleteStarredSegments200Item[]>> => {
-  return axios.default.get(`/segments/starred`, {
+  return axios.get(`/segments/starred`, {
     ...options,
     params: { ...params, ...options?.params },
   })
 }
 export const getGetLoggedInAthleteStarredSegmentsUrl = (params?: GetLoggedInAthleteStarredSegmentsParams) => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,
@@ -78,10 +78,10 @@ export const starSegment = (
           return formData
         })()
 
-  return axios.default.put(`/segments/${id}/starred`, formData, options)
+  return axios.put(`/segments/${id}/starred`, formData, options)
 }
 export const getStarSegmentUrl = (id: number) => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,
@@ -99,13 +99,13 @@ export const exploreSegments = (
   params: ExploreSegmentsParams,
   options?: AxiosRequestConfig,
 ): Promise<AxiosResponse<void>> => {
-  return axios.default.get(`/segments/explore`, {
+  return axios.get(`/segments/explore`, {
     ...options,
     params: { ...params, ...options?.params },
   })
 }
 export const getExploreSegmentsUrl = (params: ExploreSegmentsParams) => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,

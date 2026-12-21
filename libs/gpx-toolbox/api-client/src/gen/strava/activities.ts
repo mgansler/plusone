@@ -5,7 +5,7 @@
  * The [Swagger Playground](https://developers.strava.com/playground) is the easiest way to familiarize yourself with the Strava API by submitting HTTP requests and observing the responses before you write any client code. It will show what a response will look like with different endpoints depending on the authorization scope you receive from your athletes. To use the Playground, go to https://www.strava.com/settings/api and change your “Authorization Callback Domain” to developers.strava.com. Please note, we only support Swagger 2.0. There is a known issue where you can only select one scope at a time. For more information, please check the section “client code” at https://developers.strava.com/docs.
  * OpenAPI spec version: 3.0.0
  */
-import * as axios from 'axios'
+import axios from 'axios'
 import type { AxiosRequestConfig, AxiosResponse } from 'axios'
 
 import type {
@@ -71,10 +71,10 @@ export const createActivity = (
           return formData
         })()
 
-  return axios.default.post(`/activities`, formData, options)
+  return axios.post(`/activities`, formData, options)
 }
 export const getCreateActivityUrl = () => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,
@@ -97,13 +97,13 @@ export const getActivityById = (
   params?: GetActivityByIdParams,
   options?: AxiosRequestConfig,
 ): Promise<AxiosResponse<void>> => {
-  return axios.default.get(`/activities/${id}`, {
+  return axios.get(`/activities/${id}`, {
     ...options,
     params: { ...params, ...options?.params },
   })
 }
 export const getGetActivityByIdUrl = (id: number, params?: GetActivityByIdParams) => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,
@@ -123,10 +123,10 @@ export const updateActivityById = (
   updateActivityByIdBody?: UpdateActivityByIdBody,
   options?: AxiosRequestConfig,
 ): Promise<AxiosResponse<void>> => {
-  return axios.default.put(`/activities/${id}`, updateActivityByIdBody, options)
+  return axios.put(`/activities/${id}`, updateActivityByIdBody, options)
 }
 export const getUpdateActivityByIdUrl = (id: number) => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,
@@ -144,13 +144,13 @@ export const getLoggedInAthleteActivities = (
   params?: GetLoggedInAthleteActivitiesParams,
   options?: AxiosRequestConfig,
 ): Promise<AxiosResponse<GetLoggedInAthleteActivities200Item[]>> => {
-  return axios.default.get(`/athlete/activities`, {
+  return axios.get(`/athlete/activities`, {
     ...options,
     params: { ...params, ...options?.params },
   })
 }
 export const getGetLoggedInAthleteActivitiesUrl = (params?: GetLoggedInAthleteActivitiesParams) => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,
@@ -169,10 +169,10 @@ export const getLapsByActivityId = (
   id: number,
   options?: AxiosRequestConfig,
 ): Promise<AxiosResponse<GetLapsByActivityId200Item[]>> => {
-  return axios.default.get(`/activities/${id}/laps`, options)
+  return axios.get(`/activities/${id}/laps`, options)
 }
 export const getGetLapsByActivityIdUrl = (id: number) => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,
@@ -190,10 +190,10 @@ export const getZonesByActivityId = (
   id: number,
   options?: AxiosRequestConfig,
 ): Promise<AxiosResponse<GetZonesByActivityId200Item[]>> => {
-  return axios.default.get(`/activities/${id}/zones`, options)
+  return axios.get(`/activities/${id}/zones`, options)
 }
 export const getGetZonesByActivityIdUrl = (id: number) => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,
@@ -212,13 +212,13 @@ export const getCommentsByActivityId = (
   params?: GetCommentsByActivityIdParams,
   options?: AxiosRequestConfig,
 ): Promise<AxiosResponse<GetCommentsByActivityId200Item[]>> => {
-  return axios.default.get(`/activities/${id}/comments`, {
+  return axios.get(`/activities/${id}/comments`, {
     ...options,
     params: { ...params, ...options?.params },
   })
 }
 export const getGetCommentsByActivityIdUrl = (id: number, params?: GetCommentsByActivityIdParams) => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,
@@ -238,13 +238,13 @@ export const getKudoersByActivityId = (
   params?: GetKudoersByActivityIdParams,
   options?: AxiosRequestConfig,
 ): Promise<AxiosResponse<GetKudoersByActivityId200Item[]>> => {
-  return axios.default.get(`/activities/${id}/kudos`, {
+  return axios.get(`/activities/${id}/kudos`, {
     ...options,
     params: { ...params, ...options?.params },
   })
 }
 export const getGetKudoersByActivityIdUrl = (id: number, params?: GetKudoersByActivityIdParams) => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,

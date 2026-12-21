@@ -1,8 +1,5 @@
 {
   "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "noEmit": true,
-    "types": ["vitest/globals", "node"]
-  },
+  "compilerOptions": { "noEmit": true, "types": ["vitest/globals", "node"] },
   "include": ["src/**/*.spec.ts", "src/**/*.test.ts"]
 }

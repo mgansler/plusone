@@ -4,13 +4,14 @@
   "sourceRoot": "tools/eslint-rules",
   "targets": {
     "test": {
+      "outputs": ["{workspaceRoot}/coverage/tools/eslint-rules"],
       "options": {
         "passWithNoTests": true,
-        "coverage": true
+        "coverage": true,
+        "coverage.reportsDirectory": "../../coverage/tools/eslint-rules"
       },
       "configurations": {
         "ci": {
-          "ci": true,
           "coverage": true
         }
       }

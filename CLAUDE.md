@@ -1,6 +1,6 @@
 # Plusone — Monorepo
 
-Nx monorepo (yarn), Node.js ≥24, TypeScript. Bundler: Vite (Frontend), NestJS (Backend). Testing: Vitest (preferred), Jest (legacy Nest projects).
+Nx monorepo (yarn), Node.js ≥24, TypeScript. Bundler: Vite (Frontend), NestJS (Backend). Testing: Vitest.
 
 ## Active Projects
 

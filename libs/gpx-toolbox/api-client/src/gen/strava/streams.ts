@@ -5,7 +5,7 @@
  * The [Swagger Playground](https://developers.strava.com/playground) is the easiest way to familiarize yourself with the Strava API by submitting HTTP requests and observing the responses before you write any client code. It will show what a response will look like with different endpoints depending on the authorization scope you receive from your athletes. To use the Playground, go to https://www.strava.com/settings/api and change your “Authorization Callback Domain” to developers.strava.com. Please note, we only support Swagger 2.0. There is a known issue where you can only select one scope at a time. For more information, please check the section “client code” at https://developers.strava.com/docs.
  * OpenAPI spec version: 3.0.0
  */
-import * as axios from 'axios'
+import axios from 'axios'
 import type { AxiosRequestConfig, AxiosResponse } from 'axios'
 
 import type {
@@ -23,13 +23,13 @@ export const getActivityStreams = (
   params: GetActivityStreamsParams,
   options?: AxiosRequestConfig,
 ): Promise<AxiosResponse<void>> => {
-  return axios.default.get(`/activities/${id}/streams`, {
+  return axios.get(`/activities/${id}/streams`, {
     ...options,
     params: { ...params, ...options?.params },
   })
 }
 export const getGetActivityStreamsUrl = (id: number, params: GetActivityStreamsParams) => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,
@@ -49,13 +49,13 @@ export const getSegmentEffortStreams = (
   params: GetSegmentEffortStreamsParams,
   options?: AxiosRequestConfig,
 ): Promise<AxiosResponse<void>> => {
-  return axios.default.get(`/segment_efforts/${id}/streams`, {
+  return axios.get(`/segment_efforts/${id}/streams`, {
     ...options,
     params: { ...params, ...options?.params },
   })
 }
 export const getGetSegmentEffortStreamsUrl = (id: number, params: GetSegmentEffortStreamsParams) => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,
@@ -75,13 +75,13 @@ export const getSegmentStreams = (
   params: GetSegmentStreamsParams,
   options?: AxiosRequestConfig,
 ): Promise<AxiosResponse<void>> => {
-  return axios.default.get(`/segments/${id}/streams`, {
+  return axios.get(`/segments/${id}/streams`, {
     ...options,
     params: { ...params, ...options?.params },
   })
 }
 export const getGetSegmentStreamsUrl = (id: number, params: GetSegmentStreamsParams) => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,
@@ -97,10 +97,10 @@ export const getGetSegmentStreamsUrl = (id: number, params: GetSegmentStreamsPar
  * @summary Get Route Streams
  */
 export const getRouteStreams = (id: number, options?: AxiosRequestConfig): Promise<AxiosResponse<void>> => {
-  return axios.default.get(`/routes/${id}/streams`, options)
+  return axios.get(`/routes/${id}/streams`, options)
 }
 export const getGetRouteStreamsUrl = (id: number) => {
-  return axios.default
+  return axios
     .create({
       baseURL: '',
       params: null,
