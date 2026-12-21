@@ -4,6 +4,9 @@ import istanbul from 'vite-plugin-istanbul'
 
 export default defineConfig({
   cacheDir: '../../node_modules/.vite/libs/components',
+  build: {
+    sourcemap: true,
+  },
 
   plugins: [
     istanbul({

@@ -19,6 +19,7 @@ export default defineConfig({
   root: import.meta.dirname,
   build: {
     outDir: '../../../dist/apps/stgtrails/stgtrails-web',
+    sourcemap: true,
     emptyOutDir: true,
     reportCompressedSize: true,
     commonjsOptions: {

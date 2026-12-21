@@ -20,6 +20,7 @@ export default defineConfig({
   root: import.meta.dirname,
   build: {
     outDir: '../../dist/apps/github-pipeline-status',
+    sourcemap: true,
     reportCompressedSize: true,
     commonjsOptions: {
       transformMixedEsModules: true,

@@ -21,6 +21,7 @@ export default defineConfig({
   root,
   build: {
     outDir: '../../../dist/apps/gpx-toolbox/gpx-toolbox-web',
+    sourcemap: true,
     emptyOutDir: true,
     reportCompressedSize: true,
     commonjsOptions: {

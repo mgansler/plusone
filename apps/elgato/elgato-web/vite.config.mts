@@ -20,6 +20,7 @@ export default defineConfig({
   root: import.meta.dirname,
   build: {
     outDir: '../../../dist/apps/elgato/elgato-web',
+    sourcemap: true,
     emptyOutDir: true,
     reportCompressedSize: true,
     commonjsOptions: {

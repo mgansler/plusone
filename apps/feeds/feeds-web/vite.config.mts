@@ -52,6 +52,7 @@ export default defineConfig(() => ({
 
   build: {
     outDir: '../../../dist/apps/feeds/feeds-web',
+    sourcemap: true,
     emptyOutDir: true,
     reportCompressedSize: true,
     commonjsOptions: {

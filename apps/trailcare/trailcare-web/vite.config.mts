@@ -21,6 +21,7 @@ export default defineConfig({
   root,
   build: {
     outDir: '../../../dist/apps/trailcare/trailcare-web',
+    sourcemap: true,
     emptyOutDir: true,
     reportCompressedSize: true,
     commonjsOptions: {

@@ -47,6 +47,7 @@ export default defineConfig(() => ({
 
   build: {
     outDir: '../../../dist/apps/borgo/borgo-web',
+    sourcemap: true,
     emptyOutDir: true,
     reportCompressedSize: true,
     commonjsOptions: {
