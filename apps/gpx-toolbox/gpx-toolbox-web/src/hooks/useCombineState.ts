@@ -4,7 +4,7 @@ import Axios from 'axios'
 import {
   BRouterRequestDtoProfile,
   type BRouterRequestDto,
-  getRoute2,
+  calculateBRouterRoute,
   importGpx,
   listRoutes,
   type NearbyRouteResponseDto,
@@ -542,7 +542,7 @@ export function useCombineState() {
           points: allPoints,
           profile,
         }
-        const brouterResponse = await getRoute2(brouterRequest)
+        const brouterResponse = await calculateBRouterRoute(brouterRequest)
         const gapPoints = parseGpx(brouterResponse.gpx)
         updateGapFill(gapFillId, (f) => ({ ...f, routePoints: gapPoints, loading: false }))
       } catch (error) {
@@ -620,7 +620,7 @@ export function useCombineState() {
                   profile,
                 }
 
-                const brouterResponse = await getRoute2(brouterRequest)
+                const brouterResponse = await calculateBRouterRoute(brouterRequest)
                 const gapPoints = parseGpx(brouterResponse.gpx)
 
                 if (gapPoints.length > 1) {

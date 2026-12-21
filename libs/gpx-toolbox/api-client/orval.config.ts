@@ -17,7 +17,7 @@ module.exports = {
       },
     },
     hooks: {
-      afterAllFilesWrite: 'nx format --files libs/gpx-toolbox/api-client/src/client.ts',
+      afterAllFilesWrite: 'nx format --files libs/gpx-toolbox/api-client/src/gen/client.ts',
     },
   },
   strava: {

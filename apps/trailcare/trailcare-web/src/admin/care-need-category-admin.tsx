@@ -5,14 +5,14 @@ import type { CareNeedCategoryDto } from '@plusone/trailcare-api-client'
 import {
   useCreateCareNeedCategory,
   useDeleteCareNeedCategory,
-  useGetCareNeedCategories2,
+  useGetAdminCareNeedCategories,
   useUpdateCareNeedCategory,
 } from '@plusone/trailcare-api-client'
 
 import { useAdminMutationOptions } from './use-admin-mutation'
 
 export function CareNeedCategoryAdmin() {
-  const { data: categories = [] } = useGetCareNeedCategories2()
+  const { data: categories = [] } = useGetAdminCareNeedCategories()
   return <CareNeedCategoryList categories={categories} />
 }
 

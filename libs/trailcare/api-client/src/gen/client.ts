@@ -2964,90 +2964,102 @@ export function useDownloadBackup<TData = Awaited<ReturnType<typeof downloadBack
 /**
  * List active care need categories
  */
-export const getCareNeedCategories2 = (signal?: AbortSignal) => {
+export const getAdminCareNeedCategories = (signal?: AbortSignal) => {
   return customAxiosInstance<CareNeedCategoryDto[]>({ url: `/api/admin/care-need-categories`, method: 'GET', signal })
 }
 
-export const getGetCareNeedCategories2QueryKey = () => {
+export const getGetAdminCareNeedCategoriesQueryKey = () => {
   const queryKey = [`/api/admin/care-need-categories`] as const
-  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCareNeedCategories2>>, unknown>
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getAdminCareNeedCategories>>, unknown>
 }
 
-export const getGetCareNeedCategories2QueryOptions = <
-  TData = Awaited<ReturnType<typeof getCareNeedCategories2>>,
+export const getGetAdminCareNeedCategoriesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getAdminCareNeedCategories>>,
   TError = unknown,
 >(options?: {
-  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCareNeedCategories2>>, TError, TData>>
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminCareNeedCategories>>, TError, TData>>
 }) => {
   const { query: queryOptions } = options ?? {}
 
-  const queryKey = queryOptions?.queryKey ?? getGetCareNeedCategories2QueryKey()
+  const queryKey = queryOptions?.queryKey ?? getGetAdminCareNeedCategoriesQueryKey()
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCareNeedCategories2>>> = ({ signal }) =>
-    getCareNeedCategories2(signal)
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminCareNeedCategories>>> = ({ signal }) =>
+    getAdminCareNeedCategories(signal)
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof getCareNeedCategories2>>,
+    Awaited<ReturnType<typeof getAdminCareNeedCategories>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCareNeedCategories2>>, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdminCareNeedCategories>>, TError> }
 }
 
-export type GetCareNeedCategories2QueryResult = NonNullable<Awaited<ReturnType<typeof getCareNeedCategories2>>>
-export type GetCareNeedCategories2QueryError = unknown
+export type GetAdminCareNeedCategoriesQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminCareNeedCategories>>>
+export type GetAdminCareNeedCategoriesQueryError = unknown
 
 /** List active care need categories */
-export function useGetCareNeedCategories2<TData = Awaited<ReturnType<typeof getCareNeedCategories2>>, TError = unknown>(
+export function useGetAdminCareNeedCategories<
+  TData = Awaited<ReturnType<typeof getAdminCareNeedCategories>>,
+  TError = unknown,
+>(
   options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCareNeedCategories2>>, TError, TData>> &
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminCareNeedCategories>>, TError, TData>> &
       Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getCareNeedCategories2>>,
+          Awaited<ReturnType<typeof getAdminCareNeedCategories>>,
           TError,
-          Awaited<ReturnType<typeof getCareNeedCategories2>>
+          Awaited<ReturnType<typeof getAdminCareNeedCategories>>
         >,
         'initialData'
       >
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCareNeedCategories2>>, TError>
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdminCareNeedCategories>>, TError>
 }
 /** List active care need categories */
-export function useGetCareNeedCategories2<TData = Awaited<ReturnType<typeof getCareNeedCategories2>>, TError = unknown>(
+export function useGetAdminCareNeedCategories<
+  TData = Awaited<ReturnType<typeof getAdminCareNeedCategories>>,
+  TError = unknown,
+>(
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCareNeedCategories2>>, TError, TData>> &
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminCareNeedCategories>>, TError, TData>> &
       Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getCareNeedCategories2>>,
+          Awaited<ReturnType<typeof getAdminCareNeedCategories>>,
           TError,
-          Awaited<ReturnType<typeof getCareNeedCategories2>>
+          Awaited<ReturnType<typeof getAdminCareNeedCategories>>
         >,
         'initialData'
       >
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCareNeedCategories2>>, TError>
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdminCareNeedCategories>>, TError>
 }
 /** List active care need categories */
-export function useGetCareNeedCategories2<TData = Awaited<ReturnType<typeof getCareNeedCategories2>>, TError = unknown>(
-  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCareNeedCategories2>>, TError, TData>> },
+export function useGetAdminCareNeedCategories<
+  TData = Awaited<ReturnType<typeof getAdminCareNeedCategories>>,
+  TError = unknown,
+>(
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminCareNeedCategories>>, TError, TData>> },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCareNeedCategories2>>, TError>
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdminCareNeedCategories>>, TError>
 }
 /** List active care need categories */
-export function useGetCareNeedCategories2<TData = Awaited<ReturnType<typeof getCareNeedCategories2>>, TError = unknown>(
-  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCareNeedCategories2>>, TError, TData>> },
+export function useGetAdminCareNeedCategories<
+  TData = Awaited<ReturnType<typeof getAdminCareNeedCategories>>,
+  TError = unknown,
+>(
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminCareNeedCategories>>, TError, TData>> },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCareNeedCategories2>>, TError>
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdminCareNeedCategories>>, TError>
 } {
-  const queryOptions = getGetCareNeedCategories2QueryOptions(options)
+  const queryOptions = getGetAdminCareNeedCategoriesQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCareNeedCategories2>>, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdminCareNeedCategories>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

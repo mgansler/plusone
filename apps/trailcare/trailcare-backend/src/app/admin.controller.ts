@@ -177,7 +177,7 @@ export class AdminController {
   }
 
   @Get('care-need-categories')
-  @ApiOperation({ operationId: 'getCareNeedCategories', description: 'List active care need categories' })
+  @ApiOperation({ operationId: 'getAdminCareNeedCategories', description: 'List active care need categories' })
   @ApiOkResponse({ type: [CareNeedCategoryDto] })
   getCareNeedCategories() {
     return this.careNeedCategoryService.list()

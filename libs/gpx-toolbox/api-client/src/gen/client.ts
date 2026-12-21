@@ -2237,7 +2237,7 @@ export const useDeleteActivity = <TError = unknown, TContext = unknown>(
 /**
  * @summary Calculate a route using BRouter
  */
-export const getRoute2 = (bRouterRequestDto: BRouterRequestDto, signal?: AbortSignal) => {
+export const calculateBRouterRoute = (bRouterRequestDto: BRouterRequestDto, signal?: AbortSignal) => {
   return customAxiosInstance<BRouterResponseDto>({
     url: `/api/brouter/route`,
     method: 'POST',
@@ -2247,40 +2247,63 @@ export const getRoute2 = (bRouterRequestDto: BRouterRequestDto, signal?: AbortSi
   })
 }
 
-export const getGetRoute2MutationKey = () => ['getRoute2'] as const
+export const getCalculateBRouterRouteMutationKey = () => ['calculateBRouterRoute'] as const
 
-export const getGetRoute2MutationOptions = <TError = unknown, TContext = unknown>(options?: {
-  mutation?: UseMutationOptions<Awaited<ReturnType<typeof getRoute2>>, TError, GetRoute2MutationVariables, TContext>
-}): UseMutationOptions<Awaited<ReturnType<typeof getRoute2>>, TError, GetRoute2MutationVariables, TContext> => {
-  const mutationKey = getGetRoute2MutationKey()
+export const getCalculateBRouterRouteMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof calculateBRouterRoute>>,
+    TError,
+    CalculateBRouterRouteMutationVariables,
+    TContext
+  >
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof calculateBRouterRoute>>,
+  TError,
+  CalculateBRouterRouteMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCalculateBRouterRouteMutationKey()
   const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
     : { mutation: { mutationKey } }
 
-  const mutationFn: MutationFunction<Awaited<ReturnType<typeof getRoute2>>, GetRoute2MutationVariables> = (props) => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof calculateBRouterRoute>>,
+    CalculateBRouterRouteMutationVariables
+  > = (props) => {
     const { data } = props ?? {}
 
-    return getRoute2(data)
+    return calculateBRouterRoute(data)
   }
 
   return { mutationFn, ...mutationOptions }
 }
 
-export type GetRoute2MutationResult = NonNullable<Awaited<ReturnType<typeof getRoute2>>>
-export type GetRoute2MutationBody = BRouterRequestDto
-export type GetRoute2MutationError = unknown
-export type GetRoute2MutationVariables = { data: BRouterRequestDto }
+export type CalculateBRouterRouteMutationResult = NonNullable<Awaited<ReturnType<typeof calculateBRouterRoute>>>
+export type CalculateBRouterRouteMutationBody = BRouterRequestDto
+export type CalculateBRouterRouteMutationError = unknown
+export type CalculateBRouterRouteMutationVariables = { data: BRouterRequestDto }
 
 /** @summary Calculate a route using BRouter */
-export const useGetRoute2 = <TError = unknown, TContext = unknown>(
+export const useCalculateBRouterRoute = <TError = unknown, TContext = unknown>(
   options?: {
-    mutation?: UseMutationOptions<Awaited<ReturnType<typeof getRoute2>>, TError, GetRoute2MutationVariables, TContext>
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof calculateBRouterRoute>>,
+      TError,
+      CalculateBRouterRouteMutationVariables,
+      TContext
+    >
   },
   queryClient?: QueryClient,
-): UseMutationResult<Awaited<ReturnType<typeof getRoute2>>, TError, GetRoute2MutationVariables, TContext> => {
-  return useMutation(getGetRoute2MutationOptions(options), queryClient)
+): UseMutationResult<
+  Awaited<ReturnType<typeof calculateBRouterRoute>>,
+  TError,
+  CalculateBRouterRouteMutationVariables,
+  TContext
+> => {
+  return useMutation(getCalculateBRouterRouteMutationOptions(options), queryClient)
 }
 
 /**

@@ -15,7 +15,7 @@ export class BRouterController {
   constructor(private readonly brouterService: BRouterService) {}
 
   @Post('route')
-  @ApiOperation({ summary: 'Calculate a route using BRouter', operationId: 'getRoute' })
+  @ApiOperation({ summary: 'Calculate a route using BRouter', operationId: 'calculateBRouterRoute' })
   @ApiBearerAuth()
   @ApiBody({ type: BRouterRequestDto })
   @ApiResponse({ status: 201, description: 'Route calculated successfully', type: BRouterResponseDto })
