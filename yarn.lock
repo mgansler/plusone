@@ -159,15 +159,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/core@npm:8.1.8":
-  version: 8.1.8
-  resolution: "@babel/core@npm:8.1.8"
+"@babel/core@npm:8.1.9":
+  version: 8.1.9
+  resolution: "@babel/core@npm:8.1.9"
   dependencies:
     "@babel/code-frame": "npm:^8.1.8"
-    "@babel/generator": "npm:^8.1.8"
+    "@babel/generator": "npm:^8.1.9"
     "@babel/helper-compilation-targets": "npm:^8.1.5"
     "@babel/helpers": "npm:^8.1.8"
-    "@babel/parser": "npm:^8.1.8"
+    "@babel/parser": "npm:^8.1.9"
     "@babel/template": "npm:^8.1.5"
     "@babel/traverse": "npm:^8.1.8"
     "@babel/types": "npm:^8.1.8"
@@ -180,7 +180,7 @@ __metadata:
     json5: "npm:^2.2.3"
     obug: "npm:^3.0.0"
     verkit: "npm:^0.5.0"
-  checksum: 10c0/c45cd974e77b2a95e7ff2a249d15293a7c8275dfd7a425d3d957bf141332b7bef63226200a403e9bf072eb2529a90da61ac908d626509424c6c566c2078d49c3
+  checksum: 10c0/9f21356aa014727dbc00f70e2d2a264759f0f1a269dc86618f865139c661e72392ff45d269587ab55a0abae77513e8cce5ef9e5a9cadb014fd8f2527c1230a94
   languageName: node
   linkType: hard
 
@@ -312,7 +312,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/generator@npm:^8.1.8":
+"@babel/generator@npm:^8.1.8, @babel/generator@npm:^8.1.9":
   version: 8.1.9
   resolution: "@babel/generator@npm:8.1.9"
   dependencies:
@@ -11708,59 +11708,59 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/query-core@npm:5.108.8":
-  version: 5.108.8
-  resolution: "@tanstack/query-core@npm:5.108.8"
-  checksum: 10c0/280b4ba6909adabd6d5d6ac9028ea205e4b8fafe89f63e4b6aea9c46dfcd7da634c366c2e34e1785569e62c0573bc922703b7429ad0de244ee9eefbe3c4bbdae
+"@tanstack/query-core@npm:5.108.9":
+  version: 5.108.9
+  resolution: "@tanstack/query-core@npm:5.108.9"
+  checksum: 10c0/d6a8dd6de4fd5bc8b4cb46d738dea3788d485f7077e00627c432a32eb361bcfe82770e949e627d3a6035bc7c519252cbadef46a36c7c89a45dd39c63553dd790
   languageName: node
   linkType: hard
 
-"@tanstack/query-devtools@npm:5.108.8":
-  version: 5.108.8
-  resolution: "@tanstack/query-devtools@npm:5.108.8"
+"@tanstack/query-devtools@npm:5.108.9":
+  version: 5.108.9
+  resolution: "@tanstack/query-devtools@npm:5.108.9"
   dependencies:
     "@kobalte/core": "npm:^0.13.14"
     "@solid-primitives/keyed": "npm:^1.5.3"
     "@solid-primitives/resize-observer": "npm:^2.2.0"
     "@solid-primitives/storage": "npm:^1.3.11"
     "@tanstack/match-sorter-utils": "npm:^9.1.2"
-    "@tanstack/query-core": "npm:5.108.8"
+    "@tanstack/query-core": "npm:5.108.9"
     "@tanstack/solid-virtual": "npm:^3.13.52"
     solid-js: "npm:^1.9.20"
     solid-transition-group: "npm:^0.2.3"
     superjson: "npm:^2.2.6"
-  checksum: 10c0/95a7334adb954b855e08588bcc057e19a10a02c12dfd2e3a0003472061445992997c13a43bd4f04dbda55062293482d440fd523b5c36b5a2fad781a1f884fd17
+  checksum: 10c0/31c1ba0358591c888ef700aaed93a9c9592052d0ddc86050c4b92d31a2f968f0f3dc4f36c0fabd6c2c4aed4e95231c3835ab919b075ebd13e33d44305b999201
   languageName: node
   linkType: hard
 
-"@tanstack/react-query-devtools@npm:5.108.8":
-  version: 5.108.8
-  resolution: "@tanstack/react-query-devtools@npm:5.108.8"
+"@tanstack/react-query-devtools@npm:5.108.9":
+  version: 5.108.9
+  resolution: "@tanstack/react-query-devtools@npm:5.108.9"
   dependencies:
-    "@tanstack/query-devtools": "npm:5.108.8"
+    "@tanstack/query-devtools": "npm:5.108.9"
   peerDependencies:
-    "@tanstack/react-query": ^5.108.8
+    "@tanstack/react-query": ^5.108.9
     "@types/react": ^18 || ^19
     react: ^18 || ^19
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10c0/ad4939832ef39071ed7af26d901e18c53bfee88cdcab45ec51310d5b3a1a631f276c27e1ec47f22cc69fc11ff669f0411a3400ad59c7cf7741150e0de118cfc9
+  checksum: 10c0/bf594b3414e6f238e4ffa13a35ea243e9868041b42594bbec436220631f22870bfd9df99a4efa040c1fbcaa78821946835d17e36afe08fe31d30e4f4a1d69292
   languageName: node
   linkType: hard
 
-"@tanstack/react-query@npm:5.108.8":
-  version: 5.108.8
-  resolution: "@tanstack/react-query@npm:5.108.8"
+"@tanstack/react-query@npm:5.108.9":
+  version: 5.108.9
+  resolution: "@tanstack/react-query@npm:5.108.9"
   dependencies:
-    "@tanstack/query-core": "npm:5.108.8"
+    "@tanstack/query-core": "npm:5.108.9"
   peerDependencies:
     "@types/react": ^18 || ^19
     react: ^18 || ^19
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10c0/69704117df3265154c732a87cd8be2a97e8d1bff7617cbb3015996cca45bf8d24c4889fa05692e981d3c69db37fb16b2cf91a3fa6fd81edba99d87be5c8e92e9
+  checksum: 10c0/d47a65023fdb5f2dcd9d9581d049be1be04651ffc1a6b03e170f1a2ac30ed8b88ade8a87fe50332e95115ccb21a4fe71fd4a9038f08ec653313cb0ebcc5eb077
   languageName: node
   linkType: hard
 
@@ -16694,10 +16694,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"core-js@npm:3.51.0":
-  version: 3.51.0
-  resolution: "core-js@npm:3.51.0"
-  checksum: 10c0/1c10402cb9e8748c17327a68ba7a69e535d125cc81b63261506400681bdd814c6267c55fbc51fafd71d3094dcb25f5f41cc1bc5caba6a15118c73aec9653dd3b
+"core-js@npm:3.52.0":
+  version: 3.52.0
+  resolution: "core-js@npm:3.52.0"
+  checksum: 10c0/d430a98fac4f794daab7dd9be4cc6b499d6ac2ede1db28b6097276a0c1e1f651e73012b88237406da546719eb665850ebc65d4dfbaf646b5c7a0842a44157e87
   languageName: node
   linkType: hard
 
@@ -23602,9 +23602,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"msw@npm:3.0.11":
-  version: 3.0.11
-  resolution: "msw@npm:3.0.11"
+"msw@npm:3.0.12":
+  version: 3.0.12
+  resolution: "msw@npm:3.0.12"
   dependencies:
     "@inquirer/confirm": "npm:^6.4.1"
     "@msw/url": "npm:^0.1.3"
@@ -23631,7 +23631,7 @@ __metadata:
       optional: true
   bin:
     msw: cli/index.js
-  checksum: 10c0/e86cf87ef4370a0beddc9c1e605a09b09e8cf753a5b3c23b90bf39813e53f09e47a855f826d9b3096e347ea2bedf388a5b0ab5c15b185ae13f3249c663a67f99
+  checksum: 10c0/89b5f26d036d7c21b300e2ce5cbad4d81c6f13df9081bdc4c930a7b19cc3e6259466f0975ff720081089fc498f668e7740279350d22ccfe23a566a8f03ca8101
   languageName: node
   linkType: hard
 
@@ -25314,7 +25314,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "plusone@workspace:."
   dependencies:
-    "@babel/core": "npm:8.1.8"
+    "@babel/core": "npm:8.1.9"
     "@babel/plugin-transform-private-property-in-object": "npm:8.1.5"
     "@babel/preset-env": "npm:8.1.5"
     "@babel/preset-react": "npm:8.1.5"
@@ -25377,8 +25377,8 @@ __metadata:
     "@swc/core": "npm:1.16.31"
     "@swc/helpers": "npm:0.5.24"
     "@tailwindcss/vite": "npm:4.3.5"
-    "@tanstack/react-query": "npm:5.108.8"
-    "@tanstack/react-query-devtools": "npm:5.108.8"
+    "@tanstack/react-query": "npm:5.108.9"
+    "@tanstack/react-query-devtools": "npm:5.108.9"
     "@tanstack/react-router": "npm:1.171.0"
     "@tanstack/router-plugin": "npm:1.170.1"
     "@testing-library/cypress": "npm:10.1.3"
@@ -25411,7 +25411,7 @@ __metadata:
     class-transformer: "npm:0.5.1"
     class-validator: "npm:0.15.1"
     colvertize: "npm:0.1.0"
-    core-js: "npm:3.51.0"
+    core-js: "npm:3.52.0"
     css-loader: "npm:7.1.5"
     cypress: "npm:16.6.0"
     dexie: "npm:4.4.7"
@@ -25444,7 +25444,7 @@ __metadata:
     leaflet.locatecontrol: "npm:0.91.0"
     lint-staged: "npm:17.7.0"
     lodash: "npm:4.18.1"
-    msw: "npm:3.0.11"
+    msw: "npm:3.0.12"
     nx: "npm:24.1.1"
     openapi-types: "npm:13.0.1"
     openmeteo: "npm:1.2.3"
@@ -25459,7 +25459,7 @@ __metadata:
     react: "npm:19.3.1"
     react-dom: "npm:19.3.1"
     react-error-boundary: "npm:6.1.7"
-    react-hook-form: "npm:7.93.0"
+    react-hook-form: "npm:7.94.0"
     react-i18next: "npm:18.0.3"
     react-router-dom: "npm:7.18.8"
     reflect-metadata: "npm:0.2.2"
@@ -25483,7 +25483,7 @@ __metadata:
     vite-plugin-istanbul: "npm:9.0.1"
     vite-plugin-pwa: "npm:2.0.0"
     vitest: "npm:5.1.2"
-    webpack: "npm:5.114.0"
+    webpack: "npm:5.114.1"
     webpack-cli: "npm:7.3.3"
     webpack-dev-server: "npm:6.4.1"
     webpack-merge: "npm:6.0.1"
@@ -26423,16 +26423,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-hook-form@npm:7.93.0":
-  version: 7.93.0
-  resolution: "react-hook-form@npm:7.93.0"
+"react-hook-form@npm:7.94.0":
+  version: 7.94.0
+  resolution: "react-hook-form@npm:7.94.0"
   peerDependencies:
     "@types/react": "*"
     react: ^16.8.0 || ^17 || ^18 || ^19
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10c0/488309377a88221a75395db38ee5068118323f45cd174aa2fe1d3bc298df150c5de7f5b565e3a91ac4992b17efc4d7d2ef1d38d134f0c0f55ca80a1fbde6b070
+  checksum: 10c0/766c6901b8fcacd2ef59c8756bc453ebbfb6d6e5db01bb3189a851d92c7873bb7c762e01501fd08a711e31eff834c6a3e0252740f325a37b336af0d57ed58cd5
   languageName: node
   linkType: hard
 
@@ -31106,9 +31106,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"webpack@npm:5.114.0":
-  version: 5.114.0
-  resolution: "webpack@npm:5.114.0"
+"webpack@npm:5.114.1":
+  version: 5.114.1
+  resolution: "webpack@npm:5.114.1"
   dependencies:
     "@types/estree": "npm:^1.0.8"
     "@types/json-schema": "npm:^7.0.15"
@@ -31131,7 +31131,7 @@ __metadata:
       optional: true
   bin:
     webpack: bin/webpack.js
-  checksum: 10c0/3a405cb64fca5a9be0ee5683860ed9b697317d2221c2fa9fd59c927cffe3edf71c4f03ac47bc6c4b1fdec89d381604d9f789eaff733c6f005f01eed5209afe21
+  checksum: 10c0/e98f093f2897931f13aaf5512be8edacf081ebc2ba6d5aecad56c31d15bf9a6bc21035a7a6aa98f9659c5bcd0136214654e52804f622b86a7304e4be7432da4c
   languageName: node
   linkType: hard
 
@@ -31638,9 +31638,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ws@npm:8.23.3":
-  version: 8.23.3
-  resolution: "ws@npm:8.23.3"
+"ws@npm:8.23.4":
+  version: 8.23.4
+  resolution: "ws@npm:8.23.4"
   peerDependencies:
     bufferutil: ^4.0.1
     utf-8-validate: ">=5.0.2"
@@ -31649,7 +31649,7 @@ __metadata:
       optional: true
     utf-8-validate:
       optional: true
-  checksum: 10c0/ca3dae11b6a6d2f053b094c5bf3d5ecf870b6ffb871229a0e7222a52859e0e6fc67724e45c357ada3dc8a08bddcee85b38d7551be56df28516926adb4a6e1d75
+  checksum: 10c0/81233c045521475503b5d7a36d60103bdafbdbb9640ef2c6413e1f11002cc0c88271ddfe0a0df1370e4d8d2021cffeaf25bab16c01eb4b7946f1b1ab0f31b836
   languageName: node
   linkType: hard
 
