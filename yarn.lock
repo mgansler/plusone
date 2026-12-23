@@ -18489,9 +18489,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eslint-plugin-import-x@npm:4.20.3":
-  version: 4.20.3
-  resolution: "eslint-plugin-import-x@npm:4.20.3"
+"eslint-plugin-import-x@npm:4.20.4":
+  version: 4.20.4
+  resolution: "eslint-plugin-import-x@npm:4.20.4"
   dependencies:
     cjs-module-lexer: "npm:^2.2.1"
     comment-parser: "npm:^1.4.1"
@@ -18515,7 +18515,7 @@ __metadata:
       optional: true
     eslint-import-resolver-node:
       optional: true
-  checksum: 10c0/14bf69cc1c79512bbe84a9d3d2e02a4c59c561c3559fceb339dfe04f739acbd21314158ca5f612dafc561b19235c32e2d4d4f0db2ca6ea3eee2abc3c4498c550
+  checksum: 10c0/1c2942ee44bf01eb369c93921d9e0dd30503ede3a205499579fd5c74bb6b39466f236a07540f44691049a42a95557104b42dc5bb1a4a6bc4fa550c7e47d6a30c
   languageName: node
   linkType: hard
 
@@ -24355,10 +24355,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"openapi-types@npm:13.0.1":
-  version: 13.0.1
-  resolution: "openapi-types@npm:13.0.1"
-  checksum: 10c0/8e1b64aa40e9aa56e12b5646a1e6bf038d22676f6d57d9b0e23b9aad834c19f73102a898294469a435db35dffa16a319b5aae6cc80e26290b429fcf515c01ddd
+"openapi-types@npm:13.1.1":
+  version: 13.1.1
+  resolution: "openapi-types@npm:13.1.1"
+  checksum: 10c0/ebac09408d91d173f9aa81ffafe2163ac6a58f5d206867e15a7ad4e35ccbb0afc2a2c864c3adc77b6f1cf3f7cdb1ae482d602d6db2bdf2f6f67efce7439edf3d
   languageName: node
   linkType: hard
 
@@ -25419,7 +25419,7 @@ __metadata:
     eslint: "npm:10.17.0"
     eslint-config-prettier: "npm:10.2.0"
     eslint-plugin-cypress: "npm:7.3.0"
-    eslint-plugin-import-x: "npm:4.20.3"
+    eslint-plugin-import-x: "npm:4.20.4"
     eslint-plugin-react-hooks: "npm:7.1.1"
     eslint-plugin-testing-library: "npm:7.16.3"
     eslint-plugin-unused-imports: "npm:4.4.1"
@@ -25446,7 +25446,7 @@ __metadata:
     lodash: "npm:4.18.1"
     msw: "npm:3.0.12"
     nx: "npm:24.1.1"
-    openapi-types: "npm:13.0.1"
+    openapi-types: "npm:13.1.1"
     openmeteo: "npm:1.2.3"
     orval: "npm:8.54.0"
     passport: "npm:0.7.0"
@@ -25460,7 +25460,7 @@ __metadata:
     react-dom: "npm:19.3.1"
     react-error-boundary: "npm:6.1.7"
     react-hook-form: "npm:7.94.0"
-    react-i18next: "npm:18.0.3"
+    react-i18next: "npm:18.0.4"
     react-router-dom: "npm:7.18.8"
     reflect-metadata: "npm:0.2.2"
     rss-parser: "npm:3.13.0"
@@ -26436,7 +26436,26 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-i18next@npm:18.0.3, react-i18next@npm:^18.0.0":
+"react-i18next@npm:18.0.4":
+  version: 18.0.4
+  resolution: "react-i18next@npm:18.0.4"
+  dependencies:
+    html-parse-stringify: "npm:^4.0.1"
+  peerDependencies:
+    "@types/react": "*"
+    i18next: ">= 27.0.1"
+    react: ">= 18.0.0"
+    typescript: ^5 || ^6 || ^7
+  peerDependenciesMeta:
+    "@types/react":
+      optional: true
+    typescript:
+      optional: true
+  checksum: 10c0/e5064b41c3408be46c83844832900646b73bc2230ac09ce282f8f98cf9120f0687f2e37d43de3fbd342b37fea577ac93360281b38e8b952528a580e7f3b491ae
+  languageName: node
+  linkType: hard
+
+"react-i18next@npm:^18.0.0":
   version: 18.0.3
   resolution: "react-i18next@npm:18.0.3"
   dependencies:
