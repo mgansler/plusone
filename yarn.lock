@@ -7617,9 +7617,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@nestjs/common@npm:12.7.3":
-  version: 12.7.3
-  resolution: "@nestjs/common@npm:12.7.3"
+"@nestjs/common@npm:12.7.4":
+  version: 12.7.4
+  resolution: "@nestjs/common@npm:12.7.4"
   dependencies:
     "@standard-schema/spec": "npm:1.1.0"
     file-type: "npm:22.3.0"
@@ -7637,7 +7637,7 @@ __metadata:
       optional: true
     class-validator:
       optional: true
-  checksum: 10c0/49fab1d283bef7b658922a27ad855639b8d135f94a0cf8d6f08b4fcaa393359da0db39067f3158383d9f85a796d081a1cfacc64ac4b309e909050fa2b7c1849c
+  checksum: 10c0/c17abe10f37fdd01eacaf109cf84fbbccc2d9c5462aa7dd3276a22cbbcc2fdf10392cb9191ee5e6cf3dc1adf19d23ee08dc7199eb1ee420e9e0869c5bdf2d60e
   languageName: node
   linkType: hard
 
@@ -7656,9 +7656,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@nestjs/core@npm:12.7.3":
-  version: 12.7.3
-  resolution: "@nestjs/core@npm:12.7.3"
+"@nestjs/core@npm:12.7.4":
+  version: 12.7.4
+  resolution: "@nestjs/core@npm:12.7.4"
   dependencies:
     "@standard-schema/spec": "npm:1.1.0"
     fast-safe-stringify: "npm:2.1.1"
@@ -7680,7 +7680,7 @@ __metadata:
       optional: true
     "@nestjs/websockets":
       optional: true
-  checksum: 10c0/4d5078e01a15ab7b1cd910b711407138f169db23ee3fbf5c362d38015a599387c86c7d689708f0642fb41e86263e9ef60ee248f83074e3e69038a02627daebae
+  checksum: 10c0/709cd9e5638f336b20800bec52378687a62020188649cc987037abcf4777ddd970b458c69597a9dab10ae0cefbe77749bc67a374794a0e4c9e977affe2b98f3a
   languageName: node
   linkType: hard
 
@@ -7723,9 +7723,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@nestjs/platform-express@npm:12.7.3":
-  version: 12.7.3
-  resolution: "@nestjs/platform-express@npm:12.7.3"
+"@nestjs/platform-express@npm:12.7.4":
+  version: 12.7.4
+  resolution: "@nestjs/platform-express@npm:12.7.4"
   dependencies:
     cors: "npm:2.8.6"
     express: "npm:5.3.0"
@@ -7736,7 +7736,7 @@ __metadata:
     "@nestjs/common": ^12.0.0
     "@nestjs/core": ^12.0.0
     rxjs: ^7.1.0
-  checksum: 10c0/dbe00f881a05a28d32edbc4c724e661a91b777f90ddc7f4bc2b0c2e03239e27fc5fabff97dd5abcfc2ffd7cdbfa2a8ff24f2353ceebbcd92c524f390a9f7aa4b
+  checksum: 10c0/cc83770008724e721c9aea5eccbb98f4b3c572bbf0f8aac4692461c898165bc5b3e4136c7dd7e83c70607e7431de143ff3a2327852ee71e5197ae25e01236810
   languageName: node
   linkType: hard
 
@@ -7883,9 +7883,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@nestjs/testing@npm:12.7.3":
-  version: 12.7.3
-  resolution: "@nestjs/testing@npm:12.7.3"
+"@nestjs/testing@npm:12.7.4":
+  version: 12.7.4
+  resolution: "@nestjs/testing@npm:12.7.4"
   dependencies:
     tslib: "npm:2.9.1"
   peerDependencies:
@@ -7898,7 +7898,7 @@ __metadata:
       optional: true
     "@nestjs/platform-express":
       optional: true
-  checksum: 10c0/9dfd43f6d293e6cd3e63bc4421a147ca2ef6d43f064682e97f2439cee796e86126e6e63f9709aebde4421db4966f69bbedba19369636c98462b1a6062e73dce6
+  checksum: 10c0/045f51d7415abc948619ec27bd61db43563fca169e0359c6a13613d958cbcd527ca85424140b261da56ae4a2bb46f7ab90bbfa9f5dc1801deb012da7d57af70b
   languageName: node
   linkType: hard
 
@@ -25200,18 +25200,18 @@ __metadata:
     "@mui/icons-material": "npm:9.6.0"
     "@mui/material": "npm:9.6.0"
     "@nestjs/axios": "npm:12.0.2"
-    "@nestjs/common": "npm:12.7.3"
+    "@nestjs/common": "npm:12.7.4"
     "@nestjs/config": "npm:12.1.1"
-    "@nestjs/core": "npm:12.7.3"
+    "@nestjs/core": "npm:12.7.4"
     "@nestjs/jwt": "npm:12.0.5"
     "@nestjs/passport": "npm:12.0.2"
-    "@nestjs/platform-express": "npm:12.7.3"
+    "@nestjs/platform-express": "npm:12.7.4"
     "@nestjs/schedule": "npm:12.0.4"
     "@nestjs/schematics": "npm:12.0.17"
     "@nestjs/serve-static": "npm:12.1.1"
     "@nestjs/swagger": "npm:12.1.3"
     "@nestjs/terminus": "npm:12.2.1"
-    "@nestjs/testing": "npm:12.7.3"
+    "@nestjs/testing": "npm:12.7.4"
     "@nestjs/throttler": "npm:6.8.0"
     "@nx/cypress": "npm:24.1.1"
     "@nx/devkit": "npm:24.1.1"
@@ -25342,7 +25342,7 @@ __metadata:
     typescript-eslint: "npm:8.76.0"
     url-loader: "npm:4.1.1"
     uuid: "npm:14.0.3"
-    vite: "npm:8.4.4"
+    vite: "npm:8.4.5"
     vite-plugin-dts: "npm:5.1.2"
     vite-plugin-istanbul: "npm:9.0.1"
     vite-plugin-pwa: "npm:2.0.0"
@@ -26916,7 +26916,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"rolldown@npm:~1.5.0":
+"rolldown@npm:~1.5.1":
   version: 1.5.1
   resolution: "rolldown@npm:1.5.1"
   dependencies:
@@ -30534,16 +30534,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"vite@npm:8.4.4":
-  version: 8.4.4
-  resolution: "vite@npm:8.4.4"
+"vite@npm:8.4.5":
+  version: 8.4.5
+  resolution: "vite@npm:8.4.5"
   dependencies:
     fsevents: "npm:~2.3.3"
     lightningcss: "npm:^1.33.0"
     napi-windows-process-start-time: "npm:^0.1.0"
     picomatch: "npm:^4.0.7"
     postcss: "npm:^8.5.35"
-    rolldown: "npm:~1.5.0"
+    rolldown: "npm:~1.5.1"
     tinyglobby: "npm:^0.2.17"
   peerDependencies:
     "@types/node": ^20.19.0 || >=22.12.0
@@ -30590,7 +30590,7 @@ __metadata:
       optional: true
   bin:
     vite: bin/vite.js
-  checksum: 10c0/530e87079b868977a06654ce9905797fff8860e0e76dc5344ae4ad8388eb3d77683df3e704d03b5861d9a3bac76220f77ddd7ceea633b6544c1036e51708d80c
+  checksum: 10c0/b6fb5992dc32e1f11d71be35e02094b2bdf539633b5d93a744714b16af6792e2e4eca4fa854ae98962d59a508d5f05d402351f35e7e1b884c50970e17e00ad1a
   languageName: node
   linkType: hard
 
