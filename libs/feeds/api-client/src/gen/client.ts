@@ -653,6 +653,9 @@ export const useMarkArticlesRead = <TError = unknown, TContext = unknown>(
   return useMutation(getMarkArticlesReadMutationOptions(options), queryClient)
 }
 
+/**
+ * @param articleId The id of the article.
+ */
 export const toggleUnread = (
   articleId: string,
   articleToggleUnreadDto: ArticleToggleUnreadDto,
@@ -698,7 +701,11 @@ export const getToggleUnreadMutationOptions = <TError = unknown, TContext = unkn
 export type ToggleUnreadMutationResult = NonNullable<Awaited<ReturnType<typeof toggleUnread>>>
 export type ToggleUnreadMutationBody = ArticleToggleUnreadDto
 export type ToggleUnreadMutationError = unknown
-export type ToggleUnreadMutationVariables = { articleId: string; data: ArticleToggleUnreadDto }
+export type ToggleUnreadMutationVariables = {
+  /** The id of the article. */
+  articleId: string
+  data: ArticleToggleUnreadDto
+}
 
 export const useToggleUnread = <TError = unknown, TContext = unknown>(
   options?: {
@@ -714,6 +721,9 @@ export const useToggleUnread = <TError = unknown, TContext = unknown>(
   return useMutation(getToggleUnreadMutationOptions(options), queryClient)
 }
 
+/**
+ * @param articleId The id of the article.
+ */
 export const starArticle = (articleId: string, starArticleDto: StarArticleDto, signal?: AbortSignal) => {
   return customAxiosInstance<void>({
     url: `/api/article/${articleId}/star`,
@@ -750,7 +760,11 @@ export const getStarArticleMutationOptions = <TError = unknown, TContext = unkno
 export type StarArticleMutationResult = NonNullable<Awaited<ReturnType<typeof starArticle>>>
 export type StarArticleMutationBody = StarArticleDto
 export type StarArticleMutationError = unknown
-export type StarArticleMutationVariables = { articleId: string; data: StarArticleDto }
+export type StarArticleMutationVariables = {
+  /** The id of the article. */
+  articleId: string
+  data: StarArticleDto
+}
 
 export const useStarArticle = <TError = unknown, TContext = unknown>(
   options?: {
@@ -1402,6 +1416,9 @@ export const useImportFeeds = <TError = unknown, TContext = unknown>(
   return useMutation(getImportFeedsMutationOptions(options), queryClient)
 }
 
+/**
+ * @param id The id of the feed.
+ */
 export const getFeedSettings = (id: string, signal?: AbortSignal) => {
   return customAxiosInstance<FeedSettingsResponseDto>({ url: `/api/feed/${id}/settings`, method: 'GET', signal })
 }
@@ -1432,6 +1449,7 @@ export const getGetFeedSettingsQueryOptions = <TData = Awaited<ReturnType<typeof
 export type GetFeedSettingsQueryResult = NonNullable<Awaited<ReturnType<typeof getFeedSettings>>>
 export type GetFeedSettingsQueryError = unknown
 
+/** @param id The id of the feed. */
 export function useGetFeedSettings<TData = Awaited<ReturnType<typeof getFeedSettings>>, TError = unknown>(
   id: string,
   options: {
@@ -1449,6 +1467,7 @@ export function useGetFeedSettings<TData = Awaited<ReturnType<typeof getFeedSett
 ): DefinedUseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFeedSettings>>, TError>
 }
+/** @param id The id of the feed. */
 export function useGetFeedSettings<TData = Awaited<ReturnType<typeof getFeedSettings>>, TError = unknown>(
   id: string,
   options?: {
@@ -1464,11 +1483,13 @@ export function useGetFeedSettings<TData = Awaited<ReturnType<typeof getFeedSett
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFeedSettings>>, TError> }
+/** @param id The id of the feed. */
 export function useGetFeedSettings<TData = Awaited<ReturnType<typeof getFeedSettings>>, TError = unknown>(
   id: string,
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeedSettings>>, TError, TData>> },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFeedSettings>>, TError> }
+/** @param id The id of the feed. */
 export function useGetFeedSettings<TData = Awaited<ReturnType<typeof getFeedSettings>>, TError = unknown>(
   id: string,
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeedSettings>>, TError, TData>> },
@@ -1485,6 +1506,9 @@ export function useGetFeedSettings<TData = Awaited<ReturnType<typeof getFeedSett
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+/**
+ * @param id The id of the feed.
+ */
 export const updateFeedSettings = (
   id: string,
   updateFeedSettingsInputDto: UpdateFeedSettingsInputDto,
@@ -1536,7 +1560,11 @@ export const getUpdateFeedSettingsMutationOptions = <TError = unknown, TContext 
 export type UpdateFeedSettingsMutationResult = NonNullable<Awaited<ReturnType<typeof updateFeedSettings>>>
 export type UpdateFeedSettingsMutationBody = UpdateFeedSettingsInputDto
 export type UpdateFeedSettingsMutationError = unknown
-export type UpdateFeedSettingsMutationVariables = { id: string; data: UpdateFeedSettingsInputDto }
+export type UpdateFeedSettingsMutationVariables = {
+  /** The id of the feed. */
+  id: string
+  data: UpdateFeedSettingsInputDto
+}
 
 export const useUpdateFeedSettings = <TError = unknown, TContext = unknown>(
   options?: {
@@ -1557,6 +1585,9 @@ export const useUpdateFeedSettings = <TError = unknown, TContext = unknown>(
   return useMutation(getUpdateFeedSettingsMutationOptions(options), queryClient)
 }
 
+/**
+ * @param id The id of the feed.
+ */
 export const getFeedTags = (id: string, signal?: AbortSignal) => {
   return customAxiosInstance<TagResponseDto[]>({ url: `/api/feed/${id}/tags`, method: 'GET', signal })
 }
@@ -1586,6 +1617,7 @@ export const getGetFeedTagsQueryOptions = <TData = Awaited<ReturnType<typeof get
 export type GetFeedTagsQueryResult = NonNullable<Awaited<ReturnType<typeof getFeedTags>>>
 export type GetFeedTagsQueryError = unknown
 
+/** @param id The id of the feed. */
 export function useGetFeedTags<TData = Awaited<ReturnType<typeof getFeedTags>>, TError = unknown>(
   id: string,
   options: {
@@ -1603,6 +1635,7 @@ export function useGetFeedTags<TData = Awaited<ReturnType<typeof getFeedTags>>, 
 ): DefinedUseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFeedTags>>, TError>
 }
+/** @param id The id of the feed. */
 export function useGetFeedTags<TData = Awaited<ReturnType<typeof getFeedTags>>, TError = unknown>(
   id: string,
   options?: {
@@ -1618,11 +1651,13 @@ export function useGetFeedTags<TData = Awaited<ReturnType<typeof getFeedTags>>, 
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFeedTags>>, TError> }
+/** @param id The id of the feed. */
 export function useGetFeedTags<TData = Awaited<ReturnType<typeof getFeedTags>>, TError = unknown>(
   id: string,
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeedTags>>, TError, TData>> },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFeedTags>>, TError> }
+/** @param id The id of the feed. */
 export function useGetFeedTags<TData = Awaited<ReturnType<typeof getFeedTags>>, TError = unknown>(
   id: string,
   options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeedTags>>, TError, TData>> },
@@ -1637,6 +1672,9 @@ export function useGetFeedTags<TData = Awaited<ReturnType<typeof getFeedTags>>, 
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+/**
+ * @param id The id of the feed.
+ */
 export const tagFeed = (id: string, tagFeedInputDto: TagFeedInputDto, signal?: AbortSignal) => {
   return customAxiosInstance<void>({
     url: `/api/feed/${id}/tags`,
@@ -1671,7 +1709,11 @@ export const getTagFeedMutationOptions = <TError = unknown, TContext = unknown>(
 export type TagFeedMutationResult = NonNullable<Awaited<ReturnType<typeof tagFeed>>>
 export type TagFeedMutationBody = TagFeedInputDto
 export type TagFeedMutationError = unknown
-export type TagFeedMutationVariables = { id: string; data: TagFeedInputDto }
+export type TagFeedMutationVariables = {
+  /** The id of the feed. */
+  id: string
+  data: TagFeedInputDto
+}
 
 export const useTagFeed = <TError = unknown, TContext = unknown>(
   options?: {
@@ -1682,6 +1724,9 @@ export const useTagFeed = <TError = unknown, TContext = unknown>(
   return useMutation(getTagFeedMutationOptions(options), queryClient)
 }
 
+/**
+ * @param id The id of the feed.
+ */
 export const untagFeed = (id: string, tagFeedInputDto: TagFeedInputDto, signal?: AbortSignal) => {
   return customAxiosInstance<void>({
     url: `/api/feed/${id}/tags`,
@@ -1716,7 +1761,11 @@ export const getUntagFeedMutationOptions = <TError = unknown, TContext = unknown
 export type UntagFeedMutationResult = NonNullable<Awaited<ReturnType<typeof untagFeed>>>
 export type UntagFeedMutationBody = TagFeedInputDto
 export type UntagFeedMutationError = unknown
-export type UntagFeedMutationVariables = { id: string; data: TagFeedInputDto }
+export type UntagFeedMutationVariables = {
+  /** The id of the feed. */
+  id: string
+  data: TagFeedInputDto
+}
 
 export const useUntagFeed = <TError = unknown, TContext = unknown>(
   options?: {
@@ -1837,6 +1886,9 @@ export const useAddTag = <TError = unknown, TContext = unknown>(
   return useMutation(getAddTagMutationOptions(options), queryClient)
 }
 
+/**
+ * @param id The id of the tag.
+ */
 export const removeTag = (id: string, signal?: AbortSignal) => {
   return customAxiosInstance<void>({ url: `/api/tag/${id}`, method: 'DELETE', signal })
 }
@@ -1865,7 +1917,10 @@ export const getRemoveTagMutationOptions = <TError = unknown, TContext = unknown
 export type RemoveTagMutationResult = NonNullable<Awaited<ReturnType<typeof removeTag>>>
 
 export type RemoveTagMutationError = unknown
-export type RemoveTagMutationVariables = { id: string }
+export type RemoveTagMutationVariables = {
+  /** The id of the tag. */
+  id: string
+}
 
 export const useRemoveTag = <TError = unknown, TContext = unknown>(
   options?: {
@@ -2055,6 +2110,9 @@ export function useGetUsers<TData = Awaited<ReturnType<typeof getUsers>>, TError
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+/**
+ * @param userId The id of the user to be deleted
+ */
 export const deleteUser = (userId: unknown, signal?: AbortSignal) => {
   return customAxiosInstance<void>({ url: `/api/user/${userId}`, method: 'DELETE', signal })
 }
@@ -2083,7 +2141,10 @@ export const getDeleteUserMutationOptions = <TError = unknown, TContext = unknow
 export type DeleteUserMutationResult = NonNullable<Awaited<ReturnType<typeof deleteUser>>>
 
 export type DeleteUserMutationError = unknown
-export type DeleteUserMutationVariables = { userId: unknown }
+export type DeleteUserMutationVariables = {
+  /** The id of the user to be deleted */
+  userId: unknown
+}
 
 export const useDeleteUser = <TError = unknown, TContext = unknown>(
   options?: {
