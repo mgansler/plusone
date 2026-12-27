@@ -246,7 +246,8 @@
         "targetName": "e2e",
         "ciTargetName": "e2e-ci",
         "componentTestingTargetName": "component-test",
-        "openTargetName": "open-cypress"
+        "openTargetName": "open-cypress",
+        "installBinary": false
       },
       "include": [
         "apps/borgo/borgo-e2e/**/*",
@@ -264,7 +265,8 @@
         "targetName": "component-test",
         "ciTargetName": "e2e-ci",
         "componentTestingTargetName": "component-test",
-        "openTargetName": "open-cypress"
+        "openTargetName": "open-cypress",
+        "installBinary": false
       },
       "include": [
         "apps/elgato/elgato-web/**/*",
