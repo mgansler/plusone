@@ -22,19 +22,33 @@ export function CommandItem({ command }: CommandItemProps) {
   }
 
   return (
-    <div className={'flex flex-col'}>
-      <div>{command.name}</div>
-      <button onClick={copyToClipboard}>{command.hash}</button>
-      <button onClick={() => runCommand({ hash: command.hash })}>Run command</button>
-      <button onClick={() => setIsEditing(true)}>Edit Command</button>
-      <button
-        onClick={() => {
-          deleteCommand({ commandId: command.id })
-        }}
-      >
-        Delete Command
-      </button>
+    <article className={'command-card'}>
+      <div className={'command-card-heading'}>
+        <div>
+          <h2>{command.name}</h2>
+          <button className={'command-hash'} type={'button'} onClick={copyToClipboard}>
+            Copy scene URL
+          </button>
+        </div>
+      </div>
+      <div className={'command-actions'}>
+        <button className={'primary-action'} type={'button'} onClick={() => runCommand({ hash: command.hash })}>
+          Run
+        </button>
+        <button className={'secondary-action'} type={'button'} onClick={() => setIsEditing(true)}>
+          Edit
+        </button>
+        <button
+          className={'text-action danger-action'}
+          type={'button'}
+          onClick={() => {
+            deleteCommand({ commandId: command.id })
+          }}
+        >
+          Delete
+        </button>
+      </div>
       {isEditing && <UpdatableCommand commandId={command.id} />}
-    </div>
+    </article>
   )
 }

@@ -24,10 +24,10 @@ describe('UpdatableDisplayName', () => {
 
     cy.intercept('PUT', '/api/devices/ma:ca:dd:re:ss/display-name', { statusCode: 200 }).as('updateName')
     cy.intercept('GET', '/api/devices/ma:ca:dd:re:ss', { fixture: 'display-name.new.json' }).as('deviceDetailsNew')
-    cy.findByRole('heading', { name: 'Old Name' }).should('have.css', 'cursor', 'pointer').click()
+    cy.findByRole('button', { name: 'Edit name' }).click()
     cy.findByRole('heading').should('not.exist')
-    cy.findByRole('textbox').clear().type(' New Name ')
-    cy.findByRole('button').click()
+    cy.findByRole('textbox', { name: 'Device name' }).clear().type(' New Name ')
+    cy.findByRole('button', { name: 'Save' }).click()
 
     cy.wait('@updateName').its('request.body').should('deep.equal', { displayName: 'New Name' })
     cy.wait('@deviceDetailsNew')

@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRouter, RouterProvider } from '@tanstack/react-router'
+import { registerSW } from 'virtual:pwa-register'
 import { StrictMode } from 'react'
 import * as ReactDOM from 'react-dom/client'
 
@@ -17,6 +18,8 @@ const queryClient = new QueryClient({
 })
 
 const router = createRouter({ routeTree })
+
+registerSW({ immediate: true })
 
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement)
 root.render(

@@ -46,29 +46,46 @@ export function LocationSettings() {
   }
 
   return (
-    <form className={' max-w-xl'} onSubmit={handleSubmit(onSubmit)}>
-      <fieldset className={'border border-solid border-gray-300 flex flex-col'}>
-        <legend>Location</legend>
+    <form className={'settings-form'} onSubmit={handleSubmit(onSubmit)}>
+      <fieldset>
+        <label>
+          <span>Name</span>
+          <input className={'text-input'} type={'text'} {...register('name')} />
+        </label>
+        <button
+          className={'secondary-action location-action'}
+          type={'button'}
+          onClick={getGeoCoordinates}
+          disabled={lookupInProgress}
+        >
+          {lookupInProgress ? 'Finding your location…' : 'Use current location'}
+        </button>
 
-        <label className={'grid grid-cols-[2fr_1fr_3fr]'}>
-          Name
-          <input className={'max-w-40 border-2 border-gray-200 rounded-sm p-1'} type={'text'} {...register('name')} />
-          <button type={'button'} onClick={getGeoCoordinates} disabled={lookupInProgress}>
-            get current coordinates
-          </button>
+        <label>
+          <span>Longitude</span>
+          <input
+            className={'text-input'}
+            type={'number'}
+            step={'any'}
+            {...register('longitude')}
+            disabled={!lookupFailed}
+          />
         </label>
 
-        <label className={'grid grid-cols-[2fr_1fr_3fr]'}>
-          Longitude
-          <input className={'max-w-40'} type={'number'} {...register('longitude')} disabled={!lookupFailed} />
+        <label>
+          <span>Latitude</span>
+          <input
+            className={'text-input'}
+            type={'number'}
+            step={'any'}
+            {...register('latitude')}
+            disabled={!lookupFailed}
+          />
         </label>
 
-        <label className={'grid grid-cols-[2fr_1fr_3fr]'}>
-          Latitude
-          <input className={'max-w-40'} type={'number'} {...register('latitude')} disabled={!lookupFailed} />
-        </label>
-
-        <button type={'submit'}>Save</button>
+        <button className={'primary-action'} type={'submit'}>
+          Save location
+        </button>
       </fieldset>
     </form>
   )

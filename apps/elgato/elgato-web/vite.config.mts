@@ -1,6 +1,7 @@
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
+import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 import { nxReadySignal } from '@nx/vite/plugins/nx-ready-signal.plugin'
 import istanbul from 'vite-plugin-istanbul'
@@ -57,6 +58,27 @@ export default defineConfig({
     }),
     tanstackRouter({ target: 'react', autoCodeSplitting: false, routeFileIgnorePattern: '\\.(spec|cy)\\.tsx?$' }),
     react(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
+      includeAssets: ['favicon.ico', 'elgato-icon.svg'],
+      injectManifest: {
+        globPatterns: ['**/*.{js,css,html,svg,ico,png,woff2}'],
+      },
+      manifest: {
+        name: 'Elgato Home',
+        short_name: 'Elgato',
+        description: 'Control Elgato lights on your local network.',
+        theme_color: '#f5f3ed',
+        background_color: '#f5f3ed',
+        display: 'standalone',
+        orientation: 'portrait',
+        start_url: '/',
+        icons: [{ src: '/elgato-icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }],
+      },
+    }),
     tailwindcss(),
     nxReadySignal(),
   ],

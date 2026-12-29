@@ -23,9 +23,18 @@ export function DiscoveredDevice({ device }: DiscoveredDeviceProps) {
   }
 
   return (
-    <div>
-      <h3>{device.displayName}</h3>
-      {!device.isControlled && <button onClick={handleAddDevice}>Add</button>}
-    </div>
+    <article className={'discovered-device-card'}>
+      <div className={'discovered-device-copy'}>
+        <h3>{device.displayName}</h3>
+        <p>{device.productName}</p>
+      </div>
+      {device.isControlled ? (
+        <span className={'added-label'}>Added</span>
+      ) : (
+        <button className={'secondary-action'} type={'button'} onClick={handleAddDevice}>
+          Add light
+        </button>
+      )}
+    </article>
   )
 }

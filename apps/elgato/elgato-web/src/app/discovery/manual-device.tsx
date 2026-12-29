@@ -16,9 +16,20 @@ export function ManualDevice() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
-      <input className={'border-2 border-gray-200 rounded-sm p-1'} type={'text'} {...register('address')} />
-      <button type={'submit'}>Add</button>
+    <form className={'manual-device-form'} onSubmit={handleSubmit(onSubmit)}>
+      <label htmlFor={'manual-device-address'}>Device address</label>
+      <div className={'form-action-row'}>
+        <input
+          id={'manual-device-address'}
+          className={'text-input'}
+          type={'text'}
+          placeholder={'192.168.1.42'}
+          {...register('address')}
+        />
+        <button className={'primary-action'} type={'submit'}>
+          Add light
+        </button>
+      </div>
     </form>
   )
 }

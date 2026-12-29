@@ -42,20 +42,24 @@ export function UpdatableDisplayName({ deviceId }: Readonly<UpdatableDisplayName
 
   if (!enableEditMode) {
     return (
-      <h2 style={{ cursor: 'pointer' }} onClick={() => setIsEditing(true)}>
-        {deviceDetails.details.displayName}
-      </h2>
+      <div className={'display-name-row'}>
+        <h1>{deviceDetails.details.displayName}</h1>
+        <button className={'text-action'} type={'button'} onClick={() => setIsEditing(true)}>
+          Edit name
+        </button>
+      </div>
     )
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
+    <form className={'display-name-form'} onSubmit={handleSubmit(onSubmit)}>
       <input
-        className={'border-2 border-gray-200 rounded-sm p-1'}
+        className={'text-input'}
         type={'text'}
+        aria-label={'Device name'}
         {...register('displayName', { minLength: 5 })}
       />
-      <button type={'submit'} hidden={!enableEditMode}>
+      <button className={'primary-action'} type={'submit'} hidden={!enableEditMode}>
         Save
       </button>
     </form>

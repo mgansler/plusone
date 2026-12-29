@@ -1,9 +1,8 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 
+import { DeviceOrderSettings } from '../app/settings/device-order-settings'
 import { LocationSettings } from '../app/settings/location-settings'
 import { DevicesSettings } from '../app/settings/device-settings'
-
-import { Route as IndexRoute } from './index'
 
 export const Route = createFileRoute('/settings')({
   component: RouteComponent,
@@ -11,13 +10,29 @@ export const Route = createFileRoute('/settings')({
 
 function RouteComponent() {
   return (
-    <div>
-      <h2>Settings</h2>
-      <Link to={IndexRoute.to}>Back</Link>
-
-      <LocationSettings />
-
-      <DevicesSettings />
+    <div className={'page-stack secondary-page'}>
+      <section className={'page-intro'}>
+        <h1>Settings</h1>
+      </section>
+      <section className={'form-card settings-card'}>
+        <div className={'section-heading compact-heading'}>
+          <h2>Home device order</h2>
+        </div>
+        <p className={'page-description'}>Choose the order lights appear on Home.</p>
+        <DeviceOrderSettings />
+      </section>
+      <section className={'form-card settings-card'}>
+        <div className={'section-heading compact-heading'}>
+          <h2>Location</h2>
+        </div>
+        <LocationSettings />
+      </section>
+      <section className={'form-card settings-card'}>
+        <div className={'section-heading compact-heading'}>
+          <h2>Device routines</h2>
+        </div>
+        <DevicesSettings />
+      </section>
     </div>
   )
 }

@@ -12,6 +12,8 @@ export function LightColorPicker({ hue = 0, saturation = 0, brightness = 0, setC
 
   return (
     <input
+      aria-label={'Choose light color'}
+      className={'color-picker'}
       type={'color'}
       value={color}
       onChange={(event) => {

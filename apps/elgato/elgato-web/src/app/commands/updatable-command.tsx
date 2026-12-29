@@ -74,10 +74,10 @@ export function UpdatableCommand({ commandId }: Readonly<UpdatableCommandProps>)
   )
 
   return (
-    <form className={' max-w-xl flex flex-col'} onSubmit={handleSubmit(onSubmit)}>
+    <form className={'command-form'} onSubmit={handleSubmit(onSubmit)}>
       <label>
-        Command Name
-        <input className={'border-2 border-gray-200 rounded-sm p-1'} type={'text'} {...register('name')} />
+        Scene name
+        <input className={'text-input'} type={'text'} {...register('name')} />
       </label>
 
       {fields.map((field, index) => {
@@ -86,10 +86,10 @@ export function UpdatableCommand({ commandId }: Readonly<UpdatableCommandProps>)
         )
 
         return (
-          <fieldset className={'border border-solid border-gray-300 flex flex-col p-2'} key={field.id}>
+          <fieldset className={'command-action-form'} key={field.id}>
             <label className={'grid grid-cols-[2fr_3fr_2fr]'}>
               Device
-              <select className={'max-w-60'} {...register(`actions.${index}.macAddress` as const)}>
+              <select className={'text-input'} {...register(`actions.${index}.macAddress` as const)}>
                 {selectedDevice && <option value={selectedDevice.macAddress}>{selectedDevice.displayName}</option>}
                 {availableDevices?.map((device) => (
                   <option key={device.macAddress} value={device.macAddress}>
@@ -101,41 +101,43 @@ export function UpdatableCommand({ commandId }: Readonly<UpdatableCommandProps>)
 
             <label className={'grid grid-cols-[2fr_3fr_2fr]'}>
               Power State
-              <input className={'max-w-60'} type={'checkbox'} {...register(`actions.${index}.on` as const)} />
+              <input type={'checkbox'} {...register(`actions.${index}.on` as const)} />
             </label>
 
             <label className={'grid grid-cols-[2fr_3fr_2fr]'}>
               Power Only
-              <input className={'max-w-60'} type={'checkbox'} {...register(`actions.${index}.powerOnly` as const)} />
+              <input type={'checkbox'} {...register(`actions.${index}.powerOnly` as const)} />
             </label>
 
             <label className={'grid grid-cols-[2fr_3fr_2fr]'}>
               Hue
-              <input className={'max-w-60'} type={'number'} {...register(`actions.${index}.hue` as const)} />
+              <input className={'text-input'} type={'number'} {...register(`actions.${index}.hue` as const)} />
             </label>
 
             <label className={'grid grid-cols-[2fr_3fr_2fr]'}>
               Saturation
-              <input className={'max-w-60'} type={'number'} {...register(`actions.${index}.saturation` as const)} />
+              <input className={'text-input'} type={'number'} {...register(`actions.${index}.saturation` as const)} />
             </label>
 
             <label className={'grid grid-cols-[2fr_3fr_2fr]'}>
               Brightness
-              <input className={'max-w-60'} type={'number'} {...register(`actions.${index}.brightness` as const)} />
+              <input className={'text-input'} type={'number'} {...register(`actions.${index}.brightness` as const)} />
             </label>
 
-            <button type={'button'} onClick={() => remove(index)}>
+            <button className={'text-action danger-action'} type={'button'} onClick={() => remove(index)}>
               Remove Action
             </button>
           </fieldset>
         )
       })}
 
-      <button type={'button'} onClick={() => append(actionDefaults)}>
+      <button className={'secondary-action'} type={'button'} onClick={() => append(actionDefaults)}>
         Add Action
       </button>
 
-      <input type={'submit'} />
+      <button className={'primary-action'} type={'submit'}>
+        Save scene
+      </button>
     </form>
   )
 }

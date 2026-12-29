@@ -13,14 +13,21 @@ type DeviceListItemProps = Attributes & {
 
 export function DeviceListItem({ device }: DeviceListItemProps) {
   return (
-    <div
-      className={'aspect-square flex flex-col justify-center items-center border-2 border-gray-200 rounded-sm md:w-48'}
-    >
-      <DevicePowerStateControl macAddress={device.macAddress} />
-      <p>{device.displayName}</p>
-      <Link to={DeviceDetailsRoute.to} params={{ macAddress: device.macAddress }}>
-        Details
+    <article className={'device-card'}>
+      <div className={'device-card-footer'}>
+        <div className={'device-copy'}>
+          <h3>{device.displayName}</h3>
+        </div>
+        <DevicePowerStateControl macAddress={device.macAddress} />
+      </div>
+      <Link
+        className={'device-details-link'}
+        to={DeviceDetailsRoute.to}
+        params={{ macAddress: device.macAddress }}
+        aria-label={`View ${device.displayName} details`}
+      >
+        Device settings
       </Link>
-    </div>
+    </article>
   )
 }

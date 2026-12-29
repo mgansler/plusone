@@ -27,12 +27,12 @@ describe('UpdatableCommand', () => {
 
     cy.wait('@deviceList')
 
-    cy.findByRole('textbox', { name: 'Command Name' }).type('New Command')
+    cy.findByRole('textbox', { name: 'Scene name' }).type('New Command')
     cy.findByRole('button', { name: 'Add Action' }).click()
 
     cy.findByRole('combobox', { name: 'Device' }).select('ma:ca:dd:re:ss')
 
-    cy.findByRole('button', { name: 'Submit' }).click()
+    cy.findByRole('button', { name: 'Save scene' }).click()
 
     cy.wait('@createCommand')
       .its('request.body')
@@ -61,7 +61,7 @@ describe('UpdatableCommand', () => {
 
     cy.wait('@deviceList')
 
-    cy.findByRole('textbox', { name: 'Command Name' }).type('New Command')
+    cy.findByRole('textbox', { name: 'Scene name' }).type('New Command')
     cy.findByRole('button', { name: 'Add Action' }).click()
 
     cy.findByRole('combobox', { name: 'Device' }).select('ma:ca:dd:re:ss')
@@ -69,7 +69,7 @@ describe('UpdatableCommand', () => {
     cy.findByRole('spinbutton', { name: 'Saturation' }).type('50').clear()
     cy.findByRole('spinbutton', { name: 'Brightness' }).type('50').clear()
 
-    cy.findByRole('button', { name: 'Submit' }).click()
+    cy.findByRole('button', { name: 'Save scene' }).click()
 
     cy.wait('@createCommand')
       .its('request.body')
@@ -98,7 +98,7 @@ describe('UpdatableCommand', () => {
 
     cy.wait('@deviceList')
 
-    cy.findByRole('textbox', { name: 'Command Name' }).type('New Command')
+    cy.findByRole('textbox', { name: 'Scene name' }).type('New Command')
     cy.findByRole('button', { name: 'Add Action' }).click()
 
     cy.findByRole('combobox', { name: 'Device' }).select('ma:ca:dd:re:ss')
@@ -107,7 +107,7 @@ describe('UpdatableCommand', () => {
     cy.findByRole('spinbutton', { name: 'Saturation' }).type('50')
     cy.findByRole('spinbutton', { name: 'Brightness' }).type('70')
 
-    cy.findByRole('button', { name: 'Submit' }).click()
+    cy.findByRole('button', { name: 'Save scene' }).click()
 
     cy.wait('@createCommand')
       .its('request.body')

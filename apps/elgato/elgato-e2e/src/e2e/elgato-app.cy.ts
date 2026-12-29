@@ -5,7 +5,7 @@ describe('elgato-web', () => {
 
     cy.visit('/')
 
-    cy.findByRole('heading', { name: 'Elgato Control' }).should('be.visible')
+    cy.findByRole('heading', { name: 'Lights' }).should('be.visible')
     cy.wait('@devices')
     cy.wait('@deviceDetails')
   })
@@ -19,8 +19,8 @@ describe('elgato-web', () => {
     cy.wait('@devices')
     cy.wait('@deviceDetails')
 
-    cy.findByRole('heading', { name: 'Elgato Control' }).should('be.visible')
-    cy.findByText('is stuck').should('be.visible')
+    cy.findByRole('heading', { name: 'Lights' }).should('be.visible')
+    cy.findByText('Unavailable').should('be.visible')
     cy.findByRole('button', { name: 'Turn off' }).should('be.visible')
   })
 })

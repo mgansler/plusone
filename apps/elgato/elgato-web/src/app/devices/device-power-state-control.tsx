@@ -30,12 +30,21 @@ export function DevicePowerStateControl({ macAddress }: DevicePowerStateProps) {
 
   if (error) {
     return (
-      <span>
-        {' '}
-        is stuck<button onClick={turnOff}>Turn off</button>
-      </span>
+      <div className={'power-control-group'}>
+        <span className={'power-state is-unavailable'}>Unavailable</span>
+        <button className={'text-action'} type={'button'} onClick={turnOff}>
+          Turn off
+        </button>
+      </div>
     )
   }
 
-  return <PowerControl state={data?.state.on ? 'on' : 'off'} onClick={toggle} />
+  const state = data?.state.on ? 'on' : 'off'
+
+  return (
+    <div className={'power-control-group'}>
+      <span className={`power-state is-${state}`}>{state === 'on' ? 'On' : 'Off'}</span>
+      <PowerControl state={state} onClick={toggle} />
+    </div>
+  )
 }

@@ -24,21 +24,23 @@ export function DeviceSettings({ device }: DeviceSettingsProps) {
   }
 
   return (
-    <form className={'m-2'} onSubmit={handleSubmit(onSubmit)}>
-      <fieldset className={'border border-solid border-gray-300 flex flex-col'}>
+    <form className={'device-settings-form'} onSubmit={handleSubmit(onSubmit)}>
+      <fieldset>
         <legend>{device.displayName}</legend>
 
         <label>
-          Sunrise
           <input type={'checkbox'} {...register('sunrise')} />
+          <span>Enable at sunrise</span>
         </label>
 
         <label>
-          Sunset
           <input type={'checkbox'} {...register('sunset')} />
+          <span>Enable at sunset</span>
         </label>
 
-        <input type={'submit'} />
+        <button className={'secondary-action'} type={'submit'}>
+          Save routine
+        </button>
       </fieldset>
     </form>
   )
@@ -48,11 +50,10 @@ export function DevicesSettings() {
   const { data: { devices } = {} } = useValidatedDeviceList()
 
   return (
-    <fieldset className={'max-w-xl border border-solid border-gray-300 flex flex-col'}>
-      <legend>Devices</legend>
+    <div className={'device-settings-list'}>
       {devices?.map((device) => (
         <DeviceSettings key={device.macAddress} device={device} />
       ))}
-    </fieldset>
+    </div>
   )
 }

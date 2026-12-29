@@ -13,11 +13,22 @@ function RouteComponent() {
   const { data } = useValidatedCommandsList()
 
   return (
-    <div>
-      {data?.commands.map((command) => (
-        <CommandItem key={command.hash} command={command} />
-      ))}
-      <UpdatableCommand commandId={COMMAND_ID_DOES_NOT_EXIST} />
+    <div className={'page-stack secondary-page'}>
+      <section className={'page-intro'}>
+        <h1>Scenes</h1>
+      </section>
+      <section className={'page-section'} aria-label={'Saved scenes'}>
+        {data?.commands.map((command) => (
+          <CommandItem key={command.hash} command={command} />
+        ))}
+        {data?.commands.length === 0 && <div className={'empty-state'}>No scenes saved.</div>}
+      </section>
+      <section className={'form-card'}>
+        <div className={'section-heading compact-heading'}>
+          <h2>New scene</h2>
+        </div>
+        <UpdatableCommand commandId={COMMAND_ID_DOES_NOT_EXIST} />
+      </section>
     </div>
   )
 }

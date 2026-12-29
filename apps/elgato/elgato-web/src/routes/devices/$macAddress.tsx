@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { throttle } from 'lodash'
 import { convert } from 'colvertize'
@@ -9,6 +9,7 @@ import { UpdatableDisplayName } from '../../app/components/updateable-display-na
 import { LightColorPicker } from '../../app/components/color-picker'
 import { DevicePowerStateControl } from '../../app/devices/device-power-state-control'
 import { GetStreamDeckUrl } from '../../app/devices/get-stream-deck-url'
+import { Route as DashboardRoute } from '../index'
 
 export const Route = createFileRoute('/devices/$macAddress')({
   component: DeviceDetailsComponent,
@@ -33,19 +34,45 @@ function DeviceDetailsComponent() {
   }
 
   return (
-    <div className={'flex flex-col gap-1 p-1'}>
-      <UpdatableDisplayName deviceId={macAddress} />
+    <div className={'page-stack detail-page'}>
+      <Link className={'back-link'} to={DashboardRoute.to}>
+        <span aria-hidden={'true'}>←</span> All lights
+      </Link>
 
-      {deviceDetails?.details.deviceType === DeviceType.LightStrip && (
-        <LightColorPicker
-          hue={deviceDetails.state.hue ?? 0}
-          saturation={deviceDetails.state.saturation ?? 0}
-          brightness={deviceDetails.state.brightness ?? 0}
-          setColor={setStripColor}
-        />
-      )}
-      <DevicePowerStateControl macAddress={macAddress} />
-      <GetStreamDeckUrl macAddress={macAddress} />
+      <section className={'detail-card'}>
+        <div className={'detail-heading'}>
+          <UpdatableDisplayName deviceId={macAddress} />
+        </div>
+
+        <div className={'detail-control-row'}>
+          <div>
+            <h3>Power</h3>
+          </div>
+          <DevicePowerStateControl macAddress={macAddress} />
+        </div>
+
+        {deviceDetails?.details.deviceType === DeviceType.LightStrip && (
+          <div className={'detail-control-row color-control-row'}>
+            <div>
+              <h3>Light color</h3>
+            </div>
+            <LightColorPicker
+              hue={deviceDetails.state.hue ?? 0}
+              saturation={deviceDetails.state.saturation ?? 0}
+              brightness={deviceDetails.state.brightness ?? 0}
+              setColor={setStripColor}
+            />
+          </div>
+        )}
+
+        <div className={'stream-deck-control'}>
+          <div>
+            <h3>Stream Deck</h3>
+            <p>Copy a direct toggle URL for a key.</p>
+          </div>
+          <GetStreamDeckUrl macAddress={macAddress} />
+        </div>
+      </section>
     </div>
   )
 }
