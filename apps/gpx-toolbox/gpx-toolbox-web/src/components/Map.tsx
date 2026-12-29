@@ -127,7 +127,7 @@ export function Map({ children, center, zoom = 12, mapRef, onMapReady, onLocate,
     }
 
     // Leaflet finishes a zoom animation (e.g. from fitBounds) in a timeout that crashes if the map was
-    // removed in the meantime, so a map that is still zooming is removed once the animation ended
+    // removed in the meantime, so a map that is still zooming is removed after the animation ended
     let isZooming = false
     map.on('zoomanim', () => (isZooming = true)).on('zoomend', () => (isZooming = false))
 
@@ -136,7 +136,7 @@ export function Map({ children, center, zoom = 12, mapRef, onMapReady, onLocate,
     onMapReadyRef.current?.(map)
 
     return () => {
-      if (isZooming) map.once('zoomend', () => map.remove())
+      if (isZooming) map.once('zoomend', () => queueMicrotask(() => map.remove()))
       else map.remove()
       mapInstanceRef.current = null
       if (mapRefRef.current) mapRefRef.current.current = null
