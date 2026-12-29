@@ -6,10 +6,19 @@ set -e
 # transitive dependencies (e.g. axios -> form-data), which makes a
 # `yarn install --immutable` inside the container fail. Running
 # `yarn install --mode=update-lockfile` re-resolves the full dependency graph and
-# rewrites the lockfile without fetching packages or creating node_modules.
+# rewrites the lockfile without creating node_modules.
 #
-# It also writes the .yarnrc.yml that the container relies on (node-modules
-# linker + build scripts for native modules like better-sqlite3).
+# It does fetch every package whose checksum the pruned lockfile lacks, to add
+# the checksum. Since Prisma 8 these include the native bindings the Prisma CLI
+# depends on (rolldown, esbuild, ...), about 50 MB per application. Yarn reads
+# .yarnrc.yml from the parent directories too, so the workspace's
+# `enableGlobalCache: false` would put them into `<output>/.yarn/cache`: into the
+# CI artifact and the Docker image, where nothing uses them. The output's own
+# .yarnrc.yml therefore enables the global cache, and the script removes the
+# output's .yarn directory afterwards.
+#
+# The .yarnrc.yml is also the one the container relies on (node-modules linker,
+# build scripts).
 
 OUTPUT_DIR="$1"
 
@@ -18,7 +27,7 @@ if [ -z "$OUTPUT_DIR" ]; then
   exit 1
 fi
 
-printf 'nodeLinker: node-modules\nenableScripts: true\n' > "$OUTPUT_DIR/.yarnrc.yml"
+printf 'nodeLinker: node-modules\nenableScripts: true\nenableGlobalCache: true\n' > "$OUTPUT_DIR/.yarnrc.yml"
 
 cd "$OUTPUT_DIR"
 if command -v corepack >/dev/null 2>&1; then
@@ -26,3 +35,5 @@ if command -v corepack >/dev/null 2>&1; then
 else
   yarn install --mode=update-lockfile
 fi
+
+rm -rf .yarn
