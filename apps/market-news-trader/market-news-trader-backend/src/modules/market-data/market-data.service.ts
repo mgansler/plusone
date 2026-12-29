@@ -135,10 +135,10 @@ export class MarketDataService {
       throw new ServiceUnavailableException(`Finnhub returned no usable recent quote for ${symbol}.`)
     }
 
-    const savedQuote = await this.prisma.marketQuote.upsert({
-      where: { symbol },
-      create: { symbol, price: quote.c, currency: 'USD', source: 'finnhub', fetchedAt: observedAt },
-      update: { price: quote.c, currency: 'USD', source: 'finnhub', fetchedAt: observedAt },
+    const savedQuote = await this.prisma.orm.MarketQuote.upsert({
+      create: { symbol, price: String(quote.c), currency: 'USD', source: 'finnhub', fetchedAt: observedAt },
+      update: { price: String(quote.c), currency: 'USD', source: 'finnhub', fetchedAt: observedAt },
+      conflictOn: ['symbol'],
     })
     const result = {
       symbol,
@@ -229,11 +229,10 @@ export class MarketDataService {
       return { checked: 0, updated: 0, failed: 0 }
     }
 
-    const watchlist = await this.prisma.watchlistItem.findMany({
-      where: { enabled: true },
-      select: { symbol: true },
-      orderBy: { symbol: 'asc' },
-    })
+    const watchlist = await this.prisma.orm.WatchlistItem.where({ enabled: true })
+      .select('symbol')
+      .orderBy((item) => item.symbol.asc())
+      .all()
     let updated = 0
     let failed = 0
     let checked = 0
@@ -279,7 +278,7 @@ export class MarketDataService {
 
   async findStoredQuote(symbolValue: string): Promise<MarketQuote | null> {
     const symbol = symbolValue.trim().toUpperCase()
-    const quote = await this.prisma.marketQuote.findUnique({ where: { symbol } })
+    const quote = await this.prisma.orm.MarketQuote.where({ symbol }).first()
     if (!quote) {
       return null
     }

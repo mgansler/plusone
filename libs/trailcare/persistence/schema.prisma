@@ -1,26 +1,22 @@
-datasource db {
-  provider = "sqlite"
-}
-
-generator client {
-  provider   = "prisma-client"
-  output     = "src/lib/client"
-  engineType = "client"
+// use prisma-8
+capabilities {
+  +sqlite3_38
+  +sqliteDriver
 }
 
 model TrailArea {
-  id     Int     @id @default(autoincrement())
-  name   String  @unique
-  trails Trail[]
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  trails    Trail[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime @onCreate(now())
+  updatedAt DateTime @onCreate(now()) @onUpdate(now())
 }
 
 model Trail {
-  id      Int          @id @default(autoincrement())
-  name    String
-  aliases TrailAlias[]
+  id                 Int           @id @default(autoincrement())
+  name               String
+  aliases            TrailAlias[]
 
   /// Traffic light override: green while days since last sweep <= this value. Always set together with
   /// sweepYellowMaxDays, null for both means the trail uses the SweepSettings.
@@ -28,45 +24,45 @@ model Trail {
   /// Traffic light override: yellow while days since last sweep <= this value, red afterwards
   sweepYellowMaxDays Int?
 
-  careEntries CareEntry[]
-  careNeeds   CareNeed[]
-  reports     TrailReport[]
+  careEntries        CareEntry[]
+  careNeeds          CareNeed[]
+  reports            TrailReport[]
 
-  trailArea   TrailArea @relation(fields: [trailAreaId], references: [id], onDelete: Cascade)
-  trailAreaId Int
+  trailArea          TrailArea     @relation(fields: [trailAreaId], references: [id], onDelete: Cascade)
+  trailAreaId        Int
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt          DateTime      @onCreate(now())
+  updatedAt          DateTime      @onCreate(now()) @onUpdate(now())
 
   @@unique([trailAreaId, name])
 }
 
 /// Traffic light thresholds all trails use unless they have their own. A single row with id 1, defaults apply without it.
 model SweepSettings {
-  id Int @id @default(1)
+  id                 Int      @id @default(1)
 
   /// Green while days since last sweep <= this value
-  sweepGreenMaxDays  Int @default(2)
+  sweepGreenMaxDays  Int      @default(2)
   /// Yellow while days since last sweep <= this value, red afterwards
-  sweepYellowMaxDays Int @default(4)
+  sweepYellowMaxDays Int      @default(4)
 
-  updatedAt DateTime @updatedAt
+  updatedAt          DateTime @onCreate(now()) @onUpdate(now())
 }
 
 /// Global intervals during which the sweep traffic light does not deteriorate over time
 model SweepPause {
   id        Int       @id @default(autoincrement())
-  startedAt DateTime  @default(now())
+  startedAt DateTime  @onCreate(now())
   endedAt   DateTime?
 
   @@index([startedAt])
 }
 
 model TrailAlias {
-  id   Int    @id @default(autoincrement())
-  name String
+  id      Int    @id @default(autoincrement())
+  name    String
 
-  trail   Trail @relation(fields: [trailId], references: [id], onDelete: Cascade)
+  trail   Trail  @relation(fields: [trailId], references: [id], onDelete: Cascade)
   trailId Int
 }
 
@@ -93,34 +89,34 @@ model TrailReport {
   performedBy        String?
   createdBySessionId String?
 
-  trail       Trail       @relation(fields: [trailId], references: [id], onDelete: Cascade)
-  trailId     Int
-  workEntries CareEntry[]
+  trail              Trail          @relation(fields: [trailId], references: [id], onDelete: Cascade)
+  trailId            Int
+  workEntries        CareEntry[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt          DateTime       @onCreate(now())
+  updatedAt          DateTime       @onCreate(now()) @onUpdate(now())
 
   @@index([trailId, createdAt])
 }
 
 model CareEntry {
-  id          Int      @id @default(autoincrement())
-  type        CareType
-  performedAt DateTime
-  comment     String?
-  performedBy String?
+  id                 Int          @id @default(autoincrement())
+  type               CareType
+  performedAt        DateTime
+  comment            String?
+  performedBy        String?
 
   /// Session that created the entry, allows the creator to undo it shortly after
   createdBySessionId String?
 
-  trail   Trail @relation(fields: [trailId], references: [id], onDelete: Cascade)
-  trailId Int
+  trail              Trail        @relation(fields: [trailId], references: [id], onDelete: Cascade)
+  trailId            Int
 
-  report   TrailReport? @relation(fields: [reportId], references: [id], onDelete: Cascade)
-  reportId Int?
+  report             TrailReport? @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  reportId           Int?
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt          DateTime     @onCreate(now())
+  updatedAt          DateTime     @onCreate(now()) @onUpdate(now())
 
   @@index([trailId, type, performedAt])
   @@index([reportId])
@@ -133,10 +129,10 @@ model AccessPassword {
   passwordHash String
   sessions     Session[]
 
-  lastUsedAt DateTime?
-  isCareTeam Boolean   @default(false)
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+  lastUsedAt   DateTime?
+  isCareTeam   Boolean   @default(false)
+  createdAt    DateTime  @onCreate(now())
+  updatedAt    DateTime  @onCreate(now()) @onUpdate(now())
 }
 
 enum Role {
@@ -147,15 +143,15 @@ enum Role {
 
 model Session {
   /// sha256 of the session token stored in the cookie
-  id        String   @id
-  role      Role
-  expiresAt DateTime
+  id               String          @id
+  role             Role
+  expiresAt        DateTime
 
   /// Rotating or deleting the password ends all sessions that were opened with it
   accessPassword   AccessPassword? @relation(fields: [accessPasswordId], references: [id], onDelete: Cascade)
   accessPasswordId Int?
 
-  createdAt DateTime @default(now())
+  createdAt        DateTime        @onCreate(now())
 }
 
 model CareNeedCategory {
@@ -166,8 +162,8 @@ model CareNeedCategory {
 
   careNeeds   CareNeed[]
 
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  createdAt   DateTime   @onCreate(now())
+  updatedAt   DateTime   @onCreate(now()) @onUpdate(now())
 }
 
 model CareNeed {
@@ -178,11 +174,11 @@ model CareNeed {
   isDone      Boolean          @default(false)
   doneAt      DateTime?
 
-  trail   Trail @relation(fields: [trailId], references: [id], onDelete: Cascade)
-  trailId Int
+  trail       Trail            @relation(fields: [trailId], references: [id], onDelete: Cascade)
+  trailId     Int
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt   DateTime         @onCreate(now())
+  updatedAt   DateTime         @onCreate(now()) @onUpdate(now())
 
   @@index([trailId, isDone])
 }

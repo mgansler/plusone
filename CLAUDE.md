@@ -33,4 +33,5 @@ Or use IntelliJ run configurations.
 
 ## Prisma
 
-Each app with a database has its own schema (`schema.prisma`). Generate client: `nx run <app>:prisma-generate`
+Each app with a database has its own Prisma 8 contract (`schema.prisma` + `prisma.config.ts`). Emit runtime contracts:
+`nx run <app>:prisma-generate`; apply migration plans with `nx run <app>:prisma-deploy`.

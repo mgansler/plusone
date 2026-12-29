@@ -2,5 +2,5 @@
 set -eu
 
 yarn install --immutable
-yarn prisma migrate deploy --config ./prisma.config.ts
+node --experimental-strip-types ./tools/prisma/startup-upgrade.ts elgato
 exec node ./main.js

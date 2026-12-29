@@ -1,7 +1,8 @@
 import { NotFoundException } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 
-import { Prisma, PrismaService } from '@plusone/trailcare-persistence'
+import { PrismaService } from '@plusone/trailcare-persistence'
+import { createPrismaOrmMock } from '@plusone/prisma-orm-testing'
 
 import { AccessPasswordService } from './access-password.service'
 import { verifyPassword } from './auth/password-hash'
@@ -14,23 +15,33 @@ function accessPassword(overrides: Record<string, unknown> = {}) {
     lastUsedAt: null,
     createdAt: new Date('2026-10-01'),
     updatedAt: new Date('2026-10-01'),
-    _count: { sessions: 2 },
+    sessions: [{ id: 's1' }, { id: 's2' }],
     ...overrides,
   }
 }
 
 describe('AccessPasswordService', () => {
   let service: AccessPasswordService
-  const prisma = {
-    accessPassword: { findMany: vi.fn(), create: vi.fn(), update: vi.fn(), count: vi.fn(), delete: vi.fn() },
-    session: { deleteMany: vi.fn() },
-    $transaction: vi.fn(),
+  const legacyPrisma = {
+    accessPassword: {
+      findMany: vi.fn(),
+      findUnique: vi.fn(),
+      findFirst: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+      count: vi.fn(),
+      delete: vi.fn(),
+      deleteMany: vi.fn(),
+      upsert: vi.fn(),
+    },
+    session: { deleteMany: vi.fn(), findMany: vi.fn(), findFirst: vi.fn() },
   }
+  const prisma = createPrismaOrmMock(PrismaService, legacyPrisma)
 
   beforeEach(async () => {
     vi.resetAllMocks()
-    prisma.accessPassword.create.mockImplementation(async ({ data }) => accessPassword(data))
-    prisma.$transaction.mockImplementation(async (operations: Array<Promise<unknown>>) => Promise.all(operations))
+    prisma.accessPassword.create.mockImplementation(async ({ data }) => accessPassword({ ...data, sessions: [] }))
+    prisma.accessPassword.update.mockImplementation(async ({ data }) => accessPassword({ ...data, sessions: [] }))
     const module = await Test.createTestingModule({
       providers: [AccessPasswordService, { provide: PrismaService, useValue: prisma }],
     }).compile()
@@ -51,7 +62,7 @@ describe('AccessPasswordService', () => {
       updatedAt: new Date('2026-10-01'),
     })
     const include = prisma.accessPassword.findMany.mock.calls[0][0].include
-    expect(include._count.select.sessions.where.expiresAt.gt).toBeInstanceOf(Date)
+    expect(include.sessions).toBe(true)
   })
 
   it('generates a password when none is given and stores only its hash', async () => {
@@ -70,14 +81,12 @@ describe('AccessPasswordService', () => {
   })
 
   it('rotates the password and ends its sessions in one transaction', async () => {
-    prisma.accessPassword.count.mockResolvedValue(1)
-    prisma.accessPassword.update.mockImplementation(async ({ data }) =>
-      accessPassword({ ...data, _count: { sessions: 0 } }),
-    )
+    prisma.accessPassword.findUnique.mockResolvedValue(accessPassword())
+    prisma.accessPassword.update.mockImplementation(async ({ data }) => accessPassword({ ...data, sessions: [] }))
 
     const rotated = await service.rotate(1, { password: 'neues-passwort' })
 
-    expect(prisma.$transaction).toHaveBeenCalledTimes(1)
+    expect(prisma.db.transaction).toHaveBeenCalledTimes(1)
     expect(prisma.session.deleteMany).toHaveBeenCalledWith({ where: { accessPasswordId: 1 } })
     const { data } = prisma.accessPassword.update.mock.calls[0][0]
     expect(data.lastUsedAt).toBeNull()
@@ -86,15 +95,13 @@ describe('AccessPasswordService', () => {
   })
 
   it('throws when rotating an unknown password', async () => {
-    prisma.accessPassword.count.mockResolvedValue(0)
+    prisma.accessPassword.findUnique.mockResolvedValue(null)
     await expect(service.rotate(1, {})).rejects.toThrow(NotFoundException)
-    expect(prisma.$transaction).not.toHaveBeenCalled()
+    expect(prisma.db.transaction).not.toHaveBeenCalled()
   })
 
   it('reports unknown passwords on rename and delete as not found', async () => {
-    const missing = new Prisma.PrismaClientKnownRequestError('missing', { code: 'P2025', clientVersion: 'test' })
-    prisma.accessPassword.update.mockRejectedValue(missing)
-    prisma.accessPassword.delete.mockRejectedValue(missing)
+    prisma.accessPassword.findUnique.mockResolvedValue(null)
 
     await expect(service.updateLabel(1, { label: 'x' })).rejects.toThrow(NotFoundException)
     await expect(service.delete(1)).rejects.toThrow(NotFoundException)

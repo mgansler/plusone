@@ -1,14 +1,15 @@
 import { Injectable, Logger } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { Item } from 'rss-parser'
+import { websearchToTsquery } from '@prisma/orm-postgres/target/full-text'
 
-import { Article, Feed, Prisma, PrismaService, User } from '@plusone/feeds-persistence'
+import { Article, Feed, PrismaService, User } from '@plusone/feeds-persistence'
 
 import { Config, PAGE_SIZE, RECENTLY_READ_COUNT } from '../../app/config'
 import { Pagination, Sort } from '../../app/shared'
 
 import { ArticleResponseDto, PaginatedArticleResponseDto, StarArticleDto } from './article.dto'
-import { getArticleBuilderFunction } from './transformation/transformation'
+import { ArticleInput, getArticleBuilderFunction } from './transformation/transformation'
 
 type ArticleFindParams = Pagination & {
   sort: Sort
@@ -23,10 +24,10 @@ type MarkArticlesReadParams = {
   searchTerm?: string
 }
 
-type PrismaPagination = {
-  cursor: { cursor: number } | undefined
-  skip: number
-  take: number
+type UserArticleWhere = {
+  userId: string
+  starred?: boolean
+  unread?: boolean
 }
 
 @Injectable()
@@ -40,42 +41,38 @@ export class ArticleService {
 
   async create(item: Item, feed: Feed) {
     const article = await this.itemToArticle(feed.feedUrl, item)
+    const guid = article.guid || article.id
 
-    if (!article.guid || typeof article.guid !== 'string') {
-      if (typeof article.id === 'string') {
-        article.guid = article.id
-      } else {
-        this.logger.warn(`Could not store article for ${feed.originalTitle} as guid is not a string`)
-        this.logger.debug(`${article.title}: ${article.guid}`)
-        return
-      }
+    if (!guid) {
+      this.logger.warn(`Could not store article for ${feed.originalTitle} as guid is not a string`)
+      this.logger.debug(`${article.title}: ${article.guid}`)
+      return
     }
 
     const feedSubscriberIds = (
-      await this.prismaService.user.findMany({
-        select: { id: true },
-        where: { UserFeed: { some: { feedId: feed.id } } },
-      })
-    ).map(({ id }) => ({ userId: id }))
+      await this.prismaService.orm.public.UserFeed.where({ feedId: feed.id }).select('userId').all()
+    ).map(({ userId }) => ({ userId }))
 
-    await this.prismaService.article.upsert({
-      where: {
-        guid_feedId: {
-          guid: article.guid,
-          feedId: feed.id,
-        },
+    const storedArticle = await this.prismaService.orm.public.Article.upsert({
+      create: {
+        guid,
+        feedId: feed.id,
+        title: article.title,
+        content: article.content,
+        link: article.link,
+        date: article.date ? new Date(article.date) : undefined,
       },
       update: {
         content: article.content,
         title: article.title,
-        UserArticle: { createMany: { data: feedSubscriberIds, skipDuplicates: true } },
       },
-      create: {
-        ...article,
-        feedId: feed.id,
-        UserArticle: { createMany: { data: feedSubscriberIds, skipDuplicates: true } },
-      },
+      conflictOn: ['guid', 'feedId'],
     })
+
+    await this.prismaService.orm.public.UserArticle.createAll(
+      feedSubscriberIds.map(({ userId }) => ({ userId, articleId: storedArticle.id })),
+      { onConflict: 'skip', conflictOn: ['userId', 'articleId'] },
+    )
   }
 
   async find(
@@ -84,160 +81,187 @@ export class ArticleService {
   ): Promise<PaginatedArticleResponseDto> {
     this.logger.debug(`User is searching for '${searchTerm}', limited by '${feedId}', sorted: '${sort}'.`)
 
-    const pagination = this.normalizePagination(cursor)
-    const search = this.normalizeSearch(searchTerm)
-
-    const where: Prisma.UserArticleFindManyArgs['where'] = {
-      userId,
-      starred,
-      article: { feedId, title: search },
+    const where: UserArticleWhere = { userId }
+    if (typeof starred !== 'undefined') {
+      where.starred = starred
     }
+    const articleIds = await this.findArticleIds(feedId, searchTerm)
 
-    const orderBy = this.normalizeOrderBy({ includeRead, sort })
-
-    return this.getArticlePage(pagination, where, orderBy)
+    return this.getArticlePage(this.normalizePagination(cursor), where, articleIds, { includeRead, sort })
   }
 
   async findRecentlyReadArticles(userId: User['id']): Promise<Array<ArticleResponseDto>> {
-    const recentlyRead = await this.prismaService.recentlyRead.findMany({
-      include: {
-        article: {
-          include: {
-            UserArticle: {
-              select: { starred: true, unread: true, cursor: true },
-              where: { userId },
-            },
-          },
-        },
-      },
-      where: { userId },
-      orderBy: { cursor: Prisma.SortOrder.desc },
-    })
+    const recentlyRead = await this.prismaService.orm.public.RecentlyRead.include('article', (article) =>
+      article.include('UserArticle', (userArticles) =>
+        userArticles.where({ userId }).select('starred', 'unread', 'cursor'),
+      ),
+    )
+      .where({ userId })
+      .orderBy((entry) => entry.cursor.desc())
+      .all()
 
-    return recentlyRead.map(({ article: { UserArticle, ...article } }) => ({
-      article,
-      cursor: UserArticle[0].cursor,
-      unread: UserArticle[0].unread,
-      starred: UserArticle[0].starred,
-    }))
+    return recentlyRead.flatMap(({ article }) => {
+      const userArticle = article?.UserArticle[0]
+      if (!article || !userArticle) {
+        return []
+      }
+
+      const { UserArticle: _userArticle, ...articleData } = article
+      return [
+        { article: articleData, cursor: userArticle.cursor, unread: userArticle.unread, starred: userArticle.starred },
+      ]
+    })
   }
 
   async toggleUnreadForUser(articleId: Article['id'], userId: User['id'], unread: boolean) {
-    return this.prismaService.$transaction(async (tx) => {
+    return this.prismaService.db.transaction(async (tx) => {
       if (unread) {
         // Remove this article
         // Workaround until deleteIfExists is implemented: https://github.com/prisma/prisma/issues/9460
-        await tx.recentlyRead.deleteMany({ where: { userId, articleId: { equals: articleId } } })
+        await tx.orm.public.RecentlyRead.where({ userId, articleId }).deleteAll()
       } else {
         // Remove first entry if over limit and add a new entry
         const currentCursors = (
-          await tx.recentlyRead.findMany({
-            select: { cursor: true },
-            where: { userId },
-            orderBy: { cursor: Prisma.SortOrder.desc },
-            take: Math.max(this.configService.get(RECENTLY_READ_COUNT) - 1, 1),
-          })
-        ).map((e) => e.cursor)
-        await tx.recentlyRead.deleteMany({ where: { userId, cursor: { notIn: currentCursors } } })
+          await tx.orm.public.RecentlyRead.where({ userId })
+            .select('cursor')
+            .orderBy((entry) => entry.cursor.desc())
+            .limit(Math.max(this.configService.get(RECENTLY_READ_COUNT) - 1, 1))
+            .all()
+        ).map(({ cursor }) => cursor)
+        await tx.orm.public.RecentlyRead.where({ userId })
+          .where((entry) => entry.cursor.notIn(currentCursors))
+          .deleteAll()
 
         // Add this article to RecentlyRead
-        await tx.recentlyRead.upsert({
-          where: { userId_articleId: { userId, articleId } },
+        await tx.orm.public.RecentlyRead.upsert({
           create: { articleId, userId },
           update: {},
+          conflictOn: ['userId', 'articleId'],
         })
       }
 
-      return tx.userArticle.update({
-        select: { article: true, unread: true, cursor: true, starred: true },
-        data: { unread },
-        where: { userId_articleId: { articleId, userId } },
-      })
+      // UserArticle has no primary key, only a unique index, so Prisma 8 cannot address a single row with
+      // updateFirst(). The filter matches at most one row; update it and read it back.
+      if ((await tx.orm.public.UserArticle.where({ userId, articleId }).updateAndCount({ unread })) === 0) {
+        throw new Error('Article not found for user')
+      }
+      return tx.orm.public.UserArticle.where({ userId, articleId })
+        .include('article')
+        .select('unread', 'cursor', 'starred')
+        .firstOrThrow()
     })
   }
 
   async starArticle({ starred }: StarArticleDto, articleId: Article['id'], userId: User['id']) {
-    return this.prismaService.userArticle.update({
-      where: { userId_articleId: { userId, articleId } },
-      data: { starred },
-    })
+    // See toggleUnreadForUser: no updateFirst() on UserArticle
+    const userArticles = this.prismaService.orm.public.UserArticle
+    if ((await userArticles.where({ userId, articleId }).updateAndCount({ starred })) === 0) {
+      throw new Error('Article not found for user')
+    }
+    return userArticles.where({ userId, articleId }).firstOrThrow()
   }
 
   async markArticlesRead({ feedId, searchTerm }: MarkArticlesReadParams, userId: User['id']) {
-    const search = typeof searchTerm !== 'undefined' ? searchTerm.split(' ').join(' & ') : '%'
-
-    const where: Prisma.UserArticleUpdateManyArgs['where'] = {
-      userId,
-      article: {
-        feedId,
-        title: searchTerm ? { search } : undefined,
-      },
-    }
-
-    await this.prismaService.userArticle.updateMany({
-      where,
-      data: {
-        unread: false,
-      },
-    })
+    const articleIds = await this.findArticleIds(feedId, searchTerm || undefined)
+    const query = this.prismaService.orm.public.UserArticle.where({ userId }).with(
+      (userArticles) =>
+        articleIds !== undefined && userArticles.where((userArticle) => userArticle.articleId.in(articleIds)),
+    )
+    await query.updateAll({ unread: false })
   }
 
-  async itemToArticle(
-    feedUrl: Feed['feedUrl'],
-    item: Item,
-  ): Promise<Omit<Prisma.ArticleCreateInput, 'feed' | 'UserArticle'>> {
+  async itemToArticle(feedUrl: Feed['feedUrl'], item: Item): Promise<ArticleInput> {
     return getArticleBuilderFunction(feedUrl)(item)
   }
 
-  private normalizePagination(cursor?: Pagination['cursor']): PrismaPagination {
+  private normalizePagination(cursor?: Pagination['cursor']): { cursor?: number; take: number } {
     const isFirstRequest = !cursor || cursor === 'false' || Number(cursor) === 0
     return {
-      cursor: isFirstRequest ? undefined : { cursor: Number(cursor) },
-      skip: isFirstRequest ? 0 : 1,
+      cursor: isFirstRequest ? undefined : Number(cursor),
       take: this.configService.get(PAGE_SIZE),
     }
   }
 
-  private normalizeSearch(term?: string): Prisma.StringNullableFilter<'Article'> | string | null | undefined {
-    if (typeof term === 'undefined') {
+  private async findArticleIds(feedId?: Feed['id'], searchTerm?: string): Promise<Array<string> | undefined> {
+    if (typeof feedId === 'undefined' && typeof searchTerm === 'undefined') {
       return undefined
     }
-    return { search: term.split(' ').join(' & ') }
-  }
 
-  private normalizeOrderBy({
-    includeRead,
-    sort,
-  }: Pick<ArticleFindParams, 'includeRead' | 'sort'>): Prisma.UserArticleFindManyArgs['orderBy'] {
-    // When read articles are supposed to be included we don't sort for the unread property.
-    // Otherwise, read articles will show up after all unread articles.
-    const orderBy: Prisma.UserArticleFindManyArgs['orderBy'] = includeRead ? [] : [{ unread: Prisma.SortOrder.desc }]
-    orderBy.push({ cursor: sort })
-    return orderBy
+    const articles = await this.prismaService.orm.public.Article.with(
+      (query) => typeof feedId !== 'undefined' && query.where({ feedId }),
+    )
+      .with(
+        (query) =>
+          searchTerm && query.where((article) => article.title.fullTextMatches(websearchToTsquery(searchTerm))),
+      )
+      .select('id')
+      .all()
+    return articles.map(({ id }) => id)
   }
 
   private async getArticlePage(
-    pagination: PrismaPagination,
-    where: Prisma.UserArticleFindManyArgs['where'],
-    orderBy?: Prisma.UserArticleFindManyArgs['orderBy'],
+    pagination: { cursor?: number; take: number },
+    where: UserArticleWhere,
+    articleIds: Array<string> | undefined,
+    { includeRead, sort }: Pick<ArticleFindParams, 'includeRead' | 'sort'>,
   ): Promise<PaginatedArticleResponseDto> {
-    const [totalCount, content, unreadCount] = await this.prismaService.$transaction([
-      this.prismaService.userArticle.count({ where }),
-      this.prismaService.userArticle.findMany({
-        ...pagination,
-        select: { article: true, unread: true, cursor: true, starred: true },
-        where,
-        orderBy,
-      }),
-      this.prismaService.userArticle.count({ where: { ...where, unread: true } }),
-    ])
+    return this.prismaService.db.transaction(async (tx) => {
+      const userArticles = () =>
+        tx.orm.public.UserArticle.where(where).with(
+          (query) => articleIds !== undefined && query.where((userArticle) => userArticle.articleId.in(articleIds)),
+        )
 
-    return {
-      content,
-      totalCount,
-      lastCursor: content[content.length - 1]?.cursor,
-      pageSize: this.configService.get(PAGE_SIZE),
-      unreadCount,
-    }
+      const totalCount = await userArticles().aggregate((aggregate) => ({
+        count: aggregate.count(),
+      }))
+      const unreadCount = await userArticles()
+        .where({ unread: true })
+        .aggregate((aggregate) => ({
+          count: aggregate.count(),
+        }))
+
+      const readPage = async (unread: boolean | undefined, cursor: number | undefined, take: number) => {
+        const pageQuery = tx.orm.public.UserArticle.where({ ...where, ...(unread === undefined ? {} : { unread }) })
+          .with(
+            (query) => articleIds !== undefined && query.where((userArticle) => userArticle.articleId.in(articleIds)),
+          )
+          .include('article')
+          .select('unread', 'cursor', 'starred')
+        const ordered =
+          sort === Sort.NewestFirst
+            ? pageQuery.orderBy((userArticle) => userArticle.cursor.desc())
+            : pageQuery.orderBy((userArticle) => userArticle.cursor.asc())
+        return cursor === undefined ? ordered.limit(take).all() : ordered.cursor({ cursor }).limit(take).all()
+      }
+
+      let content: Awaited<ReturnType<typeof readPage>>
+      if (includeRead) {
+        content = await readPage(undefined, pagination.cursor, pagination.take)
+      } else {
+        const cursorRow =
+          pagination.cursor === undefined
+            ? null
+            : await tx.orm.public.UserArticle.where({ userId: where.userId, cursor: pagination.cursor })
+                .select('unread')
+                .first()
+
+        if (cursorRow?.unread === false) {
+          content = await readPage(false, pagination.cursor, pagination.take)
+        } else {
+          const unread = await readPage(true, pagination.cursor, pagination.take)
+          const read =
+            unread.length < pagination.take ? await readPage(false, undefined, pagination.take - unread.length) : []
+          content = [...unread, ...read]
+        }
+      }
+
+      return {
+        content,
+        totalCount: totalCount.count,
+        lastCursor: content[content.length - 1]?.cursor,
+        pageSize: this.configService.get(PAGE_SIZE),
+        unreadCount: unreadCount.count,
+      }
+    })
   }
 }

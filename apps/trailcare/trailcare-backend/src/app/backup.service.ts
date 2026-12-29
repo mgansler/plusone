@@ -1,5 +1,6 @@
 import { readFile, mkdir, readdir, stat, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
@@ -65,8 +66,13 @@ export class BackupService implements OnModuleInit {
     const fileName = `backup-${timestamp}.db`
     const fullPath = join(dir, fileName)
 
-    // VACUUM INTO creates a consistent copy of the database
-    await this.prisma.$executeRawUnsafe(`VACUUM INTO '${fullPath}'`)
+    const database = new DatabaseSync(this.prisma.databasePath)
+    try {
+      // VACUUM INTO creates a consistent copy of the database
+      database.exec(`VACUUM INTO '${fullPath.replace(/'/g, "''")}'`)
+    } finally {
+      database.close()
+    }
     this.logger.log(`Backup created: ${fileName}`)
 
     const fileStat = await stat(fullPath)

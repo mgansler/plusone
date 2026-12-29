@@ -13,6 +13,29 @@ const meter = {
   archivedAt: null,
 }
 
+type MockCollection = {
+  where: ReturnType<typeof vi.fn>
+  first: ReturnType<typeof vi.fn>
+  all: ReturnType<typeof vi.fn>
+  orderBy: ReturnType<typeof vi.fn>
+  create: ReturnType<typeof vi.fn>
+  updateFirst: ReturnType<typeof vi.fn>
+}
+
+function createCollection(firstValue: unknown = null, allValue: Array<unknown> = []): MockCollection {
+  const collection: MockCollection = {
+    where: vi.fn(),
+    first: vi.fn().mockResolvedValue(firstValue),
+    all: vi.fn().mockResolvedValue(allValue),
+    orderBy: vi.fn(),
+    create: vi.fn().mockResolvedValue(firstValue),
+    updateFirst: vi.fn().mockResolvedValue(firstValue),
+  }
+  collection.where.mockReturnValue(collection)
+  collection.orderBy.mockReturnValue(collection)
+  return collection
+}
+
 function createPrismaMock(existingMeter: Record<string, unknown> | null = null) {
   const savedMeter = existingMeter
     ? { ...existingMeter }
@@ -23,28 +46,16 @@ function createPrismaMock(existingMeter: Record<string, unknown> | null = null) 
         version: 1,
         lastChangeId: 'change-1',
       }
+  const orm = {
+    Meter: createCollection(existingMeter, [savedMeter]),
+    MeterReading: createCollection(),
+    GasBillingPeriod: createCollection(),
+  }
+  orm.Meter.create.mockResolvedValue(savedMeter)
+  orm.Meter.updateFirst.mockResolvedValue(savedMeter)
   const prisma = {
-    $transaction: vi.fn((callback: (transaction: unknown) => unknown) => callback(prisma)),
-    meter: {
-      findUnique: vi.fn().mockResolvedValue(existingMeter),
-      create: vi.fn().mockResolvedValue(savedMeter),
-      update: vi.fn().mockResolvedValue(savedMeter),
-      findMany: vi.fn().mockResolvedValue([savedMeter]),
-    },
-    meterReading: {
-      findUnique: vi.fn().mockResolvedValue(null),
-      findFirst: vi.fn(
-        async (_query: { where: { readingDate: { lt?: string; gt?: string } } }) =>
-          null as Record<string, unknown> | null,
-      ),
-      create: vi.fn().mockResolvedValue(savedMeter),
-      update: vi.fn().mockResolvedValue(savedMeter),
-      findMany: vi.fn().mockResolvedValue([]),
-    },
-    gasBillingPeriod: {
-      findUnique: vi.fn().mockResolvedValue(null),
-      findMany: vi.fn().mockResolvedValue([]),
-    },
+    orm,
+    db: { transaction: vi.fn((callback: (transaction: { orm: typeof orm }) => unknown) => callback({ orm })) },
   }
   return prisma
 }
@@ -60,9 +71,9 @@ describe('EnergySyncService', () => {
       gasBillingPeriods: [],
     })
 
-    expect(prisma.meter.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({ id: meter.id, version: 1, lastChangeId: 'change-1' }),
-    })
+    expect(prisma.orm.Meter.create).toHaveBeenCalledWith(
+      expect.objectContaining({ id: meter.id, version: 1, lastChangeId: 'change-1' }),
+    )
     expect(result.accepted.meters).toEqual(['meter-1'])
     expect(result.snapshot.meters[0]).toMatchObject({ id: 'meter-1', version: 1 })
     expect(result.conflicts).toEqual([])
@@ -88,10 +99,8 @@ describe('EnergySyncService', () => {
       version: 1,
       lastChangeId: 'server-change',
     }
-    prisma.meter.findUnique.mockResolvedValue(serverMeter)
-    prisma.meterReading.findFirst.mockImplementation(async ({ where }) =>
-      where.readingDate.lt ? previousReading : null,
-    )
+    prisma.orm.Meter.first.mockResolvedValue(serverMeter)
+    prisma.orm.MeterReading.all.mockResolvedValue([previousReading])
     const service = new EnergySyncService(prisma as never)
 
     let caught: unknown
@@ -129,7 +138,7 @@ describe('EnergySyncService', () => {
       nextReading: null,
     })
 
-    expect(prisma.meterReading.create).not.toHaveBeenCalled()
+    expect(prisma.orm.MeterReading.create).not.toHaveBeenCalled()
   })
 
   it('rejects an offline reading that exceeds the next server reading', async () => {
@@ -141,7 +150,7 @@ describe('EnergySyncService', () => {
       version: 1,
       lastChangeId: 'meter-change',
     }
-    prisma.meter.findUnique.mockResolvedValue(serverMeter)
+    prisma.orm.Meter.first.mockResolvedValue(serverMeter)
     const nextReading = {
       id: 'reading-server',
       meterId: meter.id,
@@ -153,7 +162,7 @@ describe('EnergySyncService', () => {
       version: 1,
       lastChangeId: 'server-change',
     }
-    prisma.meterReading.findFirst.mockImplementation(async ({ where }) => (where.readingDate.gt ? nextReading : null))
+    prisma.orm.MeterReading.all.mockResolvedValue([nextReading])
     const service = new EnergySyncService(prisma as never)
 
     let caught: unknown
@@ -191,7 +200,7 @@ describe('EnergySyncService', () => {
       nextReading: { readingDate: '2026-04-01', readingValue: 150 },
     })
 
-    expect(prisma.meterReading.create).not.toHaveBeenCalled()
+    expect(prisma.orm.MeterReading.create).not.toHaveBeenCalled()
   })
 
   it('reports the current server version instead of overwriting a concurrent change', async () => {
@@ -212,7 +221,7 @@ describe('EnergySyncService', () => {
       gasBillingPeriods: [],
     })
 
-    expect(prisma.meter.update).not.toHaveBeenCalled()
+    expect(prisma.orm.Meter.updateFirst).not.toHaveBeenCalled()
     expect(result.accepted.meters).toEqual([])
     expect(result.conflicts).toEqual([
       expect.objectContaining({
@@ -240,8 +249,8 @@ describe('EnergySyncService', () => {
       gasBillingPeriods: [],
     })
 
-    expect(prisma.meter.create).not.toHaveBeenCalled()
-    expect(prisma.meter.update).not.toHaveBeenCalled()
+    expect(prisma.orm.Meter.create).not.toHaveBeenCalled()
+    expect(prisma.orm.Meter.updateFirst).not.toHaveBeenCalled()
     expect(result.accepted.meters).toEqual(['meter-1'])
     expect(result.conflicts).toEqual([])
   })

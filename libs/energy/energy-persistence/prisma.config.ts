@@ -1,18 +1,20 @@
 import { resolve } from 'node:path'
 
-import { defineConfig } from 'prisma/config'
+import 'dotenv/config'
+
+import { definePrismaConfig } from 'prisma/config'
+import { defineConfig as ormConfig } from '@prisma/orm-sqlite/config'
 
 const configuredDatabaseUrl = process.env['ENERGY_DATABASE_URL'] ?? 'file:./tmp/energy.db'
 const databaseUrl = normalizeSqliteUrl(configuredDatabaseUrl)
 
-export default defineConfig({
-  schema: './schema.prisma',
-  migrations: {
-    path: './migrations',
-  },
-  datasource: {
-    url: databaseUrl,
-  },
+export default definePrismaConfig({
+  orm: ormConfig({
+    contract: './schema.prisma',
+    output: './src/lib/contract',
+    migrations: { dir: './migrations' },
+    db: { connection: databaseUrl },
+  }),
 })
 
 function normalizeSqliteUrl(url: string): string {

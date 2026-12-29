@@ -14,7 +14,7 @@ export default async function runExecutor(
   }
 
   const configPath = resolve(context.projectsConfigurations.projects[context.projectName].root, options.config)
-  const prismaPush = spawn('yarn', ['prisma', '--config', configPath, 'db', 'push'])
+  const prismaPush = spawn('yarn', ['prisma', 'db', 'update', '--config', configPath])
 
   return new Promise((resolve) => {
     prismaPush.stdout.on('data', (data) => console.log(data.toString()))

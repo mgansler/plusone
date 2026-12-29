@@ -1,0 +1,1198 @@
+[
+  {
+    "id": "table.AccessPassword",
+    "label": "Create table AccessPassword",
+    "summary": "Creates table AccessPassword with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "AccessPassword"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AccessPassword\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AccessPassword"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"AccessPassword\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AccessPassword\"",
+        "sql": "CREATE TABLE \"AccessPassword\" (\n  \"createdAt\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"isCareTeam\" INTEGER NOT NULL DEFAULT 0,\n  \"label\" TEXT NOT NULL,\n  \"lastUsedAt\" TEXT,\n  \"passwordHash\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AccessPassword\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AccessPassword"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AccessPassword\""
+        }
+      },
+      {
+        "description": "verify table \"AccessPassword\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('AccessPassword')) = 7 AND (SELECT COUNT(*) FROM pragma_table_info('AccessPassword') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('createdAt', 'text', 1, 0), ('id', 'integer', 0, 1), ('isCareTeam', 'integer', 1, 0), ('label', 'text', 1, 0), ('lastUsedAt', 'text', 0, 0), ('passwordHash', 'text', 1, 0), ('updatedAt', 'text', 1, 0))) = 7"
+      }
+    ]
+  },
+  {
+    "id": "table.CareEntry",
+    "label": "Create table CareEntry",
+    "summary": "Creates table CareEntry with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "CareEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CareEntry\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "CareEntry"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"CareEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CareEntry\"",
+        "sql": "CREATE TABLE \"CareEntry\" (\n  \"comment\" TEXT,\n  \"createdAt\" TEXT NOT NULL,\n  \"createdBySessionId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"performedAt\" TEXT NOT NULL,\n  \"performedBy\" TEXT,\n  \"reportId\" INTEGER,\n  \"trailId\" INTEGER NOT NULL,\n  \"type\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  FOREIGN KEY (\"reportId\") REFERENCES \"TrailReport\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"trailId\") REFERENCES \"Trail\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CareEntry\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "CareEntry"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CareEntry\""
+        }
+      },
+      {
+        "description": "verify table \"CareEntry\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('CareEntry')) = 10 AND (SELECT COUNT(*) FROM pragma_table_info('CareEntry') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('comment', 'text', 0, 0), ('createdAt', 'text', 1, 0), ('createdBySessionId', 'text', 0, 0), ('id', 'integer', 0, 1), ('performedAt', 'text', 1, 0), ('performedBy', 'text', 0, 0), ('reportId', 'integer', 0, 0), ('trailId', 'integer', 1, 0), ('type', 'text', 1, 0), ('updatedAt', 'text', 1, 0))) = 10"
+      }
+    ]
+  },
+  {
+    "id": "table.CareNeed",
+    "label": "Create table CareNeed",
+    "summary": "Creates table CareNeed with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "CareNeed"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CareNeed\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "CareNeed"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"CareNeed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CareNeed\"",
+        "sql": "CREATE TABLE \"CareNeed\" (\n  \"categoryId\" INTEGER NOT NULL,\n  \"createdAt\" TEXT NOT NULL,\n  \"description\" TEXT,\n  \"doneAt\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"isDone\" INTEGER NOT NULL DEFAULT 0,\n  \"trailId\" INTEGER NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  FOREIGN KEY (\"categoryId\") REFERENCES \"CareNeedCategory\" (\"id\"),\n  FOREIGN KEY (\"trailId\") REFERENCES \"Trail\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CareNeed\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "CareNeed"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CareNeed\""
+        }
+      },
+      {
+        "description": "verify table \"CareNeed\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('CareNeed')) = 8 AND (SELECT COUNT(*) FROM pragma_table_info('CareNeed') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('categoryId', 'integer', 1, 0), ('createdAt', 'text', 1, 0), ('description', 'text', 0, 0), ('doneAt', 'text', 0, 0), ('id', 'integer', 0, 1), ('isDone', 'integer', 1, 0), ('trailId', 'integer', 1, 0), ('updatedAt', 'text', 1, 0))) = 8"
+      }
+    ]
+  },
+  {
+    "id": "table.CareNeedCategory",
+    "label": "Create table CareNeedCategory",
+    "summary": "Creates table CareNeedCategory with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "CareNeedCategory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CareNeedCategory\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "CareNeedCategory"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"CareNeedCategory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CareNeedCategory\"",
+        "sql": "CREATE TABLE \"CareNeedCategory\" (\n  \"createdAt\" TEXT NOT NULL,\n  \"deletedAt\" TEXT,\n  \"description\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"name\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"name\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CareNeedCategory\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "CareNeedCategory"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CareNeedCategory\""
+        }
+      },
+      {
+        "description": "verify table \"CareNeedCategory\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('CareNeedCategory')) = 6 AND (SELECT COUNT(*) FROM pragma_table_info('CareNeedCategory') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('createdAt', 'text', 1, 0), ('deletedAt', 'text', 0, 0), ('description', 'text', 0, 0), ('id', 'integer', 0, 1), ('name', 'text', 1, 0), ('updatedAt', 'text', 1, 0))) = 6"
+      }
+    ]
+  },
+  {
+    "id": "table.Session",
+    "label": "Create table Session",
+    "summary": "Creates table Session with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "Session"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Session\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Session"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Session\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Session\"",
+        "sql": "CREATE TABLE \"Session\" (\n  \"accessPasswordId\" INTEGER,\n  \"createdAt\" TEXT NOT NULL,\n  \"expiresAt\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"role\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"accessPasswordId\") REFERENCES \"AccessPassword\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Session\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Session"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Session\""
+        }
+      },
+      {
+        "description": "verify table \"Session\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('Session')) = 5 AND (SELECT COUNT(*) FROM pragma_table_info('Session') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('accessPasswordId', 'integer', 0, 0), ('createdAt', 'text', 1, 0), ('expiresAt', 'text', 1, 0), ('id', 'text', 1, 1), ('role', 'text', 1, 0))) = 5"
+      }
+    ]
+  },
+  {
+    "id": "table.SweepPause",
+    "label": "Create table SweepPause",
+    "summary": "Creates table SweepPause with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "SweepPause"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SweepPause\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "SweepPause"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SweepPause\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SweepPause\"",
+        "sql": "CREATE TABLE \"SweepPause\" (\n  \"endedAt\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"startedAt\" TEXT NOT NULL\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SweepPause\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "SweepPause"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SweepPause\""
+        }
+      },
+      {
+        "description": "verify table \"SweepPause\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('SweepPause')) = 3 AND (SELECT COUNT(*) FROM pragma_table_info('SweepPause') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('endedAt', 'text', 0, 0), ('id', 'integer', 0, 1), ('startedAt', 'text', 1, 0))) = 3"
+      }
+    ]
+  },
+  {
+    "id": "table.SweepSettings",
+    "label": "Create table SweepSettings",
+    "summary": "Creates table SweepSettings with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "SweepSettings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SweepSettings\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "SweepSettings"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SweepSettings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SweepSettings\"",
+        "sql": "CREATE TABLE \"SweepSettings\" (\n  \"id\" INTEGER NOT NULL DEFAULT 1,\n  \"sweepGreenMaxDays\" INTEGER NOT NULL DEFAULT 2,\n  \"sweepYellowMaxDays\" INTEGER NOT NULL DEFAULT 4,\n  \"updatedAt\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SweepSettings\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "SweepSettings"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SweepSettings\""
+        }
+      },
+      {
+        "description": "verify table \"SweepSettings\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('SweepSettings')) = 4 AND (SELECT COUNT(*) FROM pragma_table_info('SweepSettings') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('id', 'integer', 1, 1), ('sweepGreenMaxDays', 'integer', 1, 0), ('sweepYellowMaxDays', 'integer', 1, 0), ('updatedAt', 'text', 1, 0))) = 4"
+      }
+    ]
+  },
+  {
+    "id": "table.Trail",
+    "label": "Create table Trail",
+    "summary": "Creates table Trail with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "Trail"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Trail\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Trail"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Trail\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Trail\"",
+        "sql": "CREATE TABLE \"Trail\" (\n  \"createdAt\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"name\" TEXT NOT NULL,\n  \"sweepGreenMaxDays\" INTEGER,\n  \"sweepYellowMaxDays\" INTEGER,\n  \"trailAreaId\" INTEGER NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"trailAreaId\", \"name\"),\n  FOREIGN KEY (\"trailAreaId\") REFERENCES \"TrailArea\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Trail\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Trail"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Trail\""
+        }
+      },
+      {
+        "description": "verify table \"Trail\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('Trail')) = 7 AND (SELECT COUNT(*) FROM pragma_table_info('Trail') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('createdAt', 'text', 1, 0), ('id', 'integer', 0, 1), ('name', 'text', 1, 0), ('sweepGreenMaxDays', 'integer', 0, 0), ('sweepYellowMaxDays', 'integer', 0, 0), ('trailAreaId', 'integer', 1, 0), ('updatedAt', 'text', 1, 0))) = 7"
+      }
+    ]
+  },
+  {
+    "id": "table.TrailAlias",
+    "label": "Create table TrailAlias",
+    "summary": "Creates table TrailAlias with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "TrailAlias"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"TrailAlias\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "TrailAlias"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"TrailAlias\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"TrailAlias\"",
+        "sql": "CREATE TABLE \"TrailAlias\" (\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"name\" TEXT NOT NULL,\n  \"trailId\" INTEGER NOT NULL,\n  FOREIGN KEY (\"trailId\") REFERENCES \"Trail\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"TrailAlias\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "TrailAlias"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"TrailAlias\""
+        }
+      },
+      {
+        "description": "verify table \"TrailAlias\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('TrailAlias')) = 3 AND (SELECT COUNT(*) FROM pragma_table_info('TrailAlias') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('id', 'integer', 0, 1), ('name', 'text', 1, 0), ('trailId', 'integer', 1, 0))) = 3"
+      }
+    ]
+  },
+  {
+    "id": "table.TrailArea",
+    "label": "Create table TrailArea",
+    "summary": "Creates table TrailArea with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "TrailArea"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"TrailArea\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "TrailArea"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"TrailArea\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"TrailArea\"",
+        "sql": "CREATE TABLE \"TrailArea\" (\n  \"createdAt\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"name\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"name\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"TrailArea\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "TrailArea"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"TrailArea\""
+        }
+      },
+      {
+        "description": "verify table \"TrailArea\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('TrailArea')) = 4 AND (SELECT COUNT(*) FROM pragma_table_info('TrailArea') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('createdAt', 'text', 1, 0), ('id', 'integer', 0, 1), ('name', 'text', 1, 0), ('updatedAt', 'text', 1, 0))) = 4"
+      }
+    ]
+  },
+  {
+    "id": "table.TrailReport",
+    "label": "Create table TrailReport",
+    "summary": "Creates table TrailReport with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "TrailReport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"TrailReport\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "TrailReport"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"TrailReport\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"TrailReport\"",
+        "sql": "CREATE TABLE \"TrailReport\" (\n  \"comment\" TEXT,\n  \"condition\" TEXT NOT NULL,\n  \"createdAt\" TEXT NOT NULL,\n  \"createdBySessionId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"performedAt\" TEXT NOT NULL,\n  \"performedBy\" TEXT,\n  \"trailId\" INTEGER NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  FOREIGN KEY (\"trailId\") REFERENCES \"Trail\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"TrailReport\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "TrailReport"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"TrailReport\""
+        }
+      },
+      {
+        "description": "verify table \"TrailReport\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('TrailReport')) = 9 AND (SELECT COUNT(*) FROM pragma_table_info('TrailReport') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('comment', 'text', 0, 0), ('condition', 'text', 1, 0), ('createdAt', 'text', 1, 0), ('createdBySessionId', 'text', 0, 0), ('id', 'integer', 0, 1), ('performedAt', 'text', 1, 0), ('performedBy', 'text', 0, 0), ('trailId', 'integer', 1, 0), ('updatedAt', 'text', 1, 0))) = 9"
+      }
+    ]
+  },
+  {
+    "id": "index.CareEntry.CareEntry_reportId_idx_d163019e",
+    "label": "Create index CareEntry_reportId_idx_d163019e on CareEntry",
+    "summary": "Creates index CareEntry_reportId_idx_d163019e on CareEntry",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "CareEntry_reportId_idx_d163019e",
+        "table": "CareEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CareEntry_reportId_idx_d163019e\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "CareEntry_reportId_idx_d163019e"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CareEntry_reportId_idx_d163019e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CareEntry_reportId_idx_d163019e\"",
+        "sql": "CREATE INDEX \"CareEntry_reportId_idx_d163019e\" ON \"CareEntry\" (\"reportId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CareEntry_reportId_idx_d163019e\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "CareEntry_reportId_idx_d163019e"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"CareEntry_reportId_idx_d163019e\""
+        }
+      },
+      {
+        "description": "verify index \"CareEntry_reportId_idx_d163019e\" on \"CareEntry\" covers (reportId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('CareEntry') WHERE name = 'CareEntry_reportId_idx_d163019e' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('CareEntry_reportId_idx_d163019e') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('CareEntry_reportId_idx_d163019e') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'reportId', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.CareEntry.CareEntry_trailId_idx_6a33cbcf",
+    "label": "Create index CareEntry_trailId_idx_6a33cbcf on CareEntry",
+    "summary": "Creates index CareEntry_trailId_idx_6a33cbcf on CareEntry",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "CareEntry_trailId_idx_6a33cbcf",
+        "table": "CareEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CareEntry_trailId_idx_6a33cbcf\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "CareEntry_trailId_idx_6a33cbcf"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CareEntry_trailId_idx_6a33cbcf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CareEntry_trailId_idx_6a33cbcf\"",
+        "sql": "CREATE INDEX \"CareEntry_trailId_idx_6a33cbcf\" ON \"CareEntry\" (\"trailId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CareEntry_trailId_idx_6a33cbcf\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "CareEntry_trailId_idx_6a33cbcf"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"CareEntry_trailId_idx_6a33cbcf\""
+        }
+      },
+      {
+        "description": "verify index \"CareEntry_trailId_idx_6a33cbcf\" on \"CareEntry\" covers (trailId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('CareEntry') WHERE name = 'CareEntry_trailId_idx_6a33cbcf' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('CareEntry_trailId_idx_6a33cbcf') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('CareEntry_trailId_idx_6a33cbcf') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'trailId', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.CareEntry.CareEntry_trailId_type_performedAt_idx_8e8ce8af",
+    "label": "Create index CareEntry_trailId_type_performedAt_idx_8e8ce8af on CareEntry",
+    "summary": "Creates index CareEntry_trailId_type_performedAt_idx_8e8ce8af on CareEntry",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "CareEntry_trailId_type_performedAt_idx_8e8ce8af",
+        "table": "CareEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CareEntry_trailId_type_performedAt_idx_8e8ce8af\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "CareEntry_trailId_type_performedAt_idx_8e8ce8af"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CareEntry_trailId_type_performedAt_idx_8e8ce8af\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CareEntry_trailId_type_performedAt_idx_8e8ce8af\"",
+        "sql": "CREATE INDEX \"CareEntry_trailId_type_performedAt_idx_8e8ce8af\" ON \"CareEntry\" (\"trailId\", \"type\", \"performedAt\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CareEntry_trailId_type_performedAt_idx_8e8ce8af\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "CareEntry_trailId_type_performedAt_idx_8e8ce8af"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"CareEntry_trailId_type_performedAt_idx_8e8ce8af\""
+        }
+      },
+      {
+        "description": "verify index \"CareEntry_trailId_type_performedAt_idx_8e8ce8af\" on \"CareEntry\" covers (trailId, type, performedAt)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('CareEntry') WHERE name = 'CareEntry_trailId_type_performedAt_idx_8e8ce8af' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('CareEntry_trailId_type_performedAt_idx_8e8ce8af') WHERE \"key\" = 1)) = 3 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('CareEntry_trailId_type_performedAt_idx_8e8ce8af') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'trailId', 0), (1, 'type', 0), (2, 'performedAt', 0))) = 3"
+      }
+    ]
+  },
+  {
+    "id": "index.CareNeed.CareNeed_categoryId_idx_15c304f2",
+    "label": "Create index CareNeed_categoryId_idx_15c304f2 on CareNeed",
+    "summary": "Creates index CareNeed_categoryId_idx_15c304f2 on CareNeed",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "CareNeed_categoryId_idx_15c304f2",
+        "table": "CareNeed"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CareNeed_categoryId_idx_15c304f2\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "CareNeed_categoryId_idx_15c304f2"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CareNeed_categoryId_idx_15c304f2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CareNeed_categoryId_idx_15c304f2\"",
+        "sql": "CREATE INDEX \"CareNeed_categoryId_idx_15c304f2\" ON \"CareNeed\" (\"categoryId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CareNeed_categoryId_idx_15c304f2\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "CareNeed_categoryId_idx_15c304f2"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"CareNeed_categoryId_idx_15c304f2\""
+        }
+      },
+      {
+        "description": "verify index \"CareNeed_categoryId_idx_15c304f2\" on \"CareNeed\" covers (categoryId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('CareNeed') WHERE name = 'CareNeed_categoryId_idx_15c304f2' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('CareNeed_categoryId_idx_15c304f2') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('CareNeed_categoryId_idx_15c304f2') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'categoryId', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.CareNeed.CareNeed_trailId_idx_6a33cbcf",
+    "label": "Create index CareNeed_trailId_idx_6a33cbcf on CareNeed",
+    "summary": "Creates index CareNeed_trailId_idx_6a33cbcf on CareNeed",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "CareNeed_trailId_idx_6a33cbcf",
+        "table": "CareNeed"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CareNeed_trailId_idx_6a33cbcf\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "CareNeed_trailId_idx_6a33cbcf"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CareNeed_trailId_idx_6a33cbcf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CareNeed_trailId_idx_6a33cbcf\"",
+        "sql": "CREATE INDEX \"CareNeed_trailId_idx_6a33cbcf\" ON \"CareNeed\" (\"trailId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CareNeed_trailId_idx_6a33cbcf\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "CareNeed_trailId_idx_6a33cbcf"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"CareNeed_trailId_idx_6a33cbcf\""
+        }
+      },
+      {
+        "description": "verify index \"CareNeed_trailId_idx_6a33cbcf\" on \"CareNeed\" covers (trailId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('CareNeed') WHERE name = 'CareNeed_trailId_idx_6a33cbcf' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('CareNeed_trailId_idx_6a33cbcf') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('CareNeed_trailId_idx_6a33cbcf') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'trailId', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.CareNeed.CareNeed_trailId_isDone_idx_2674e0d4",
+    "label": "Create index CareNeed_trailId_isDone_idx_2674e0d4 on CareNeed",
+    "summary": "Creates index CareNeed_trailId_isDone_idx_2674e0d4 on CareNeed",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "CareNeed_trailId_isDone_idx_2674e0d4",
+        "table": "CareNeed"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CareNeed_trailId_isDone_idx_2674e0d4\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "CareNeed_trailId_isDone_idx_2674e0d4"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CareNeed_trailId_isDone_idx_2674e0d4\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CareNeed_trailId_isDone_idx_2674e0d4\"",
+        "sql": "CREATE INDEX \"CareNeed_trailId_isDone_idx_2674e0d4\" ON \"CareNeed\" (\"trailId\", \"isDone\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CareNeed_trailId_isDone_idx_2674e0d4\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "CareNeed_trailId_isDone_idx_2674e0d4"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"CareNeed_trailId_isDone_idx_2674e0d4\""
+        }
+      },
+      {
+        "description": "verify index \"CareNeed_trailId_isDone_idx_2674e0d4\" on \"CareNeed\" covers (trailId, isDone)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('CareNeed') WHERE name = 'CareNeed_trailId_isDone_idx_2674e0d4' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('CareNeed_trailId_isDone_idx_2674e0d4') WHERE \"key\" = 1)) = 2 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('CareNeed_trailId_isDone_idx_2674e0d4') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'trailId', 0), (1, 'isDone', 0))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "index.Session.Session_accessPasswordId_idx_5f0e906f",
+    "label": "Create index Session_accessPasswordId_idx_5f0e906f on Session",
+    "summary": "Creates index Session_accessPasswordId_idx_5f0e906f on Session",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "Session_accessPasswordId_idx_5f0e906f",
+        "table": "Session"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Session_accessPasswordId_idx_5f0e906f\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "Session_accessPasswordId_idx_5f0e906f"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Session_accessPasswordId_idx_5f0e906f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Session_accessPasswordId_idx_5f0e906f\"",
+        "sql": "CREATE INDEX \"Session_accessPasswordId_idx_5f0e906f\" ON \"Session\" (\"accessPasswordId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Session_accessPasswordId_idx_5f0e906f\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "Session_accessPasswordId_idx_5f0e906f"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Session_accessPasswordId_idx_5f0e906f\""
+        }
+      },
+      {
+        "description": "verify index \"Session_accessPasswordId_idx_5f0e906f\" on \"Session\" covers (accessPasswordId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('Session') WHERE name = 'Session_accessPasswordId_idx_5f0e906f' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('Session_accessPasswordId_idx_5f0e906f') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('Session_accessPasswordId_idx_5f0e906f') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'accessPasswordId', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.SweepPause.SweepPause_startedAt_idx_cac56236",
+    "label": "Create index SweepPause_startedAt_idx_cac56236 on SweepPause",
+    "summary": "Creates index SweepPause_startedAt_idx_cac56236 on SweepPause",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "SweepPause_startedAt_idx_cac56236",
+        "table": "SweepPause"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SweepPause_startedAt_idx_cac56236\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "SweepPause_startedAt_idx_cac56236"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SweepPause_startedAt_idx_cac56236\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SweepPause_startedAt_idx_cac56236\"",
+        "sql": "CREATE INDEX \"SweepPause_startedAt_idx_cac56236\" ON \"SweepPause\" (\"startedAt\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SweepPause_startedAt_idx_cac56236\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "SweepPause_startedAt_idx_cac56236"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"SweepPause_startedAt_idx_cac56236\""
+        }
+      },
+      {
+        "description": "verify index \"SweepPause_startedAt_idx_cac56236\" on \"SweepPause\" covers (startedAt)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('SweepPause') WHERE name = 'SweepPause_startedAt_idx_cac56236' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('SweepPause_startedAt_idx_cac56236') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('SweepPause_startedAt_idx_cac56236') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'startedAt', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.Trail.Trail_trailAreaId_idx_95d4c115",
+    "label": "Create index Trail_trailAreaId_idx_95d4c115 on Trail",
+    "summary": "Creates index Trail_trailAreaId_idx_95d4c115 on Trail",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "Trail_trailAreaId_idx_95d4c115",
+        "table": "Trail"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Trail_trailAreaId_idx_95d4c115\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "Trail_trailAreaId_idx_95d4c115"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Trail_trailAreaId_idx_95d4c115\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Trail_trailAreaId_idx_95d4c115\"",
+        "sql": "CREATE INDEX \"Trail_trailAreaId_idx_95d4c115\" ON \"Trail\" (\"trailAreaId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Trail_trailAreaId_idx_95d4c115\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "Trail_trailAreaId_idx_95d4c115"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Trail_trailAreaId_idx_95d4c115\""
+        }
+      },
+      {
+        "description": "verify index \"Trail_trailAreaId_idx_95d4c115\" on \"Trail\" covers (trailAreaId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('Trail') WHERE name = 'Trail_trailAreaId_idx_95d4c115' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('Trail_trailAreaId_idx_95d4c115') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('Trail_trailAreaId_idx_95d4c115') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'trailAreaId', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.TrailAlias.TrailAlias_trailId_idx_6a33cbcf",
+    "label": "Create index TrailAlias_trailId_idx_6a33cbcf on TrailAlias",
+    "summary": "Creates index TrailAlias_trailId_idx_6a33cbcf on TrailAlias",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "TrailAlias_trailId_idx_6a33cbcf",
+        "table": "TrailAlias"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TrailAlias_trailId_idx_6a33cbcf\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "TrailAlias_trailId_idx_6a33cbcf"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"TrailAlias_trailId_idx_6a33cbcf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TrailAlias_trailId_idx_6a33cbcf\"",
+        "sql": "CREATE INDEX \"TrailAlias_trailId_idx_6a33cbcf\" ON \"TrailAlias\" (\"trailId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TrailAlias_trailId_idx_6a33cbcf\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "TrailAlias_trailId_idx_6a33cbcf"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"TrailAlias_trailId_idx_6a33cbcf\""
+        }
+      },
+      {
+        "description": "verify index \"TrailAlias_trailId_idx_6a33cbcf\" on \"TrailAlias\" covers (trailId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('TrailAlias') WHERE name = 'TrailAlias_trailId_idx_6a33cbcf' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('TrailAlias_trailId_idx_6a33cbcf') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('TrailAlias_trailId_idx_6a33cbcf') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'trailId', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.TrailReport.TrailReport_trailId_createdAt_idx_2e242611",
+    "label": "Create index TrailReport_trailId_createdAt_idx_2e242611 on TrailReport",
+    "summary": "Creates index TrailReport_trailId_createdAt_idx_2e242611 on TrailReport",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "TrailReport_trailId_createdAt_idx_2e242611",
+        "table": "TrailReport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TrailReport_trailId_createdAt_idx_2e242611\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "TrailReport_trailId_createdAt_idx_2e242611"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"TrailReport_trailId_createdAt_idx_2e242611\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TrailReport_trailId_createdAt_idx_2e242611\"",
+        "sql": "CREATE INDEX \"TrailReport_trailId_createdAt_idx_2e242611\" ON \"TrailReport\" (\"trailId\", \"createdAt\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TrailReport_trailId_createdAt_idx_2e242611\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "TrailReport_trailId_createdAt_idx_2e242611"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"TrailReport_trailId_createdAt_idx_2e242611\""
+        }
+      },
+      {
+        "description": "verify index \"TrailReport_trailId_createdAt_idx_2e242611\" on \"TrailReport\" covers (trailId, createdAt)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('TrailReport') WHERE name = 'TrailReport_trailId_createdAt_idx_2e242611' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('TrailReport_trailId_createdAt_idx_2e242611') WHERE \"key\" = 1)) = 2 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('TrailReport_trailId_createdAt_idx_2e242611') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'trailId', 0), (1, 'createdAt', 0))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "index.TrailReport.TrailReport_trailId_idx_6a33cbcf",
+    "label": "Create index TrailReport_trailId_idx_6a33cbcf on TrailReport",
+    "summary": "Creates index TrailReport_trailId_idx_6a33cbcf on TrailReport",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "TrailReport_trailId_idx_6a33cbcf",
+        "table": "TrailReport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TrailReport_trailId_idx_6a33cbcf\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "TrailReport_trailId_idx_6a33cbcf"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"TrailReport_trailId_idx_6a33cbcf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TrailReport_trailId_idx_6a33cbcf\"",
+        "sql": "CREATE INDEX \"TrailReport_trailId_idx_6a33cbcf\" ON \"TrailReport\" (\"trailId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TrailReport_trailId_idx_6a33cbcf\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "TrailReport_trailId_idx_6a33cbcf"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"TrailReport_trailId_idx_6a33cbcf\""
+        }
+      },
+      {
+        "description": "verify index \"TrailReport_trailId_idx_6a33cbcf\" on \"TrailReport\" covers (trailId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('TrailReport') WHERE name = 'TrailReport_trailId_idx_6a33cbcf' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('TrailReport_trailId_idx_6a33cbcf') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('TrailReport_trailId_idx_6a33cbcf') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'trailId', 0))) = 1"
+      }
+    ]
+  }
+]

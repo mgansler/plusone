@@ -23,7 +23,9 @@ describe('AuthController', () => {
     verifyState: vi.fn(),
     loginWithGoogle: vi.fn(),
   }
-  const prisma = { user: { findUnique: vi.fn() } }
+  const userQuery = { select: vi.fn(), first: vi.fn() }
+  userQuery.select.mockReturnValue(userQuery)
+  const prisma = { orm: { User: { where: vi.fn().mockReturnValue(userQuery) } } }
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -190,7 +192,7 @@ describe('AuthController', () => {
     })
 
     it('is unauthenticated when the user of a valid token no longer exists', async () => {
-      prisma.user.findUnique.mockResolvedValue(null)
+      userQuery.first.mockResolvedValue(null)
 
       const res = await request(app.getHttpServer())
         .get('/auth/status')
@@ -202,12 +204,13 @@ describe('AuthController', () => {
 
     it('returns the user', async () => {
       const user = { id: 'user-1', name: 'Test', email: 'test@example.com', avatarUrl: null }
-      prisma.user.findUnique.mockResolvedValue(user)
+      userQuery.first.mockResolvedValue(user)
 
       const res = await request(app.getHttpServer()).get('/auth/status').set('Authorization', bearer()).expect(200)
 
       expect(res.body).toEqual({ authenticated: true, user })
-      expect(prisma.user.findUnique).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 'user-1' } }))
+      expect(prisma.orm.User.where).toHaveBeenCalledWith({ id: 'user-1' })
+      expect(userQuery.select).toHaveBeenCalledWith('id', 'name', 'email', 'avatarUrl')
     })
   })
 })

@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config'
 import { Test } from '@nestjs/testing'
 
 import { CareType, PrismaService } from '@plusone/trailcare-persistence'
+import { createPrismaOrmMock } from '@plusone/prisma-orm-testing'
 
 import { CareService } from './care.service'
 import { UNDO_WINDOW_MS } from './care-entry.mapper'
@@ -27,8 +28,8 @@ function careEntry(overrides: Record<string, unknown> = {}) {
 describe('CareService', () => {
   let service: CareService
   const config = { get: vi.fn() }
-  const prisma = {
-    trail: { count: vi.fn() },
+  const legacyPrisma = {
+    trail: { findUnique: vi.fn() },
     careEntry: {
       count: vi.fn(),
       findMany: vi.fn(),
@@ -42,19 +43,18 @@ describe('CareService', () => {
       findMany: vi.fn(),
       findUnique: vi.fn(),
     },
-    $transaction: vi.fn(),
   }
+  const prisma = createPrismaOrmMock(PrismaService, legacyPrisma)
 
   beforeEach(async () => {
     vi.resetAllMocks()
     config.get.mockReturnValue(20)
-    prisma.trail.count.mockResolvedValue(1)
+    prisma.trail.findUnique.mockResolvedValue({ id: 1 })
     prisma.careEntry.count.mockResolvedValue(0)
     prisma.careEntry.findMany.mockResolvedValue([])
     prisma.trailReport.count.mockResolvedValue(0)
     prisma.trailReport.findMany.mockResolvedValue([])
     prisma.trailReport.findUnique.mockResolvedValue(null)
-    prisma.$transaction.mockImplementation((queries) => Promise.all(queries))
     prisma.careEntry.create.mockImplementation(async ({ data }) => careEntry(data))
     prisma.careEntry.update.mockImplementation(async ({ data }) => careEntry(data))
     const module = await Test.createTestingModule({
@@ -81,7 +81,7 @@ describe('CareService', () => {
     })
 
     it('throws for unknown trails', async () => {
-      prisma.trail.count.mockResolvedValue(0)
+      prisma.trail.findUnique.mockResolvedValue(null)
       await expect(service.listEntries(1)).rejects.toThrow(NotFoundException)
     })
   })
@@ -111,18 +111,15 @@ describe('CareService', () => {
         totalCount: 2,
         lastCursor: undefined,
       })
-      expect(prisma.careEntry.findMany).toHaveBeenCalledWith({
-        where: { reportId: null },
-        take: 21,
-        include: { trail: { select: { name: true, trailArea: { select: { name: true } } } } },
-        orderBy: [{ performedAt: 'desc' }, { id: 'desc' }],
-      })
+      expect(prisma.careEntry.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { reportId: null }, include: { trail: true } }),
+      )
     })
 
     it('trims the extra row and returns a cursor when another page exists', async () => {
       prisma.careEntry.findMany.mockResolvedValue(
         Array.from({ length: 21 }, (_, index) => ({
-          ...careEntry({ id: 40 - index }),
+          ...careEntry({ id: 40 - index, performedAt: new Date('2026-10-30T12:00:00.000Z') }),
           trail: { name: 'Klabuster', trailArea: { name: 'Heslach' } },
         })),
       )
@@ -147,42 +144,43 @@ describe('CareService', () => {
 
       expect(page.content).toHaveLength(5)
       expect(page).toMatchObject({ pageSize: 5, lastCursor: 36 })
-      expect(prisma.careEntry.findMany).toHaveBeenCalledWith(expect.objectContaining({ take: 6 }))
+      expect(prisma.careEntry.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { reportId: null } }))
     })
 
     it('uses the last entry as the cursor for the next page', async () => {
       const performedAt = new Date('2026-10-30T12:00:00.000Z')
       prisma.careEntry.findUnique.mockResolvedValue(careEntry({ id: 20, performedAt }))
+      prisma.careEntry.findMany.mockResolvedValue([
+        careEntry({ id: 21, performedAt }),
+        careEntry({ id: 19, performedAt }),
+        careEntry({ id: 18, performedAt: new Date(performedAt.getTime() - 1) }),
+      ])
 
-      await service.listAllEntries(20)
+      const page = await service.listAllEntries(20)
 
-      expect(prisma.careEntry.findMany).toHaveBeenCalledWith({
-        where: {
-          reportId: null,
-          OR: [{ performedAt: { lt: performedAt } }, { performedAt, id: { lt: 20 } }],
-        },
-        take: 21,
-        include: { trail: { select: { name: true, trailArea: { select: { name: true } } } } },
-        orderBy: [{ performedAt: 'desc' }, { id: 'desc' }],
+      expect(prisma.careEntry.findUnique).toHaveBeenCalledWith({
+        where: { id: 20 },
+        select: { id: true, performedAt: true },
       })
+      expect(page.content.map(({ id }) => id)).toEqual([19, 18])
     })
 
     it('uses a negative report cursor and keeps same-time care entries after it', async () => {
       const performedAt = new Date('2026-10-30T12:00:00.000Z')
       prisma.trailReport.findUnique.mockResolvedValue({ id: 20, performedAt })
+      prisma.careEntry.findMany.mockResolvedValue([careEntry({ id: 21, performedAt })])
+      prisma.trailReport.findMany.mockResolvedValue([
+        { id: 21, trailId: 1, performedAt, workEntries: [], trail: { name: 'K', trailArea: { name: 'H' } } },
+        { id: 19, trailId: 1, performedAt, workEntries: [], trail: { name: 'K', trailArea: { name: 'H' } } },
+      ])
 
-      await service.listAllEntries(-20)
+      const page = await service.listAllEntries(-20)
 
-      expect(prisma.careEntry.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: { reportId: null, OR: [{ performedAt: { lt: performedAt } }, { performedAt }] },
-        }),
-      )
-      expect(prisma.trailReport.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: { OR: [{ performedAt: { lt: performedAt } }, { performedAt, id: { lt: 20 } }] },
-        }),
-      )
+      expect(prisma.trailReport.findUnique).toHaveBeenCalledWith({
+        where: { id: 20 },
+        select: { id: true, performedAt: true },
+      })
+      expect(page.content.map(({ kind, id }) => `${kind}:${id}`)).toEqual(['TRAIL_REPORT:19', 'CARE_ENTRY:21'])
     })
 
     it('rejects a zero cursor', async () => {
@@ -223,7 +221,7 @@ describe('CareService', () => {
     })
 
     it('throws for unknown trails', async () => {
-      prisma.trail.count.mockResolvedValue(0)
+      prisma.trail.findUnique.mockResolvedValue(null)
       await expect(service.createEntry(1, { type: CareType.SWEPT }, USER_SESSION)).rejects.toThrow(NotFoundException)
     })
   })

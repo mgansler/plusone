@@ -1,21 +1,17 @@
-datasource db {
-  provider = "sqlite"
-}
-
-generator client {
-  provider   = "prisma-client"
-  output     = "src/lib/client"
-  engineType = "client"
+// use prisma-8
+capabilities {
+  +sqlite3_38
+  +sqliteDriver
 }
 
 model Meter {
-  id           String         @id @default(uuid())
+  id           String         @id @onCreate(uuid())
   label        String
   energyType   EnergyType
   unit         String
   archivedAt   DateTime?
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
+  createdAt    DateTime       @onCreate(now())
+  updatedAt    DateTime       @onCreate(now()) @onUpdate(now())
   version      Int            @default(1)
   lastChangeId String?
   readings     MeterReading[]
@@ -24,13 +20,13 @@ model Meter {
 }
 
 model MeterReading {
-  id           String   @id @default(uuid())
+  id           String   @id @onCreate(uuid())
   meterId      String
   readingDate  String
   readingValue Float
   note         String?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt    DateTime @onCreate(now())
+  updatedAt    DateTime @onCreate(now()) @onUpdate(now())
   version      Int      @default(1)
   lastChangeId String?
   meter        Meter    @relation(fields: [meterId], references: [id], onDelete: Cascade)
@@ -41,13 +37,13 @@ model MeterReading {
 }
 
 model GasBillingPeriod {
-  id             String   @id @default(uuid())
+  id             String   @id @onCreate(uuid())
   periodStart    String
   periodEnd      String
   consumptionKwh Float
   note           String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt      DateTime @onCreate(now())
+  updatedAt      DateTime @onCreate(now()) @onUpdate(now())
   version        Int      @default(1)
   lastChangeId   String?
 
@@ -59,8 +55,8 @@ model EnergyAuthState {
   id               String   @id
   userHandle       String
   recoveryCodeHash String
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  createdAt        DateTime @onCreate(now())
+  updatedAt        DateTime @onCreate(now()) @onUpdate(now())
 
   @@map("energy_auth_state")
 }
@@ -72,7 +68,7 @@ model EnergyPasskey {
   transports   String?
   deviceType   String
   backedUp     Boolean   @default(false)
-  createdAt    DateTime  @default(now())
+  createdAt    DateTime  @onCreate(now())
   lastUsedAt   DateTime?
 
   @@map("energy_passkeys")
@@ -80,7 +76,7 @@ model EnergyPasskey {
 
 model EnergySession {
   tokenHash String   @id
-  createdAt DateTime @default(now())
+  createdAt DateTime @onCreate(now())
   expiresAt DateTime
 
   @@index([expiresAt])

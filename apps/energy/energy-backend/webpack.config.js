@@ -10,7 +10,7 @@ const configValues = {
     target: 'node',
     tsConfig: join(__dirname, 'tsconfig.app.json'),
     outputHashing: 'none',
-    runtimeDependencies: ['@prisma/client', 'prisma'],
+    runtimeDependencies: ['@prisma/orm-sqlite', 'prisma'],
     assets: [
       {
         input: 'dist/apps/energy/energy-web',
@@ -41,6 +41,22 @@ const configValues = {
         input: 'libs/energy/energy-persistence/',
         glob: 'migrations',
         output: 'migrations',
+      },
+      {
+        input: 'libs/energy/energy-persistence/src/lib/contract',
+        glob: '**/*',
+        output: 'src/lib/contract',
+      },
+      {
+        input: 'tools/prisma',
+        glob: '*.ts',
+        ignore: ['**/*.test.ts'],
+        output: 'tools/prisma',
+      },
+      {
+        input: 'tools/prisma',
+        glob: 'package.json',
+        output: 'tools/prisma',
       },
       {
         input: 'dist/apps/energy/energy-web',

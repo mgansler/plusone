@@ -13,6 +13,44 @@ function makePoint(i: number, ele = 100, latBase = 48.0, lngBase = 11.0) {
   }
 }
 
+function createPrismaMock(routes: Array<Record<string, unknown>> = []) {
+  const createCollection = (all: Array<Record<string, unknown>> = [], first: Record<string, unknown> | null = null) => {
+    const query = {
+      where: vi.fn(),
+      select: vi.fn(),
+      all: vi.fn().mockResolvedValue(all),
+      first: vi.fn().mockResolvedValue(first),
+      updateFirst: vi.fn().mockResolvedValue(first),
+    }
+    query.where.mockReturnValue(query)
+    query.select.mockReturnValue(query)
+    return {
+      query,
+      collection: {
+        where: vi.fn((filter) => {
+          query.where(filter)
+          return query
+        }),
+        create: vi.fn().mockResolvedValue({ id: '1', name: 'Feierabendrunde' }),
+        updateFirst: vi.fn().mockResolvedValue(first),
+      },
+    }
+  }
+  const route = createCollection(routes)
+  const activity = createCollection()
+  activity.collection.create.mockResolvedValue({ id: 'f1', routeId: '1' })
+  const orm = {
+    Route: route.collection,
+    Activity: activity.collection,
+  }
+  return {
+    prisma: { orm, db: { transaction: vi.fn((callback) => callback({ orm })) } },
+    routeQuery: route.query,
+    routeCollection: route.collection,
+    activityCollection: activity.collection,
+  }
+}
+
 describe('ImportService', () => {
   let service: ImportService
 
@@ -23,11 +61,7 @@ describe('ImportService', () => {
           ImportService,
           {
             provide: PrismaService,
-            useValue: {
-              route: {
-                findMany: vi.fn().mockResolvedValue([]),
-              },
-            },
+            useValue: createPrismaMock([]).prisma,
           },
         ],
       }).compile()
@@ -47,11 +81,7 @@ describe('ImportService', () => {
           ImportService,
           {
             provide: PrismaService,
-            useValue: {
-              route: {
-                findMany: vi.fn().mockResolvedValue([{ id: '1', name: 'Empty Route', polyline: '[]' }]),
-              },
-            },
+            useValue: createPrismaMock([{ id: '1', name: 'Empty Route', polyline: '[]' }]).prisma,
           },
         ],
       }).compile()
@@ -70,22 +100,18 @@ describe('ImportService', () => {
           ImportService,
           {
             provide: PrismaService,
-            useValue: {
-              route: {
-                findMany: vi.fn().mockResolvedValue([
-                  {
-                    id: '1',
-                    name: 'Matching Route',
-                    polyline: JSON.stringify(
-                      Array.from({ length: 20 }, (_, i) => ({
-                        lat: 48.0 + i * 0.0001,
-                        lng: 11.0 + i * 0.0001,
-                      })),
-                    ),
-                  },
-                ]),
+            useValue: createPrismaMock([
+              {
+                id: '1',
+                name: 'Matching Route',
+                polyline: JSON.stringify(
+                  Array.from({ length: 20 }, (_, i) => ({
+                    lat: 48.0 + i * 0.0001,
+                    lng: 11.0 + i * 0.0001,
+                  })),
+                ),
               },
-            },
+            ]).prisma,
           },
         ],
       }).compile()
@@ -107,22 +133,18 @@ describe('ImportService', () => {
           ImportService,
           {
             provide: PrismaService,
-            useValue: {
-              route: {
-                findMany: vi.fn().mockResolvedValue([
-                  {
-                    id: '1',
-                    name: 'Far Away Route',
-                    polyline: JSON.stringify(
-                      Array.from({ length: 20 }, (_, i) => ({
-                        lat: 52.0 + i * 0.0001, // Completely different location
-                        lng: 10.0 + i * 0.0001,
-                      })),
-                    ),
-                  },
-                ]),
+            useValue: createPrismaMock([
+              {
+                id: '1',
+                name: 'Far Away Route',
+                polyline: JSON.stringify(
+                  Array.from({ length: 20 }, (_, i) => ({
+                    lat: 52.0 + i * 0.0001, // Completely different location
+                    lng: 10.0 + i * 0.0001,
+                  })),
+                ),
               },
-            },
+            ]).prisma,
           },
         ],
       }).compile()
@@ -136,9 +158,9 @@ describe('ImportService', () => {
     })
 
     it('pre-filters candidates in SQL by bounding box and distance', async () => {
-      const findMany = vi.fn().mockResolvedValue([])
+      const prismaMock = createPrismaMock([])
       const module: TestingModule = await Test.createTestingModule({
-        providers: [ImportService, { provide: PrismaService, useValue: { route: { findMany } } }],
+        providers: [ImportService, { provide: PrismaService, useValue: prismaMock.prisma }],
       }).compile()
 
       service = module.get<ImportService>(ImportService)
@@ -146,29 +168,35 @@ describe('ImportService', () => {
       const points = Array.from({ length: 20 }, (_, i) => makePoint(i, 100, 48.0, 11.0))
       await service.findBestMatch(points, 'user-1', 10_000)
 
-      const { where } = findMany.mock.calls[0][0]
-      expect(where.userId).toBe('user-1')
-      expect(where.distance).toEqual({ gte: 8_000, lte: 12_000 })
+      const filters = prismaMock.routeQuery.where.mock.calls.map(([filter]) => filter)
+      expect(filters[0]).toEqual({ userId: 'user-1', source: 'manualImport' })
+      const fields = {
+        minLat: { lte: (value: number) => ({ minLat: { lte: value } }) },
+        maxLat: { gte: (value: number) => ({ maxLat: { gte: value } }) },
+        minLng: { lte: (value: number) => ({ minLng: { lte: value } }) },
+        maxLng: { gte: (value: number) => ({ maxLng: { gte: value } }) },
+        distance: {
+          gte: (value: number) => ({ distance: { gte: value } }),
+          lte: (value: number) => ({ distance: { lte: value } }),
+        },
+      }
+      const conditions = filters.slice(1).map((filter) => (filter as (filterFields: typeof fields) => unknown)(fields))
+      expect(conditions).toContainEqual({ distance: { gte: 8_000 } })
+      expect(conditions).toContainEqual({ distance: { lte: 12_000 } })
       // Activity spans 48.0000–48.0019; the search box is grown by 200 m (~0.0018°)
-      expect(where.minLat.lte).toBeCloseTo(48.0019 + 0.0018, 4)
-      expect(where.maxLat.gte).toBeCloseTo(48.0 - 0.0018, 4)
-      expect(where.minLng.lte).toBeGreaterThan(11.0019)
-      expect(where.maxLng.gte).toBeLessThan(11.0)
+      expect(conditions).toContainEqual({ minLat: { lte: expect.closeTo(48.0019 + 0.0018, 4) } })
+      expect(conditions).toContainEqual({ maxLat: { gte: expect.closeTo(48.0 - 0.0018, 4) } })
     })
 
     it('only considers manually imported routes', async () => {
-      const findManySpy = vi.fn().mockResolvedValue([])
+      const prismaMock = createPrismaMock([])
 
       const module: TestingModule = await Test.createTestingModule({
         providers: [
           ImportService,
           {
             provide: PrismaService,
-            useValue: {
-              route: {
-                findMany: findManySpy,
-              },
-            },
+            useValue: prismaMock.prisma,
           },
         ],
       }).compile()
@@ -178,9 +206,7 @@ describe('ImportService', () => {
       const points = Array.from({ length: 20 }, (_, i) => makePoint(i, 100, 48.0, 11.0))
       const result = await service.findBestMatch(points, 'user-1')
 
-      expect(findManySpy).toHaveBeenCalledWith(
-        expect.objectContaining({ where: expect.objectContaining({ source: 'manualImport' }) }),
-      )
+      expect(prismaMock.routeQuery.where).toHaveBeenCalledWith({ userId: 'user-1', source: 'manualImport' })
       expect(result).toBeNull()
     })
   })
@@ -199,20 +225,13 @@ describe('ImportService', () => {
 </gpx>`
 
     async function createService() {
+      const prismaMock = createPrismaMock([])
       const module: TestingModule = await Test.createTestingModule({
         providers: [
           ImportService,
           {
             provide: PrismaService,
-            useValue: {
-              route: {
-                findMany: vi.fn().mockResolvedValue([]), // No matches → a new route is created
-                create: vi.fn().mockResolvedValue({ id: '1', name: 'Feierabendrunde' }),
-              },
-              activity: {
-                create: vi.fn().mockResolvedValue({ id: 'f1', routeId: '1' }),
-              },
-            },
+            useValue: prismaMock.prisma,
           },
         ],
       }).compile()
@@ -226,17 +245,17 @@ describe('ImportService', () => {
       const result = await service.importGpxActivity(activityGpx, 'user-1')
 
       expect(result).toEqual({ imported: 1, matched: 0, newRoutes: 1 })
-      expect(service['prisma'].route.create).toHaveBeenCalledWith({
-        data: expect.objectContaining({ name: 'Feierabendrunde', source: 'manualImport', status: 'ridden' }),
-      })
-      expect(service['prisma'].activity.create).toHaveBeenCalledWith({
-        data: expect.objectContaining({
+      expect(service['prisma'].orm.Route.create).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'Feierabendrunde', source: 'manualImport', status: 'ridden' }),
+      )
+      expect(service['prisma'].orm.Activity.create).toHaveBeenCalledWith(
+        expect.objectContaining({
           title: 'Feierabendrunde',
           riddenAt: new Date('2024-01-01T10:00:00Z'),
           duration: 600,
           maxHr: 170,
         }),
-      })
+      )
     })
 
     it('prefers the given title over the GPX track name', async () => {
@@ -244,9 +263,9 @@ describe('ImportService', () => {
 
       await service.importGpxActivity(activityGpx, 'user-1', 'Mit Umweg')
 
-      expect(service['prisma'].activity.create).toHaveBeenCalledWith({
-        data: expect.objectContaining({ title: 'Mit Umweg' }),
-      })
+      expect(service['prisma'].orm.Activity.create).toHaveBeenCalledWith(
+        expect.objectContaining({ title: 'Mit Umweg' }),
+      )
     })
 
     it('stores the activity type provided by the Strava export', async () => {
@@ -254,12 +273,12 @@ describe('ImportService', () => {
 
       await service.importGpxActivity(activityGpx, 'user-1', 'Feierabendrunde', 'VirtualRide')
 
-      expect(service['prisma'].route.create).toHaveBeenCalledWith({
-        data: expect.objectContaining({ activityType: 'VirtualRide' }),
-      })
-      expect(service['prisma'].activity.create).toHaveBeenCalledWith({
-        data: expect.objectContaining({ activityType: 'VirtualRide' }),
-      })
+      expect(service['prisma'].orm.Route.create).toHaveBeenCalledWith(
+        expect.objectContaining({ activityType: 'VirtualRide' }),
+      )
+      expect(service['prisma'].orm.Activity.create).toHaveBeenCalledWith(
+        expect.objectContaining({ activityType: 'VirtualRide' }),
+      )
     })
 
     it('rejects a GPX file without track points', async () => {

@@ -15,6 +15,7 @@ type RecommendationSignal = {
   confidence: number
   rationale: string
   eventGroupId: string | null
+  recommendation?: unknown
   analysis: {
     event: string | null
     summary: string | null
@@ -24,9 +25,17 @@ type RecommendationSignal = {
       url: string
       publishedAt: Date | null
       feedSourceId: string
-      feedSource: { name: string; feedUrl: string }
+      feedSource: { name: string; feedUrl: string } | null
     }
   }
+}
+
+function hasRecommendationSignal(value: unknown): value is RecommendationSignal {
+  if (typeof value !== 'object' || value === null || !('analysis' in value)) {
+    return false
+  }
+  const analysis = value.analysis
+  return typeof analysis === 'object' && analysis !== null && 'article' in analysis && analysis.article !== null
 }
 
 @Injectable()
@@ -43,51 +52,55 @@ export class RecommendationsService {
 
   async findAll() {
     const [recommendations, watchlist] = await Promise.all([
-      this.prisma.recommendation.findMany({
-        include: {
-          signal: {
-            include: {
-              analysis: {
-                include: {
-                  article: {
-                    include: { feedSource: { select: { name: true, feedUrl: true } } },
-                  },
-                },
-              },
-            },
-          },
-          eventGroup: {
-            include: {
-              signals: {
-                include: {
-                  analysis: {
-                    include: {
-                      article: {
-                        include: { feedSource: { select: { name: true, feedUrl: true } } },
-                      },
-                    },
-                  },
-                },
-              },
-            },
-          },
-          paperTrade: true,
-        },
-        orderBy: { createdAt: 'desc' },
-        take: 200,
-      }),
-      this.prisma.watchlistItem.findMany({ select: { symbol: true, companyName: true } }),
+      this.prisma.orm.Recommendation.include('signal', (signal) =>
+        signal.include('analysis', (analysis) =>
+          analysis.include('article', (article) =>
+            article.include('feedSource', (source) => source.select('name', 'feedUrl')),
+          ),
+        ),
+      )
+        .include('eventGroup', (group) =>
+          group.include('signals', (signals) =>
+            signals.include('analysis', (analysis) =>
+              analysis.include('article', (article) =>
+                article.include('feedSource', (source) => source.select('name', 'feedUrl')),
+              ),
+            ),
+          ),
+        )
+        .include('paperTrade')
+        .orderBy((recommendation) => recommendation.createdAt.desc())
+        .limit(200)
+        .all(),
+      this.prisma.orm.WatchlistItem.select('symbol', 'companyName').all(),
     ])
     const companyNames = new Map(watchlist.map(({ symbol, companyName }) => [symbol, companyName]))
 
-    return recommendations.map(({ signal, eventGroup, paperTrade, ...recommendation }) => {
-      const sourceArticles = (eventGroup?.signals ?? [signal]).map(({ analysis, sentiment, confidence }) => ({
-        title: analysis.article.title,
-        url: analysis.article.url,
-        sourceName: analysis.article.feedSource.name,
-        sentiment,
-        confidence,
-      }))
+    return recommendations.flatMap(({ signal, eventGroup, paperTrade, ...recommendation }) => {
+      if (!hasRecommendationSignal(signal)) {
+        return []
+      }
+      const eventSignals = eventGroup?.signals ?? [signal]
+      const sourceArticles = eventSignals.flatMap((eventSignal) => {
+        const analysis = eventSignal?.analysis
+        const article = analysis?.article
+        if (!eventSignal || !analysis || !article) {
+          return []
+        }
+        return [
+          {
+            title: article.title,
+            url: article.url,
+            sourceName: article.feedSource?.name ?? '',
+            sentiment: eventSignal.sentiment,
+            confidence: eventSignal.confidence,
+          },
+        ]
+      })
+      const sourceKeys = eventSignals.flatMap((eventSignal) => {
+        const article = eventSignal?.analysis?.article
+        return article ? [this.publisherKey(article.feedSource?.feedUrl ?? article.url)] : []
+      })
 
       return {
         ...recommendation,
@@ -97,11 +110,7 @@ export class RecommendationsService {
         articleTitle: signal.analysis.article.title,
         articleUrl: signal.analysis.article.url,
         event: eventGroup?.event ?? signal.analysis.event,
-        sourceCount: new Set(
-          (eventGroup?.signals ?? [signal]).map(({ analysis }) =>
-            this.publisherKey(analysis.article.feedSource.feedUrl),
-          ),
-        ).size,
+        sourceCount: new Set(sourceKeys).size,
         sources: sourceArticles,
         paperTrade: paperTrade
           ? {
@@ -116,79 +125,84 @@ export class RecommendationsService {
   }
 
   async findOpenEventGroups() {
-    const groups = await this.prisma.eventGroup.findMany({
-      where: { status: { in: ['PENDING', 'CONFLICTED'] } },
-      include: {
-        signals: {
-          include: {
-            analysis: {
-              include: {
-                article: { include: { feedSource: { select: { name: true, feedUrl: true } } } },
-              },
-            },
-          },
-        },
-      },
-      orderBy: { createdAt: 'desc' },
-      take: 100,
-    })
+    const groups = await this.prisma.orm.EventGroup.where((group) => group.status.in(['PENDING', 'CONFLICTED']))
+      .include('signals', (signals) =>
+        signals.include('analysis', (analysis) =>
+          analysis.include('article', (article) =>
+            article.include('feedSource', (source) => source.select('name', 'feedUrl')),
+          ),
+        ),
+      )
+      .orderBy((group) => group.createdAt.desc())
+      .limit(100)
+      .all()
 
-    return groups.map((group) => ({
-      id: group.id,
-      symbol: group.symbol,
-      event: group.event,
-      status: group.status,
-      expiresAt: group.expiresAt,
-      sourceCount: new Set(group.signals.map(({ analysis }) => this.publisherKey(analysis.article.feedSource.feedUrl)))
-        .size,
-      sources: group.signals.map(({ analysis, sentiment, confidence }) => ({
-        title: analysis.article.title,
-        url: analysis.article.url,
-        sourceName: analysis.article.feedSource.name,
-        sentiment,
-        confidence,
-      })),
-    }))
+    return groups.map((group) => {
+      const signals = group.signals.flatMap((signal) => {
+        const analysis = signal?.analysis
+        const article = analysis?.article
+        return signal && analysis && article ? [{ signal, article }] : []
+      })
+      return {
+        id: group.id,
+        symbol: group.symbol,
+        event: group.event,
+        status: group.status,
+        expiresAt: group.expiresAt,
+        sourceCount: new Set(
+          signals.map(({ article }) => this.publisherKey(article.feedSource?.feedUrl ?? article.url)),
+        ).size,
+        sources: signals.map(({ signal, article }) => ({
+          title: article.title,
+          url: article.url,
+          sourceName: article.feedSource?.name ?? '',
+          sentiment: signal.sentiment,
+          confidence: signal.confidence,
+        })),
+      }
+    })
   }
 
   async createFromAnalysis(analysisId: string) {
-    const analysis = await this.prisma.analysis.findUnique({
-      where: { id: analysisId },
-      include: {
-        signals: {
-          include: {
-            analysis: {
-              include: { article: { include: { feedSource: true } } },
-            },
-          },
-        },
-      },
-    })
+    const analysis = await this.prisma.orm.Analysis.where({ id: analysisId })
+      .include('signals', (signals) =>
+        signals.include('analysis', (signalAnalysis) =>
+          signalAnalysis.include('article', (article) => article.include('feedSource')),
+        ),
+      )
+      .first()
     if (!analysis || analysis.status !== 'COMPLETED') {
       return { eligible: 0 }
     }
 
     const policy = await this.getRecommendationPolicy()
-    const eligible = await this.createRecommendations(analysis.signals, policy.enabledSymbols, policy.minimumConfidence)
+    const eligible = await this.createRecommendations(
+      analysis.signals.filter(hasRecommendationSignal),
+      policy.enabledSymbols,
+      policy.minimumConfidence,
+    )
 
     return { eligible }
   }
 
   async recheckHistoricalSignals() {
-    const analyses = await this.prisma.analysis.findMany({
-      where: {
-        status: 'COMPLETED',
-        signals: { some: { recommendation: { is: null }, eventGroupId: null } },
-      },
-      orderBy: [{ completedAt: 'asc' }, { id: 'asc' }],
-      select: {
-        id: true,
-        signals: {
-          where: { recommendation: { is: null }, eventGroupId: null },
-          include: { analysis: { include: { article: { include: { feedSource: true } } } } },
-        },
-      },
-    })
+    const completedAnalyses = await this.prisma.orm.Analysis.where({ status: 'COMPLETED' })
+      .include('signals', (signals) =>
+        signals
+          .include('recommendation')
+          .include('analysis', (analysis) => analysis.include('article', (article) => article.include('feedSource'))),
+      )
+      .orderBy((analysis) => analysis.completedAt.asc())
+      .orderBy((analysis) => analysis.id.asc())
+      .all()
+    const analyses = completedAnalyses
+      .map(({ id, signals }) => ({
+        id,
+        signals: signals
+          .filter(hasRecommendationSignal)
+          .filter(({ recommendation, eventGroupId }) => !recommendation && eventGroupId === null),
+      }))
+      .filter(({ signals }) => signals.length > 0)
     if (analyses.length === 0) {
       return { analysesChecked: 0, signalsChecked: 0, eligibleSignals: 0, failedAnalyses: 0 }
     }
@@ -219,7 +233,7 @@ export class RecommendationsService {
 
   private async getRecommendationPolicy() {
     const [watchlist, minimumConfidence] = await Promise.all([
-      this.prisma.watchlistItem.findMany({ where: { enabled: true }, select: { symbol: true } }),
+      this.prisma.orm.WatchlistItem.where({ enabled: true }).select('symbol').all(),
       Promise.resolve(this.config.get<number>('MIN_RECOMMENDATION_CONFIDENCE', 0.75)),
     ])
 
@@ -229,14 +243,14 @@ export class RecommendationsService {
     }
   }
 
-  private async createRecommendations(
-    signals: Array<RecommendationSignal>,
-    enabledSymbols: Set<string>,
-    minimumConfidence: number,
-  ) {
+  private async createRecommendations(signals: Array<unknown>, enabledSymbols: Set<string>, minimumConfidence: number) {
     let eligible = 0
 
-    for (const signal of signals) {
+    for (const candidate of signals) {
+      if (!hasRecommendationSignal(candidate)) {
+        continue
+      }
+      const signal = candidate
       if (signal.eventGroupId || !this.isEligible(signal, enabledSymbols, minimumConfidence)) {
         continue
       }
@@ -261,26 +275,18 @@ export class RecommendationsService {
   private async assignSignalToEventGroup(signal: RecommendationSignal) {
     const now = new Date()
     const lookbackDays = this.config.get<number>('EVENT_MATCH_LOOKBACK_DAYS', 7)
-    const candidates = await this.prisma.eventGroup.findMany({
-      where: {
-        symbol: signal.symbol,
-        createdAt: { gte: new Date(now.getTime() - lookbackDays * 24 * 60 * 60 * 1_000) },
-      },
-      include: {
-        signals: {
-          take: 1,
-          include: {
-            analysis: {
-              include: {
-                article: { select: { title: true, publishedAt: true } },
-              },
-            },
-          },
-        },
-      },
-      orderBy: { createdAt: 'desc' },
-      take: 20,
-    })
+    const candidates = await this.prisma.orm.EventGroup.where({ symbol: signal.symbol })
+      .where((group) => group.createdAt.gte(new Date(now.getTime() - lookbackDays * 24 * 60 * 60 * 1_000)))
+      .include('signals', (signals) =>
+        signals
+          .limit(1)
+          .include('analysis', (analysis) =>
+            analysis.include('article', (article) => article.select('title', 'publishedAt')),
+          ),
+      )
+      .orderBy((group) => group.createdAt.desc())
+      .limit(20)
+      .all()
 
     let groupId: string | null = null
     let groupStatus: 'PENDING' | 'CONFIRMED' | 'EXPIRED' | 'CONFLICTED' = 'PENDING'
@@ -294,8 +300,13 @@ export class RecommendationsService {
         candidates: candidates.map((candidate) => ({
           id: candidate.id,
           event: candidate.event,
-          sourceTitle: candidate.signals[0]?.analysis.article.title ?? candidate.event,
-          publishedAt: candidate.signals[0]?.analysis.article.publishedAt?.toISOString() ?? null,
+          sourceTitle:
+            candidate.signals.find((candidateSignal) => candidateSignal?.analysis?.article)?.analysis?.article?.title ??
+            candidate.event,
+          publishedAt:
+            candidate.signals
+              .find((candidateSignal) => candidateSignal?.analysis?.article)
+              ?.analysis?.article?.publishedAt?.toISOString() ?? null,
         })),
       })
       const minimumMatchConfidence = this.config.get<number>('EVENT_MATCH_CONFIDENCE', 0.85)
@@ -313,35 +324,36 @@ export class RecommendationsService {
 
     if (!groupId) {
       const corroborationHours = this.config.get<number>('EVENT_CORROBORATION_HOURS', 24)
-      const createdGroup = await this.prisma.eventGroup.create({
-        data: {
-          symbol: signal.symbol,
-          event: signal.analysis.event ?? signal.analysis.summary ?? signal.analysis.article.title,
-          expiresAt: new Date(now.getTime() + corroborationHours * 60 * 60 * 1_000),
-        },
+      const createdGroup = await this.prisma.orm.EventGroup.create({
+        symbol: signal.symbol,
+        event: signal.analysis.event ?? signal.analysis.summary ?? signal.analysis.article.title,
+        expiresAt: new Date(now.getTime() + corroborationHours * 60 * 60 * 1_000),
       })
       groupId = createdGroup.id
       groupStatus = createdGroup.status
     }
 
-    await this.prisma.analysisSignal.update({ where: { id: signal.id }, data: { eventGroupId: groupId } })
-    const groupSignals = await this.prisma.analysisSignal.findMany({
-      where: { eventGroupId: groupId },
-      include: { analysis: { include: { article: { select: { feedSource: { select: { feedUrl: true } } } } } } },
-    })
+    await this.prisma.orm.AnalysisSignal.where({ id: signal.id }).updateFirst({ eventGroupId: groupId })
+    const groupSignals = await this.prisma.orm.AnalysisSignal.where({ eventGroupId: groupId })
+      .include('analysis', (analysis) =>
+        analysis.include('article', (article) => article.include('feedSource', (source) => source.select('feedUrl'))),
+      )
+      .all()
     const directions = new Set(groupSignals.map(({ sentiment }) => sentiment))
 
     if (directions.size > 1) {
-      await this.prisma.eventGroup.update({ where: { id: groupId }, data: { status: 'CONFLICTED' } })
+      await this.prisma.orm.EventGroup.where({ id: groupId }).updateFirst({ status: 'CONFLICTED' })
       this.logger.warn(`Conflicting reports for ${signal.symbol} event ${groupId}; automatic trading is blocked.`)
       return { id: groupId, status: 'CONFLICTED' as const }
     }
 
     const publisherCount = new Set(
-      groupSignals.map(({ analysis }) => this.publisherKey(analysis.article.feedSource.feedUrl)),
+      groupSignals.flatMap(({ analysis }) =>
+        analysis?.article ? [this.publisherKey(analysis.article.feedSource?.feedUrl ?? analysis.article.url)] : [],
+      ),
     ).size
     if (groupStatus !== 'CONFLICTED' && publisherCount >= 2 && groupStatus !== 'CONFIRMED') {
-      await this.prisma.eventGroup.update({ where: { id: groupId }, data: { status: 'CONFIRMED' } })
+      await this.prisma.orm.EventGroup.where({ id: groupId }).updateFirst({ status: 'CONFIRMED' })
       groupStatus = 'CONFIRMED'
       this.logger.log(`Event ${groupId} for ${signal.symbol} confirmed by ${publisherCount} independent sources.`)
     }
@@ -350,18 +362,23 @@ export class RecommendationsService {
   }
 
   private async createEventRecommendation(eventGroupId: string) {
-    const group = await this.prisma.eventGroup.findUnique({
-      where: { id: eventGroupId },
-      include: { signals: { include: { analysis: { include: { article: true } } } } },
-    })
+    const group = await this.prisma.orm.EventGroup.where({ id: eventGroupId })
+      .include('signals', (signals) => signals.include('analysis', (analysis) => analysis.include('article')))
+      .first()
     if (!group || group.status === 'PENDING' || group.status === 'CONFLICTED' || group.signals.length === 0) {
       return false
     }
 
     const policy = await this.getRecommendationPolicy()
-    const eligibleSignals = group.signals.filter((signal) =>
-      this.isEligible(signal, policy.enabledSymbols, policy.minimumConfidence),
-    )
+    const eligibleSignals: Array<RecommendationSignal> = []
+    for (const candidate of group.signals) {
+      if (!hasRecommendationSignal(candidate)) {
+        continue
+      }
+      if (this.isEligible(candidate, policy.enabledSymbols, policy.minimumConfidence)) {
+        eligibleSignals.push(candidate)
+      }
+    }
     if (eligibleSignals.length === 0) {
       return false
     }
@@ -374,10 +391,10 @@ export class RecommendationsService {
     }
 
     const action = signal.sentiment === 'BULLISH' ? 'BUY' : 'SELL'
-    const recommendation = await this.prisma.recommendation.upsert({
-      where: { eventGroupId },
+    const recommendation = await this.prisma.orm.Recommendation.upsert({
       create: { eventGroupId, signalId: signal.id, action, reason: signal.rationale },
       update: {},
+      conflictOn: ['eventGroupId'],
     })
     try {
       await this.paperTrading.executeRecommendation({
@@ -392,29 +409,27 @@ export class RecommendationsService {
   }
 
   private async processMatureEventGroups() {
-    const matureGroups = await this.prisma.eventGroup.findMany({
-      where: { status: 'PENDING', expiresAt: { lte: new Date() } },
-      include: { signals: true },
-      orderBy: { expiresAt: 'asc' },
-      take: 100,
-    })
+    const matureGroups = await this.prisma.orm.EventGroup.where({ status: 'PENDING' })
+      .where((group) => group.expiresAt.lte(new Date()))
+      .include('signals', (signals) => signals.select('sentiment'))
+      .orderBy((group) => group.expiresAt.asc())
+      .limit(100)
+      .all()
     let released = 0
 
     for (const group of matureGroups) {
       const directions = new Set(group.signals.map(({ sentiment }) => sentiment))
       if (directions.size > 1) {
-        await this.prisma.eventGroup.updateMany({
-          where: { id: group.id, status: 'PENDING' },
-          data: { status: 'CONFLICTED' },
+        await this.prisma.orm.EventGroup.where({ id: group.id, status: 'PENDING' }).updateFirst({
+          status: 'CONFLICTED',
         })
         continue
       }
 
-      const update = await this.prisma.eventGroup.updateMany({
-        where: { id: group.id, status: 'PENDING' },
-        data: { status: 'EXPIRED' },
+      const update = await this.prisma.orm.EventGroup.where({ id: group.id, status: 'PENDING' }).updateFirst({
+        status: 'EXPIRED',
       })
-      if (update.count > 0) {
+      if (update) {
         released++
         this.logger.log(`Event ${group.id} expired without corroboration; processing the single-source signal.`)
         await this.createEventRecommendation(group.id)
@@ -425,12 +440,11 @@ export class RecommendationsService {
   }
 
   private async processReadyEventGroups() {
-    const groups = await this.prisma.eventGroup.findMany({
-      where: { status: { in: ['CONFIRMED', 'EXPIRED'] } },
-      include: { recommendation: { select: { id: true } } },
-      orderBy: { createdAt: 'asc' },
-      take: 100,
-    })
+    const groups = await this.prisma.orm.EventGroup.where((group) => group.status.in(['CONFIRMED', 'EXPIRED']))
+      .include('recommendation', (recommendation) => recommendation.select('id'))
+      .orderBy((group) => group.createdAt.asc())
+      .limit(100)
+      .all()
 
     for (const group of groups) {
       if (!group.recommendation) {
@@ -443,18 +457,18 @@ export class RecommendationsService {
     await this.processReadyEventGroups()
     const releasedEvents = await this.processMatureEventGroups()
     const quoteRefresh = await this.paperTrading.refreshPositionQuotes()
-    const pending = await this.prisma.recommendation.findMany({
-      where: { paperTrade: null },
-      include: { signal: true, eventGroup: { select: { status: true } } },
-      orderBy: { createdAt: 'asc' },
-      take: 100,
-    })
+    const allRecommendations = await this.prisma.orm.Recommendation.include('signal')
+      .include('eventGroup', (group) => group.select('status'))
+      .include('paperTrade')
+      .orderBy((recommendation) => recommendation.createdAt.asc())
+      .all()
+    const pending = allRecommendations.filter(({ paperTrade }) => !paperTrade).slice(0, 100)
     if (pending.length === 0) {
       return { checked: 0, executed: 0, releasedEvents, quotesUpdated: quoteRefresh.updated }
     }
 
     const [watchlist, minimumConfidence] = await Promise.all([
-      this.prisma.watchlistItem.findMany({ where: { enabled: true }, select: { symbol: true } }),
+      this.prisma.orm.WatchlistItem.where({ enabled: true }).select('symbol').all(),
       Promise.resolve(this.config.get<number>('MIN_RECOMMENDATION_CONFIDENCE', 0.75)),
     ])
     const enabledSymbols = new Set(watchlist.map(({ symbol }) => symbol.toUpperCase()))

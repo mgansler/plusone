@@ -30,18 +30,16 @@ export class DeviceService implements OnModuleInit {
   ) {}
 
   async onModuleInit() {
-    const knownDevices = await this.prismaService.device.count()
-    this.logger.log(`Known devices: ${knownDevices}`)
+    const knownDevices = await this.prismaService.orm.Device.aggregate((aggregate) => ({ count: aggregate.count() }))
+    this.logger.log(`Known devices: ${knownDevices.count}`)
   }
 
   async getAllDevices(): Promise<Array<DeviceResponseDto>> {
-    return this.prismaService.device.findMany({ select: { macAddress: true, displayName: true } })
+    return this.prismaService.orm.Device.select('macAddress', 'displayName').all()
   }
 
   async getDevice(macAddress: string): Promise<DeviceDetailsResponseDto> {
-    const device = await this.prismaService.device.findUniqueOrThrow({
-      where: { macAddress },
-    })
+    const device = await this.prismaService.orm.Device.where({ macAddress }).firstOrThrow()
 
     const beforeDeviceCallTS = Date.now()
     const accessoryInfo = await this.elgatoService.getDeviceAccessoryInfo(device)
@@ -72,23 +70,14 @@ export class DeviceService implements OnModuleInit {
   }
 
   async setDisplayName(macAddress: string, { displayName }: DeviceDisplayNameRequestDto) {
-    const device = await this.prismaService.device.findUniqueOrThrow({
-      where: { macAddress },
-    })
+    const device = await this.prismaService.orm.Device.where({ macAddress }).firstOrThrow()
 
     await this.elgatoService.setDisplayName(device, displayName)
-    await this.prismaService.device.update({
-      where: { macAddress },
-      data: {
-        displayName,
-      },
-    })
+    await this.prismaService.orm.Device.where({ macAddress }).updateFirst({ displayName })
   }
 
   async toggle(macAddress: string) {
-    const device = await this.prismaService.device.findUniqueOrThrow({
-      where: { macAddress },
-    })
+    const device = await this.prismaService.orm.Device.where({ macAddress }).firstOrThrow()
 
     const currentState = await this.elgatoService.getDeviceState(device)
 
@@ -99,9 +88,7 @@ export class DeviceService implements OnModuleInit {
   }
 
   async setPowerState(macAddress: string, state: DeviceState) {
-    const device = await this.prismaService.device.findUniqueOrThrow({
-      where: { macAddress },
-    })
+    const device = await this.prismaService.orm.Device.where({ macAddress }).firstOrThrow()
 
     await this.elgatoService.setDevicePowerState(device, state.on ? DevicePowerState.on : DevicePowerState.off)
   }
@@ -138,7 +125,7 @@ export class DeviceService implements OnModuleInit {
       ],
     }) as ElgatoSceneRequestDto
 
-    const d = await this.prismaService.device.findUniqueOrThrow({ where: { macAddress } })
+    const d = await this.prismaService.orm.Device.where({ macAddress }).firstOrThrow()
     await this.elgatoService.setLightStripScene(d, scene)
     setTimeout(() => {
       this.elgatoService.setLightStripColor(d, color)
@@ -147,7 +134,7 @@ export class DeviceService implements OnModuleInit {
 
   @Cron(CronExpression.EVERY_10_MINUTES, { name: 'check-devices' })
   private async checkKnownDevices() {
-    const devices = await this.prismaService.device.findMany()
+    const devices = await this.prismaService.orm.Device.all()
     for (const device of devices) {
       const lastSeenMinutes = Math.floor(
         (Date.now() - (device.lastSeen ?? new Date(2000, 0, 1)).valueOf()) / 60 / 1_000,
@@ -157,11 +144,8 @@ export class DeviceService implements OnModuleInit {
         if (lastSeenMinutes > 11) {
           await this.elgatoService.getDeviceAccessoryInfo(device)
 
-          await this.prismaService.device.update({
-            where: { macAddress: device.macAddress },
-            data: {
-              lastSeen: new Date(),
-            },
+          await this.prismaService.orm.Device.where({ macAddress: device.macAddress }).updateFirst({
+            lastSeen: new Date(),
           })
         }
         // eslint-disable-next-line @typescript-eslint/no-unused-vars

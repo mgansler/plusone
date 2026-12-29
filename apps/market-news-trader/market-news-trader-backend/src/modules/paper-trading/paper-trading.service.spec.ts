@@ -1,7 +1,6 @@
 import type { ConfigService } from '@nestjs/config'
 
-import type { PrismaService } from '@plusone/market-news-trader-persistence'
-
+import { createPrismaMock } from '../../test/prisma-mock'
 import type { MarketDataService } from '../market-data/market-data.service'
 
 import { PaperTradingService } from './paper-trading.service'
@@ -48,7 +47,7 @@ describe('PaperTradingService', () => {
         update: vi.fn().mockResolvedValue({}),
       },
     }
-    const prisma = {
+    const legacyPrisma = {
       paperTrade: {
         findUnique: vi.fn().mockResolvedValue(options.storedTrade ?? null),
         findMany: vi.fn().mockResolvedValue(options.trades ?? []),
@@ -62,11 +61,12 @@ describe('PaperTradingService', () => {
       },
       marketQuote: { findMany: vi.fn().mockResolvedValue(options.quotes ?? []) },
       paperPortfolioSnapshot: {
-        create: vi.fn().mockResolvedValue({}),
+        create: vi.fn().mockResolvedValue({ id: 'snapshot-1' }),
         findMany: vi.fn().mockResolvedValue(options.snapshots ?? []),
       },
-      $transaction: vi.fn((callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx)),
-    } as unknown as PrismaService
+      paperPositionSnapshot: { createMany: vi.fn() },
+    }
+    const prisma = createPrismaMock(legacyPrisma, { transactionDelegates: tx })
     const marketData = {
       getQuote: vi.fn().mockResolvedValue({ symbol: 'AAPL', price: 100, currency: 'USD', observedAt: new Date() }),
     } as unknown as MarketDataService
@@ -80,7 +80,7 @@ describe('PaperTradingService', () => {
       }),
     } as unknown as ConfigService
 
-    return { service: new PaperTradingService(prisma, marketData, config), prisma, marketData, tx }
+    return { service: new PaperTradingService(prisma, marketData, config), prisma: legacyPrisma, marketData, tx }
   }
 
   it('uses the configured cash percentage for idempotent BUY trades', async () => {
@@ -90,11 +90,16 @@ describe('PaperTradingService', () => {
 
     expect(marketData.getQuote).toHaveBeenCalledWith('AAPL')
     expect(tx.paperPosition.create).toHaveBeenCalledWith({
-      data: { portfolioId: 'paper', symbol: 'AAPL', quantity: 10, averagePrice: 100 },
+      data: { portfolioId: 'paper', symbol: 'AAPL', quantity: '10', averagePrice: '100' },
     })
-    expect(tx.paperPortfolio.update).toHaveBeenCalledWith({ where: { id: 'paper' }, data: { cash: 9_000 } })
+    expect(tx.paperPortfolio.update).toHaveBeenCalledWith({ where: { id: 'paper' }, data: { cash: '9000' } })
     expect(tx.paperTrade.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({ recommendationId: 'recommendation-1', side: 'BUY', quantity: 10, total: 1_000 }),
+      data: expect.objectContaining({
+        recommendationId: 'recommendation-1',
+        side: 'BUY',
+        quantity: '10',
+        total: '1000',
+      }),
     })
   })
 
@@ -108,11 +113,11 @@ describe('PaperTradingService', () => {
 
     expect(tx.paperPosition.update).toHaveBeenCalledWith({
       where: { id: 'position-1' },
-      data: { quantity: 20, averagePrice: 100 },
+      data: { quantity: '20', averagePrice: '100' },
     })
-    expect(tx.paperPortfolio.update).toHaveBeenCalledWith({ where: { id: 'paper' }, data: { cash: 7_800 } })
+    expect(tx.paperPortfolio.update).toHaveBeenCalledWith({ where: { id: 'paper' }, data: { cash: '7800' } })
     expect(tx.paperTrade.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({ recommendationId: 'recommendation-1', side: 'BUY', quantity: 2, total: 200 }),
+      data: expect.objectContaining({ recommendationId: 'recommendation-1', side: 'BUY', quantity: '2', total: '200' }),
     })
   })
 
@@ -141,11 +146,11 @@ describe('PaperTradingService', () => {
 
     expect(tx.paperPosition.update).toHaveBeenCalledWith({
       where: { id: 'position-1' },
-      data: { quantity: 0, averagePrice: 0 },
+      data: { quantity: '0', averagePrice: '0' },
     })
-    expect(tx.paperPortfolio.update).toHaveBeenCalledWith({ where: { id: 'paper' }, data: { cash: 2_500 } })
+    expect(tx.paperPortfolio.update).toHaveBeenCalledWith({ where: { id: 'paper' }, data: { cash: '2500' } })
     expect(tx.paperTrade.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({ side: 'SELL', quantity: 5, total: 500 }),
+      data: expect.objectContaining({ side: 'SELL', quantity: '5', total: '500' }),
     })
   })
 
@@ -264,14 +269,18 @@ describe('PaperTradingService', () => {
     await service.refreshPositionQuotes()
 
     expect(prisma.paperPortfolioSnapshot.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({
-        portfolioId: 'paper',
-        cash: 9_800,
-        totalValue: 10_000,
-        positions: {
-          create: [{ symbol: 'AAPL', quantity: 2, marketValue: 200, profitLoss: 40 }],
+      data: expect.objectContaining({ portfolioId: 'paper', cash: '9800', totalValue: '10000' }),
+    })
+    expect(prisma.paperPositionSnapshot.createMany).toHaveBeenCalledWith({
+      data: [
+        {
+          snapshotId: 'snapshot-1',
+          symbol: 'AAPL',
+          quantity: '2',
+          marketValue: '200',
+          profitLoss: '40',
         },
-      }),
+      ],
     })
   })
 

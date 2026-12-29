@@ -1,52 +1,54 @@
-import { Prisma } from '@plusone/gpx-toolbox-persistence'
+import { QueryActivityDto } from './dto/activity.dto'
 
-import { ActivitySortField, QueryActivityDto } from './dto/activity.dto'
+type ActivityWithRoute = {
+  riddenAt: Date
+  createdAt: Date
+  duration: number | null
+  avgHr: number | null
+  maxHr: number | null
+  route: { distance: number | null; elevationGain: number | null } | null
+}
 
-/** Sort fields that live on the parent route instead of the activity */
-const ROUTE_SORT_FIELDS: ReadonlyArray<ActivitySortField> = ['distance', 'elevationGain']
-
-/**
- * Translate the filter and sort options of `QueryActivityDto` into a Prisma `where` / `orderBy`.
- * Distance and elevation filters/sorting use the denormalized columns of the parent route.
- */
-export function buildActivityListQuery(
+/** Apply list filters and sorting to query results; route metrics live on the related route. */
+export function filterAndSortActivities<T extends ActivityWithRoute>(
+  activities: Array<T>,
   query: QueryActivityDto,
-  baseWhere: Prisma.ActivityWhereInput,
-): { where: Prisma.ActivityWhereInput; orderBy: Array<Prisma.ActivityOrderByWithRelationInput> } {
+): Array<T> {
   const { dateFrom, dateTo, minDistance, maxDistance, minElevation, maxElevation } = query
   const sortBy = query.sortBy ?? 'riddenAt'
-  const direction = query.order === 'ASC' ? Prisma.SortOrder.asc : Prisma.SortOrder.desc
 
-  const where: Prisma.ActivityWhereInput = { ...baseWhere }
-  if (dateFrom || dateTo) {
-    where.riddenAt = {
-      ...(dateFrom && { gte: new Date(dateFrom) }),
-      ...(dateTo && { lte: new Date(dateTo) }),
-    }
+  const filtered = activities.filter((activity) => {
+    if (dateFrom && activity.riddenAt < new Date(dateFrom)) return false
+    if (dateTo && activity.riddenAt > new Date(dateTo)) return false
+
+    const distance = activity.route?.distance
+    if (minDistance != null && (distance == null || distance < minDistance)) return false
+    if (maxDistance != null && (distance == null || distance > maxDistance)) return false
+
+    const elevation = activity.route?.elevationGain
+    if (minElevation != null && (elevation == null || elevation < minElevation)) return false
+    if (maxElevation != null && (elevation == null || elevation > maxElevation)) return false
+    return true
+  })
+
+  const value = (activity: T): number | Date | null => {
+    if (sortBy === 'distance') return activity.route?.distance ?? null
+    if (sortBy === 'elevationGain') return activity.route?.elevationGain ?? null
+    return activity[sortBy] as number | Date | null
   }
-
-  const route: Prisma.RouteWhereInput = {}
-  if (minDistance != null || maxDistance != null) {
-    route.distance = {
-      ...(minDistance != null && { gte: minDistance }),
-      ...(maxDistance != null && { lte: maxDistance }),
+  const direction = query.order === 'ASC' ? 1 : -1
+  return filtered.sort((a, b) => {
+    const left = value(a)
+    const right = value(b)
+    if (left == null || right == null) {
+      if (left == null && right != null) return 1
+      if (left != null && right == null) return -1
+    } else {
+      const leftValue = left instanceof Date ? left.getTime() : left
+      const rightValue = right instanceof Date ? right.getTime() : right
+      if (leftValue !== rightValue) return (leftValue - rightValue) * direction
     }
-  }
-  if (minElevation != null || maxElevation != null) {
-    route.elevationGain = {
-      ...(minElevation != null && { gte: minElevation }),
-      ...(maxElevation != null && { lte: maxElevation }),
-    }
-  }
-  if (Object.keys(route).length > 0) where.route = route
 
-  // Activities without a value always go last; ties are ordered by date
-  const primary: Prisma.ActivityOrderByWithRelationInput = ROUTE_SORT_FIELDS.includes(sortBy)
-    ? { route: { [sortBy]: { sort: direction, nulls: 'last' } } }
-    : sortBy === 'riddenAt' || sortBy === 'createdAt'
-      ? { [sortBy]: direction }
-      : { [sortBy]: { sort: direction, nulls: 'last' } }
-  const orderBy = sortBy === 'riddenAt' ? [primary] : [primary, { riddenAt: Prisma.SortOrder.desc }]
-
-  return { where, orderBy }
+    return sortBy === 'riddenAt' ? 0 : b.riddenAt.getTime() - a.riddenAt.getTime()
+  })
 }

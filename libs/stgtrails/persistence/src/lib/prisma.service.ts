@@ -1,30 +1,23 @@
 import type { OnModuleDestroy, OnModuleInit } from '@nestjs/common'
-import { Injectable, Logger } from '@nestjs/common'
+import { Injectable } from '@nestjs/common'
 
-import { PrismaClient } from './client/client'
-import { createAdapter } from './create-adapter'
+import { createDb } from './db'
 
 @Injectable()
-export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
-  private readonly logger = new Logger(PrismaService.name)
+export class PrismaService implements OnModuleInit, OnModuleDestroy {
+  readonly db: ReturnType<typeof createDb>
+  readonly orm: ReturnType<typeof createDb>['orm']
 
   constructor() {
-    super({
-      adapter: createAdapter(),
-      log: process.env['PRINT_PRISMA_QUERIES'] === 'y' ? ['query'] : [],
-    })
+    this.db = createDb(process.env['STGTRAILS_DATABASE_URL'] ?? '')
+    this.orm = this.db.orm
   }
 
   async onModuleInit() {
-    await this.$connect()
-    // https://github.com/prisma/prisma/issues/5026
-    // // @ts-expect-error false positive: we push 'query' into the options in the constructor
-    // this.$on('query', (e: Prisma.QueryEvent) => {
-    //   this.logger.debug(`${e.query} ${e.params}`)
-    // })
+    await this.db.connect()
   }
 
   async onModuleDestroy() {
-    await this.$disconnect()
+    await this.db.close()
   }
 }

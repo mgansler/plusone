@@ -1,6 +1,6 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common'
 
-import { ActivityType, Prisma, PrismaService } from '@plusone/gpx-toolbox-persistence'
+import { Activity, ActivityType, PrismaService, Route } from '@plusone/gpx-toolbox-persistence'
 import { analyzeGpx, parseGpx, TrackPoint } from '@plusone/gpx-toolbox-utils'
 
 import { CreateRouteDto, QueryRouteDto, UpdateRouteDto } from './dto/route.dto'
@@ -14,7 +14,12 @@ const NEARBY_POLYLINE_MAX_POINTS = 300
 /**
  * Internal route type with activities relation, used after querying.
  */
-type RouteWithActivities = Prisma.RouteGetPayload<{ include: { activities: true } }>
+type RouteWithActivities = Omit<Route, 'polyline' | 'stats' | 'ratingTags'> & {
+  activities: Array<Activity>
+  polyline: unknown
+  ratingTags: unknown
+  stats: unknown
+}
 
 /**
  * Formatted route output for API responses (without relation data).
@@ -100,10 +105,7 @@ export class RoutesService {
 
     // Lets an import be repeated without piling up copies of the same route
     if (dto.skipDuplicate) {
-      const existing = await this.prismaService.route.findFirst({
-        where: { userId, gpxContent },
-        select: { id: true, name: true },
-      })
+      const existing = await this.prismaService.orm.Route.where({ userId, gpxContent }).select('id', 'name').first()
       if (existing) {
         this.logger.log(`Skipped "${name}", the same GPX content exists as route ${existing.id}`)
         return {
@@ -118,19 +120,17 @@ export class RoutesService {
     }
 
     // Create route in DB
-    const route = await this.prismaService.route.create({
-      data: {
-        name,
-        description: dto.description,
-        source: dto.source ?? 'manualImport',
-        activityType: dto.activityType ?? extractGpxActivityType(gpxContent),
-        gpxContent,
-        polyline: { points: JSON.stringify(polyline) },
-        ...routeFilterColumns(polyline, stats),
-        stats,
-        ratingTags: [],
-        userId,
-      },
+    const route = await this.prismaService.orm.Route.create({
+      name,
+      description: dto.description,
+      source: dto.source ?? 'manualImport',
+      activityType: dto.activityType ?? extractGpxActivityType(gpxContent),
+      gpxContent,
+      polyline: { points: JSON.stringify(polyline) },
+      ...routeFilterColumns(polyline, stats),
+      stats,
+      ratingTags: [],
+      userId,
     })
 
     this.logger.log(`Imported route "${name}" with ${points.length} track points`)
@@ -149,10 +149,9 @@ export class RoutesService {
    * Get a route by ID with its activities relation.
    */
   async findById(id: string, userId: string): Promise<FormattedRoute> {
-    const route = await this.prismaService.route.findUnique({
-      where: { id, userId },
-      include: { activities: { orderBy: { riddenAt: 'desc' } } },
-    })
+    const route = await this.prismaService.orm.Route.where({ id, userId })
+      .include('activities', (activities) => activities.orderBy((activity) => activity.riddenAt.desc()))
+      .first()
 
     if (!route) {
       throw new NotFoundException(`Route with ID ${id} not found`)
@@ -165,16 +164,17 @@ export class RoutesService {
    * Update a route.
    */
   async update(id: string, dto: UpdateRouteDto, userId: string): Promise<FormattedRoute> {
-    const existing = await this.prismaService.route.findUnique({ where: { id, userId }, select: { id: true } })
+    const existing = await this.prismaService.orm.Route.where({ id, userId }).select('id').first()
     if (!existing) {
       throw new NotFoundException(`Route with ID ${id} not found`)
     }
 
-    const route = await this.prismaService.route.update({
-      where: { id, userId },
-      data: dto,
-      include: { activities: { orderBy: { riddenAt: 'desc' } } },
-    })
+    const route = await this.prismaService.orm.Route.where({ id, userId })
+      .include('activities', (activities) => activities.orderBy((activity) => activity.riddenAt.desc()))
+      .updateFirst(dto)
+    if (!route) {
+      throw new NotFoundException(`Route with ID ${id} not found`)
+    }
 
     return this.formatRoute(route)
   }
@@ -183,32 +183,27 @@ export class RoutesService {
    * Delete a route. Its activities are deleted with it (`onDelete: Cascade`).
    */
   async remove(id: string, userId: string): Promise<void> {
-    const existing = await this.prismaService.route.findUnique({ where: { id, userId }, select: { id: true } })
+    const existing = await this.prismaService.orm.Route.where({ id, userId }).select('id').first()
     if (!existing) {
       throw new NotFoundException(`Route with ID ${id} not found`)
     }
 
-    await this.prismaService.route.delete({
-      where: { id, userId },
-    })
+    await this.prismaService.orm.Route.where({ id, userId }).deleteFirst()
     this.logger.log(`Deleted route ${id}`)
   }
 
   /** Delete all routes owned by a user; related activities are removed by the database cascade. */
   async removeAll(userId: string): Promise<number> {
-    const { count } = await this.prismaService.route.deleteMany({ where: { userId } })
-    this.logger.log(`Deleted ${count} routes for user ${userId}`)
-    return count
+    const deleted = await this.prismaService.orm.Route.where({ userId }).deleteAll()
+    this.logger.log(`Deleted ${deleted.length} routes for user ${userId}`)
+    return deleted.length
   }
 
   /**
    * Export a route as GPX XML.
    */
   async exportGpx(id: string, userId: string): Promise<string> {
-    const route = await this.prismaService.route.findUnique({
-      where: { id, userId },
-      select: { gpxContent: true, name: true },
-    })
+    const route = await this.prismaService.orm.Route.where({ id, userId }).select('gpxContent', 'name').first()
 
     if (!route) {
       throw new NotFoundException(`Route with ID ${id} not found`)
@@ -246,17 +241,42 @@ export class RoutesService {
       limit = 50,
     } = query
 
-    // Build Prisma where clause
-    const where: Prisma.RouteWhereInput = { userId }
-    if (status) where.status = status
-    if (source) where.source = source
-
-    // Fetch routes – use Prisma orderBy when not doing nearby search
+    // Fetch owned routes and filter by optional enum fields in the database.
     const hasLocation = latitude != null && longitude != null && radiusKm != null
-    const routes = await this.prismaService.route.findMany({
-      where,
-      orderBy: hasLocation ? undefined : { [sortBy]: order === 'ASC' ? Prisma.SortOrder.asc : Prisma.SortOrder.desc },
-    })
+    let routeQuery = this.prismaService.orm.Route.where({ userId })
+    if (status) {
+      routeQuery = routeQuery.where({ status })
+    }
+    if (source) {
+      routeQuery = routeQuery.where({ source })
+    }
+    const routes = await routeQuery.all()
+
+    if (!hasLocation) {
+      routes.sort((a, b) => {
+        const aStats = this.parseJsonField(a.stats) as { distance?: number; elevationGain?: number }
+        const bStats = this.parseJsonField(b.stats) as { distance?: number; elevationGain?: number }
+        let comparison = 0
+        switch (sortBy) {
+          case 'name':
+            comparison = a.name.localeCompare(b.name)
+            break
+          case 'distance':
+            comparison = (aStats.distance ?? 0) - (bStats.distance ?? 0)
+            break
+          case 'elevationGain':
+            comparison = (aStats.elevationGain ?? 0) - (bStats.elevationGain ?? 0)
+            break
+          case 'updatedAt':
+            comparison = a.updatedAt.getTime() - b.updatedAt.getTime()
+            break
+          case 'createdAt':
+            comparison = a.createdAt.getTime() - b.createdAt.getTime()
+            break
+        }
+        return order === 'ASC' ? comparison : -comparison
+      })
+    }
 
     const results = routes
       .map((route) => {
@@ -314,30 +334,6 @@ export class RoutesService {
     // Sort: by distance for nearby search, otherwise client-side for JSON-based sort fields
     if (hasLocation) {
       results.sort((a, b) => a.distance - b.distance)
-    } else if (sortBy !== 'createdAt') {
-      // Prisma already sorted by createdAt; for other fields, sort in-memory
-      results.sort((a, b) => {
-        const aStats = this.parseJsonField(a.stats) as { distance?: number; elevationGain?: number }
-        const bStats = this.parseJsonField(b.stats) as { distance?: number; elevationGain?: number }
-        let cmp: number
-        switch (sortBy) {
-          case 'name':
-            cmp = a.name.localeCompare(b.name)
-            break
-          case 'distance':
-            cmp = (aStats.distance ?? 0) - (bStats.distance ?? 0)
-            break
-          case 'elevationGain':
-            cmp = (aStats.elevationGain ?? 0) - (bStats.elevationGain ?? 0)
-            break
-          case 'updatedAt':
-            cmp = a.createdAt.localeCompare(b.createdAt)
-            break
-          default:
-            cmp = 0
-        }
-        return order === 'ASC' ? cmp : -cmp
-      })
     }
 
     const total = results.length

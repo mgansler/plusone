@@ -1,0 +1,418 @@
+[
+  {
+    "id": "table.activities",
+    "label": "Create table activities",
+    "summary": "Creates table activities with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "activities"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"activities\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "activities"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"activities\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"activities\"",
+        "sql": "CREATE TABLE \"activities\" (\n  \"activityType\" TEXT,\n  \"avgHr\" INTEGER,\n  \"createdAt\" TEXT NOT NULL,\n  \"duration\" INTEGER,\n  \"id\" TEXT NOT NULL,\n  \"maxHr\" INTEGER,\n  \"notes\" TEXT,\n  \"riddenAt\" TEXT NOT NULL,\n  \"routeId\" TEXT NOT NULL,\n  \"stravaActivityId\" TEXT,\n  \"title\" TEXT,\n  \"updatedAt\" TEXT NOT NULL,\n  \"userId\" TEXT,\n  \"weather\" TEXT,\n  PRIMARY KEY (\"id\"),\n  UNIQUE (\"stravaActivityId\"),\n  FOREIGN KEY (\"routeId\") REFERENCES \"routes\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"activities\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "activities"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"activities\""
+        }
+      },
+      {
+        "description": "verify table \"activities\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('activities')) = 14 AND (SELECT COUNT(*) FROM pragma_table_info('activities') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('activityType', 'text', 0, 0), ('avgHr', 'integer', 0, 0), ('createdAt', 'text', 1, 0), ('duration', 'integer', 0, 0), ('id', 'text', 1, 1), ('maxHr', 'integer', 0, 0), ('notes', 'text', 0, 0), ('riddenAt', 'text', 1, 0), ('routeId', 'text', 1, 0), ('stravaActivityId', 'text', 0, 0), ('title', 'text', 0, 0), ('updatedAt', 'text', 1, 0), ('userId', 'text', 0, 0), ('weather', 'text', 0, 0))) = 14"
+      }
+    ]
+  },
+  {
+    "id": "table.identities",
+    "label": "Create table identities",
+    "summary": "Creates table identities with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "identities"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"identities\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "identities"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"identities\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"identities\"",
+        "sql": "CREATE TABLE \"identities\" (\n  \"createdAt\" TEXT NOT NULL,\n  \"email\" TEXT,\n  \"id\" TEXT NOT NULL,\n  \"provider\" TEXT NOT NULL,\n  \"subject\" TEXT NOT NULL,\n  \"userId\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  UNIQUE (\"provider\", \"subject\"),\n  FOREIGN KEY (\"userId\") REFERENCES \"users\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"identities\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "identities"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"identities\""
+        }
+      },
+      {
+        "description": "verify table \"identities\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('identities')) = 6 AND (SELECT COUNT(*) FROM pragma_table_info('identities') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('createdAt', 'text', 1, 0), ('email', 'text', 0, 0), ('id', 'text', 1, 1), ('provider', 'text', 1, 0), ('subject', 'text', 1, 0), ('userId', 'text', 1, 0))) = 6"
+      }
+    ]
+  },
+  {
+    "id": "table.routes",
+    "label": "Create table routes",
+    "summary": "Creates table routes with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "routes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"routes\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "routes"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"routes\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"routes\"",
+        "sql": "CREATE TABLE \"routes\" (\n  \"activityType\" TEXT,\n  \"createdAt\" TEXT NOT NULL,\n  \"description\" TEXT,\n  \"distance\" REAL,\n  \"elevationGain\" REAL,\n  \"gpxContent\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"maxLat\" REAL,\n  \"maxLng\" REAL,\n  \"minLat\" REAL,\n  \"minLng\" REAL,\n  \"name\" TEXT NOT NULL,\n  \"notes\" TEXT,\n  \"polyline\" TEXT NOT NULL,\n  \"ratingTags\" TEXT NOT NULL,\n  \"source\" TEXT NOT NULL,\n  \"stats\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL DEFAULT 'planned',\n  \"stravaActivityId\" TEXT,\n  \"stravaRouteId\" TEXT,\n  \"updatedAt\" TEXT NOT NULL,\n  \"userId\" TEXT,\n  PRIMARY KEY (\"id\"),\n  UNIQUE (\"stravaActivityId\"),\n  UNIQUE (\"stravaRouteId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"routes\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "routes"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"routes\""
+        }
+      },
+      {
+        "description": "verify table \"routes\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('routes')) = 22 AND (SELECT COUNT(*) FROM pragma_table_info('routes') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('activityType', 'text', 0, 0), ('createdAt', 'text', 1, 0), ('description', 'text', 0, 0), ('distance', 'real', 0, 0), ('elevationGain', 'real', 0, 0), ('gpxContent', 'text', 1, 0), ('id', 'text', 1, 1), ('maxLat', 'real', 0, 0), ('maxLng', 'real', 0, 0), ('minLat', 'real', 0, 0), ('minLng', 'real', 0, 0), ('name', 'text', 1, 0), ('notes', 'text', 0, 0), ('polyline', 'text', 1, 0), ('ratingTags', 'text', 1, 0), ('source', 'text', 1, 0), ('stats', 'text', 1, 0), ('status', 'text', 1, 0), ('stravaActivityId', 'text', 0, 0), ('stravaRouteId', 'text', 0, 0), ('updatedAt', 'text', 1, 0), ('userId', 'text', 0, 0))) = 22"
+      }
+    ]
+  },
+  {
+    "id": "table.strava_connections",
+    "label": "Create table strava_connections",
+    "summary": "Creates table strava_connections with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "strava_connections"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"strava_connections\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "strava_connections"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"strava_connections\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"strava_connections\"",
+        "sql": "CREATE TABLE \"strava_connections\" (\n  \"accessToken\" TEXT NOT NULL,\n  \"connectedAt\" TEXT NOT NULL,\n  \"refreshToken\" TEXT,\n  \"stravaId\" TEXT NOT NULL,\n  \"tokenExpiresAt\" TEXT,\n  \"userId\" TEXT NOT NULL,\n  PRIMARY KEY (\"userId\"),\n  UNIQUE (\"stravaId\"),\n  FOREIGN KEY (\"userId\") REFERENCES \"users\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"strava_connections\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "strava_connections"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"strava_connections\""
+        }
+      },
+      {
+        "description": "verify table \"strava_connections\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('strava_connections')) = 6 AND (SELECT COUNT(*) FROM pragma_table_info('strava_connections') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('accessToken', 'text', 1, 0), ('connectedAt', 'text', 1, 0), ('refreshToken', 'text', 0, 0), ('stravaId', 'text', 1, 0), ('tokenExpiresAt', 'text', 0, 0), ('userId', 'text', 1, 1))) = 6"
+      }
+    ]
+  },
+  {
+    "id": "table.users",
+    "label": "Create table users",
+    "summary": "Creates table users with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"users\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "users"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"users\"",
+        "sql": "CREATE TABLE \"users\" (\n  \"avatarUrl\" TEXT,\n  \"createdAt\" TEXT NOT NULL,\n  \"email\" TEXT,\n  \"id\" TEXT NOT NULL,\n  \"name\" TEXT,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"users\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "users"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"users\""
+        }
+      },
+      {
+        "description": "verify table \"users\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('users')) = 5 AND (SELECT COUNT(*) FROM pragma_table_info('users') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('avatarUrl', 'text', 0, 0), ('createdAt', 'text', 1, 0), ('email', 'text', 0, 0), ('id', 'text', 1, 1), ('name', 'text', 0, 0))) = 5"
+      }
+    ]
+  },
+  {
+    "id": "index.activities.activities_routeId_idx_91ae2fd6",
+    "label": "Create index activities_routeId_idx_91ae2fd6 on activities",
+    "summary": "Creates index activities_routeId_idx_91ae2fd6 on activities",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "activities_routeId_idx_91ae2fd6",
+        "table": "activities"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"activities_routeId_idx_91ae2fd6\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "activities_routeId_idx_91ae2fd6"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"activities_routeId_idx_91ae2fd6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"activities_routeId_idx_91ae2fd6\"",
+        "sql": "CREATE INDEX \"activities_routeId_idx_91ae2fd6\" ON \"activities\" (\"routeId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"activities_routeId_idx_91ae2fd6\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "activities_routeId_idx_91ae2fd6"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"activities_routeId_idx_91ae2fd6\""
+        }
+      },
+      {
+        "description": "verify index \"activities_routeId_idx_91ae2fd6\" on \"activities\" covers (routeId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('activities') WHERE name = 'activities_routeId_idx_91ae2fd6' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('activities_routeId_idx_91ae2fd6') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('activities_routeId_idx_91ae2fd6') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'routeId', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.identities.identities_userId_idx_a489d58a",
+    "label": "Create index identities_userId_idx_a489d58a on identities",
+    "summary": "Creates index identities_userId_idx_a489d58a on identities",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "identities_userId_idx_a489d58a",
+        "table": "identities"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"identities_userId_idx_a489d58a\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "identities_userId_idx_a489d58a"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"identities_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"identities_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"identities_userId_idx_a489d58a\" ON \"identities\" (\"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"identities_userId_idx_a489d58a\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "identities_userId_idx_a489d58a"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"identities_userId_idx_a489d58a\""
+        }
+      },
+      {
+        "description": "verify index \"identities_userId_idx_a489d58a\" on \"identities\" covers (userId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('identities') WHERE name = 'identities_userId_idx_a489d58a' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('identities_userId_idx_a489d58a') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('identities_userId_idx_a489d58a') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'userId', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.routes.routes_userId_minLat_maxLat_idx_84e01fdf",
+    "label": "Create index routes_userId_minLat_maxLat_idx_84e01fdf on routes",
+    "summary": "Creates index routes_userId_minLat_maxLat_idx_84e01fdf on routes",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "routes_userId_minLat_maxLat_idx_84e01fdf",
+        "table": "routes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"routes_userId_minLat_maxLat_idx_84e01fdf\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "routes_userId_minLat_maxLat_idx_84e01fdf"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"routes_userId_minLat_maxLat_idx_84e01fdf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"routes_userId_minLat_maxLat_idx_84e01fdf\"",
+        "sql": "CREATE INDEX \"routes_userId_minLat_maxLat_idx_84e01fdf\" ON \"routes\" (\"userId\", \"minLat\", \"maxLat\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"routes_userId_minLat_maxLat_idx_84e01fdf\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "routes_userId_minLat_maxLat_idx_84e01fdf"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"routes_userId_minLat_maxLat_idx_84e01fdf\""
+        }
+      },
+      {
+        "description": "verify index \"routes_userId_minLat_maxLat_idx_84e01fdf\" on \"routes\" covers (userId, minLat, maxLat)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('routes') WHERE name = 'routes_userId_minLat_maxLat_idx_84e01fdf' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('routes_userId_minLat_maxLat_idx_84e01fdf') WHERE \"key\" = 1)) = 3 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('routes_userId_minLat_maxLat_idx_84e01fdf') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'userId', 0), (1, 'minLat', 0), (2, 'maxLat', 0))) = 3"
+      }
+    ]
+  }
+]

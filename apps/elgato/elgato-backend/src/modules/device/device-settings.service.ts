@@ -11,17 +11,16 @@ export class DeviceSettingsService {
   constructor(private readonly prismaService: PrismaService) {}
 
   async getCurrentSettings(macAddress: Device['macAddress']) {
-    return this.prismaService.device.findUniqueOrThrow({
-      select: { sunrise: true, sunset: true },
-      where: { macAddress },
-    })
+    return this.prismaService.orm.Device.where({ macAddress }).select('sunrise', 'sunset').firstOrThrow()
   }
 
   async updateSettings(macAddress: Device['macAddress'], newSettings: DeviceSettingsRequestDto) {
-    return this.prismaService.device.update({
-      select: { sunrise: true, sunset: true },
-      where: { macAddress },
-      data: newSettings,
-    })
+    const updated = await this.prismaService.orm.Device.where({ macAddress })
+      .select('sunrise', 'sunset')
+      .updateFirst(newSettings)
+    if (!updated) {
+      throw new Error(`Device '${macAddress}' was not found`)
+    }
+    return updated
   }
 }

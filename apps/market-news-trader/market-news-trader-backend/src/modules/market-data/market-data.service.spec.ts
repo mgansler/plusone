@@ -1,6 +1,6 @@
 import type { ConfigService } from '@nestjs/config'
 
-import type { PrismaService } from '@plusone/market-news-trader-persistence'
+import { createPrismaMock } from '../../test/prisma-mock'
 
 import { MarketDataService } from './market-data.service'
 
@@ -8,13 +8,13 @@ describe('MarketDataService', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   function createService(apiKey?: string) {
-    const prisma = {
+    const prisma = createPrismaMock({
       marketQuote: {
         upsert: vi.fn().mockImplementation(({ create }) => ({ ...create })),
         findUnique: vi.fn().mockResolvedValue(null),
       },
       watchlistItem: { findMany: vi.fn().mockResolvedValue([]) },
-    } as unknown as PrismaService
+    })
     const config = {
       get: vi.fn((key: string) => (key === 'FINNHUB_API_KEY' ? apiKey : undefined)),
     } as unknown as ConfigService

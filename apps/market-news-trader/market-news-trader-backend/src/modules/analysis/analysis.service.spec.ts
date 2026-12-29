@@ -1,7 +1,6 @@
 import { Logger, NotFoundException } from '@nestjs/common'
 
-import type { PrismaService } from '@plusone/market-news-trader-persistence'
-
+import { createPrismaMock } from '../../test/prisma-mock'
 import type { RecommendationsService } from '../recommendations/recommendations.service'
 
 import type { AnalysisModel } from './analysis-result.schema'
@@ -23,7 +22,7 @@ describe('AnalysisService', () => {
   }
 
   function createService(overrides: { existing?: unknown; articleResult?: unknown; modelResult?: unknown } = {}) {
-    const prisma = {
+    const prisma = createPrismaMock({
       article: {
         findUnique: vi
           .fn()
@@ -35,7 +34,8 @@ describe('AnalysisService', () => {
         upsert: vi.fn().mockResolvedValue({ id: 'analysis-1' }),
         update: vi.fn().mockResolvedValue({ id: 'analysis-1', status: 'COMPLETED' }),
       },
-    } as unknown as PrismaService
+      analysisSignal: { createMany: vi.fn() },
+    })
     const model = {
       analyze: vi.fn().mockResolvedValue(overrides.modelResult ?? result),
       ping: vi.fn().mockResolvedValue({
@@ -80,8 +80,10 @@ describe('AnalysisService', () => {
         status: 'COMPLETED',
         event: result.event,
         summary: result.summary,
-        signals: { create: result.signals },
       }),
+    })
+    expect(prisma.analysisSignal.createMany).toHaveBeenCalledWith({
+      data: result.signals.map((signal) => ({ ...signal, analysisId: 'analysis-1' })),
     })
     expect(recommendations.createFromAnalysis).toHaveBeenCalledWith('analysis-1')
     expect(log.mock.calls.flat().join(' ')).toMatch(/Analysis completed for article article-1 in \d+ ms/)

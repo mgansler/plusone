@@ -80,10 +80,9 @@ export class AuthController {
   async authStatus(@Req() req: Request) {
     try {
       const payload = this.verifyBearer(req)
-      const user = await this.prisma.user.findUnique({
-        where: { id: payload.sub },
-        select: { id: true, name: true, email: true, avatarUrl: true },
-      })
+      const user = await this.prisma.orm.User.where({ id: payload.sub })
+        .select('id', 'name', 'email', 'avatarUrl')
+        .first()
 
       // A valid JWT of a deleted user is not a valid login
       return user ? { authenticated: true, user } : { authenticated: false }

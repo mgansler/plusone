@@ -25,10 +25,10 @@ export class CareService {
 
   async listEntries(trailId: number, session?: ActiveSession): Promise<Array<CareEntryDto>> {
     await this.requireTrail(trailId)
-    const entries = await this.prisma.careEntry.findMany({
-      where: { trailId, reportId: null },
-      orderBy: [{ performedAt: 'desc' }, { id: 'desc' }],
-    })
+    const entries = await this.prisma.orm.CareEntry.where({ trailId, reportId: null })
+      .orderBy((entry) => entry.performedAt.desc())
+      .orderBy((entry) => entry.id.desc())
+      .all()
     return entries.map((entry) => toCareEntryDto(entry, session))
   }
 
@@ -44,57 +44,45 @@ export class CareService {
       cursorId === undefined
         ? undefined
         : isReportCursor
-          ? await this.prisma.trailReport.findUnique({
-              where: { id: cursorId },
-              select: { id: true, performedAt: true },
-            })
-          : await this.prisma.careEntry.findUnique({
-              where: { id: cursorId },
-              select: { id: true, performedAt: true },
-            })
+          ? await this.prisma.orm.TrailReport.where({ id: cursorId }).select('id', 'performedAt').first()
+          : await this.prisma.orm.CareEntry.where({ id: cursorId }).select('id', 'performedAt').first()
     if (cursor !== undefined && !anchor) {
       throw new BadRequestException('Der Cursor verweist auf keinen Logeintrag')
     }
 
-    const careEntryWhere = !anchor
-      ? { reportId: null }
-      : {
-          reportId: null,
-          OR: [
-            { performedAt: { lt: anchor.performedAt } },
-            ...(isReportCursor
-              ? [{ performedAt: anchor.performedAt }]
-              : [{ performedAt: anchor.performedAt, id: { lt: anchor.id } }]),
-          ],
-        }
-    const reportWhere = !anchor
-      ? {}
-      : {
-          OR: [
-            { performedAt: { lt: anchor.performedAt } },
-            ...(isReportCursor ? [{ performedAt: anchor.performedAt, id: { lt: anchor.id } }] : []),
-          ],
-        }
-
-    const [careEntryCount, reportCount, careEntries, reports] = await this.prisma.$transaction([
-      this.prisma.careEntry.count({ where: { reportId: null } }),
-      this.prisma.trailReport.count(),
-      this.prisma.careEntry.findMany({
-        where: careEntryWhere,
-        take: pageSize + 1,
-        include: { trail: { select: { name: true, trailArea: { select: { name: true } } } } },
-        orderBy: [{ performedAt: 'desc' }, { id: 'desc' }],
-      }),
-      this.prisma.trailReport.findMany({
-        where: reportWhere,
-        take: pageSize + 1,
-        include: {
-          workEntries: { select: { type: true }, orderBy: { id: 'asc' } },
-          trail: { select: { name: true, trailArea: { select: { name: true } } } },
-        },
-        orderBy: [{ performedAt: 'desc' }, { id: 'desc' }],
-      }),
-    ])
+    const [careEntryCount, reportCount, allCareEntries, allReports] = await this.prisma.db.transaction((tx) =>
+      Promise.all([
+        tx.orm.CareEntry.where({ reportId: null }).aggregate((aggregate) => ({ count: aggregate.count() })),
+        tx.orm.TrailReport.aggregate((aggregate) => ({ count: aggregate.count() })),
+        tx.orm.CareEntry.where({ reportId: null })
+          .include('trail', (trail) => trail.include('trailArea', (area) => area.select('name')))
+          .orderBy((entry) => entry.performedAt.desc())
+          .orderBy((entry) => entry.id.desc())
+          .all(),
+        tx.orm.TrailReport.include('workEntries', (entries) =>
+          entries.select('type').orderBy((entry) => entry.id.asc()),
+        )
+          .include('trail', (trail) => trail.include('trailArea', (area) => area.select('name')))
+          .orderBy((report) => report.performedAt.desc())
+          .orderBy((report) => report.id.desc())
+          .all(),
+      ]),
+    )
+    const isAfterCursor = (performedAt: Date, id: number, kind: 'CARE_ENTRY' | 'TRAIL_REPORT') => {
+      if (!anchor) return true
+      const time = performedAt.getTime()
+      const anchorTime = anchor.performedAt.getTime()
+      if (time < anchorTime) return true
+      if (time > anchorTime) return false
+      if (isReportCursor) return kind === 'CARE_ENTRY' || id < anchor.id
+      return kind === 'CARE_ENTRY' && id < anchor.id
+    }
+    const careEntries = allCareEntries
+      .filter((entry) => isAfterCursor(entry.performedAt, entry.id, 'CARE_ENTRY'))
+      .slice(0, pageSize + 1)
+    const reports = allReports
+      .filter((report) => isAfterCursor(report.performedAt, report.id, 'TRAIL_REPORT'))
+      .slice(0, pageSize + 1)
     const activities = [
       ...careEntries.map((entry) => ({
         kind: 'CARE_ENTRY' as const,
@@ -105,8 +93,8 @@ export class CareService {
         comment: entry.comment ?? undefined,
         performedBy: entry.performedBy ?? undefined,
         createdAt: entry.createdAt,
-        trailName: entry.trail.name,
-        trailAreaName: entry.trail.trailArea.name,
+        trailName: entry.trail?.name ?? '',
+        trailAreaName: entry.trail?.trailArea?.name ?? '',
       })),
       ...reports.map((report) => ({
         kind: 'TRAIL_REPORT' as const,
@@ -118,8 +106,8 @@ export class CareService {
         comment: report.comment ?? undefined,
         performedBy: report.performedBy ?? undefined,
         createdAt: report.createdAt,
-        trailName: report.trail.name,
-        trailAreaName: report.trail.trailArea.name,
+        trailName: report.trail?.name ?? '',
+        trailAreaName: report.trail?.trailArea?.name ?? '',
       })),
     ].sort(
       (left, right) =>
@@ -134,7 +122,7 @@ export class CareService {
     return {
       content,
       pageSize,
-      totalCount: careEntryCount + reportCount,
+      totalCount: careEntryCount.count + reportCount.count,
       lastCursor: hasMore && lastEntry ? (lastEntry.kind === 'TRAIL_REPORT' ? -lastEntry.id : lastEntry.id) : undefined,
     }
   }
@@ -144,15 +132,13 @@ export class CareService {
     const performedAt = input.performedAt ?? new Date()
     validatePerformedAt(performedAt)
 
-    const entry = await this.prisma.careEntry.create({
-      data: {
-        trailId,
-        type: input.type,
-        performedAt,
-        comment: emptyToNull(input.comment),
-        performedBy: emptyToNull(input.performedBy),
-        createdBySessionId: session.id,
-      },
+    const entry = await this.prisma.orm.CareEntry.create({
+      trailId,
+      type: input.type,
+      performedAt,
+      comment: emptyToNull(input.comment),
+      performedBy: emptyToNull(input.performedBy),
+      createdBySessionId: session.id,
     })
     return toCareEntryDto(entry, session)
   }
@@ -163,15 +149,15 @@ export class CareService {
       validatePerformedAt(input.performedAt)
     }
 
-    const entry = await this.prisma.careEntry.update({
-      where: { id: entryId },
-      data: {
-        type: input.type,
-        performedAt: input.performedAt,
-        comment: input.comment === undefined ? undefined : emptyToNull(input.comment),
-        performedBy: input.performedBy === undefined ? undefined : emptyToNull(input.performedBy),
-      },
+    const entry = await this.prisma.orm.CareEntry.where({ id: entryId }).updateFirst({
+      type: input.type,
+      performedAt: input.performedAt,
+      comment: input.comment === undefined ? undefined : emptyToNull(input.comment),
+      performedBy: input.performedBy === undefined ? undefined : emptyToNull(input.performedBy),
     })
+    if (!entry) {
+      throw new NotFoundException()
+    }
     return toCareEntryDto(entry, session)
   }
 
@@ -181,17 +167,17 @@ export class CareService {
     if (session.role !== Role.ADMIN && !undoableUntil(entry, session)) {
       throw new ForbiddenException('Der Eintrag kann nicht mehr rückgängig gemacht werden')
     }
-    await this.prisma.careEntry.delete({ where: { id: entryId } })
+    await this.prisma.orm.CareEntry.where({ id: entryId }).deleteFirst()
   }
 
   private async requireTrail(trailId: number) {
-    if ((await this.prisma.trail.count({ where: { id: trailId } })) === 0) {
+    if (!(await this.prisma.orm.Trail.where({ id: trailId }).first())) {
       throw new NotFoundException()
     }
   }
 
   private async requireEntry(entryId: number) {
-    const entry = await this.prisma.careEntry.findUnique({ where: { id: entryId } })
+    const entry = await this.prisma.orm.CareEntry.where({ id: entryId }).first()
     if (!entry) {
       throw new NotFoundException()
     }

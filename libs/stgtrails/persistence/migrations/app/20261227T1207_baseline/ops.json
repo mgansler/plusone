@@ -1,0 +1,470 @@
+[
+  {
+    "id": "table.SunriseSunset",
+    "label": "Create table SunriseSunset",
+    "summary": "Creates table SunriseSunset with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "SunriseSunset"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SunriseSunset\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "SunriseSunset"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SunriseSunset\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SunriseSunset\"",
+        "sql": "CREATE TABLE \"SunriseSunset\" (\n  \"date\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"sunrise\" TEXT NOT NULL,\n  \"sunset\" TEXT NOT NULL,\n  \"trailAreaId\" INTEGER NOT NULL,\n  UNIQUE (\"trailAreaId\", \"date\"),\n  FOREIGN KEY (\"trailAreaId\") REFERENCES \"TrailArea\" (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SunriseSunset\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "SunriseSunset"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SunriseSunset\""
+        }
+      },
+      {
+        "description": "verify table \"SunriseSunset\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('SunriseSunset')) = 5 AND (SELECT COUNT(*) FROM pragma_table_info('SunriseSunset') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('date', 'text', 1, 0), ('id', 'integer', 0, 1), ('sunrise', 'text', 1, 0), ('sunset', 'text', 1, 0), ('trailAreaId', 'integer', 1, 0))) = 5"
+      }
+    ]
+  },
+  {
+    "id": "table.Trail",
+    "label": "Create table Trail",
+    "summary": "Creates table Trail with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "Trail"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Trail\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Trail"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Trail\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Trail\"",
+        "sql": "CREATE TABLE \"Trail\" (\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"name\" TEXT NOT NULL,\n  \"trailAreaId\" INTEGER NOT NULL,\n  FOREIGN KEY (\"trailAreaId\") REFERENCES \"TrailArea\" (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Trail\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Trail"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Trail\""
+        }
+      },
+      {
+        "description": "verify table \"Trail\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('Trail')) = 3 AND (SELECT COUNT(*) FROM pragma_table_info('Trail') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('id', 'integer', 0, 1), ('name', 'text', 1, 0), ('trailAreaId', 'integer', 1, 0))) = 3"
+      }
+    ]
+  },
+  {
+    "id": "table.TrailArea",
+    "label": "Create table TrailArea",
+    "summary": "Creates table TrailArea with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "TrailArea"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"TrailArea\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "TrailArea"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"TrailArea\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"TrailArea\"",
+        "sql": "CREATE TABLE \"TrailArea\" (\n  \"country\" TEXT NOT NULL DEFAULT 'unknown',\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"latitude\" REAL NOT NULL,\n  \"longitude\" REAL NOT NULL,\n  \"name\" TEXT NOT NULL,\n  \"state\" TEXT NOT NULL DEFAULT 'unknown',\n  \"threshold\" REAL NOT NULL DEFAULT 0.33,\n  UNIQUE (\"name\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"TrailArea\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "TrailArea"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"TrailArea\""
+        }
+      },
+      {
+        "description": "verify table \"TrailArea\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('TrailArea')) = 7 AND (SELECT COUNT(*) FROM pragma_table_info('TrailArea') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('country', 'text', 1, 0), ('id', 'integer', 0, 1), ('latitude', 'real', 1, 0), ('longitude', 'real', 1, 0), ('name', 'text', 1, 0), ('state', 'text', 1, 0), ('threshold', 'real', 1, 0))) = 7"
+      }
+    ]
+  },
+  {
+    "id": "table.TrailName",
+    "label": "Create table TrailName",
+    "summary": "Creates table TrailName with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "TrailName"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"TrailName\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "TrailName"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"TrailName\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"TrailName\"",
+        "sql": "CREATE TABLE \"TrailName\" (\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"name\" TEXT NOT NULL,\n  \"trailId\" INTEGER NOT NULL,\n  FOREIGN KEY (\"trailId\") REFERENCES \"Trail\" (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"TrailName\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "TrailName"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"TrailName\""
+        }
+      },
+      {
+        "description": "verify table \"TrailName\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('TrailName')) = 3 AND (SELECT COUNT(*) FROM pragma_table_info('TrailName') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('id', 'integer', 0, 1), ('name', 'text', 1, 0), ('trailId', 'integer', 1, 0))) = 3"
+      }
+    ]
+  },
+  {
+    "id": "table.WeatherData",
+    "label": "Create table WeatherData",
+    "summary": "Creates table WeatherData with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "WeatherData"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"WeatherData\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "WeatherData"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"WeatherData\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"WeatherData\"",
+        "sql": "CREATE TABLE \"WeatherData\" (\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"rain\" REAL NOT NULL,\n  \"snowDepth\" REAL NOT NULL,\n  \"snowfall\" REAL NOT NULL,\n  \"soilMoisture0To1cm\" REAL NOT NULL,\n  \"soilMoisture1To3cm\" REAL NOT NULL,\n  \"soilMoisture3To9cm\" REAL NOT NULL,\n  \"soilMoisture9To27cm\" REAL NOT NULL,\n  \"soilTemperature0cm\" REAL NOT NULL,\n  \"soilTemperature6cm\" REAL NOT NULL,\n  \"temperature2m\" REAL NOT NULL,\n  \"time\" TEXT NOT NULL,\n  \"trailAreaId\" INTEGER NOT NULL,\n  \"windGusts10m\" REAL NOT NULL,\n  UNIQUE (\"trailAreaId\", \"time\"),\n  FOREIGN KEY (\"trailAreaId\") REFERENCES \"TrailArea\" (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"WeatherData\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "WeatherData"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"WeatherData\""
+        }
+      },
+      {
+        "description": "verify table \"WeatherData\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('WeatherData')) = 14 AND (SELECT COUNT(*) FROM pragma_table_info('WeatherData') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('id', 'integer', 0, 1), ('rain', 'real', 1, 0), ('snowDepth', 'real', 1, 0), ('snowfall', 'real', 1, 0), ('soilMoisture0To1cm', 'real', 1, 0), ('soilMoisture1To3cm', 'real', 1, 0), ('soilMoisture3To9cm', 'real', 1, 0), ('soilMoisture9To27cm', 'real', 1, 0), ('soilTemperature0cm', 'real', 1, 0), ('soilTemperature6cm', 'real', 1, 0), ('temperature2m', 'real', 1, 0), ('time', 'text', 1, 0), ('trailAreaId', 'integer', 1, 0), ('windGusts10m', 'real', 1, 0))) = 14"
+      }
+    ]
+  },
+  {
+    "id": "index.SunriseSunset.SunriseSunset_trailAreaId_idx_95d4c115",
+    "label": "Create index SunriseSunset_trailAreaId_idx_95d4c115 on SunriseSunset",
+    "summary": "Creates index SunriseSunset_trailAreaId_idx_95d4c115 on SunriseSunset",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "SunriseSunset_trailAreaId_idx_95d4c115",
+        "table": "SunriseSunset"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SunriseSunset_trailAreaId_idx_95d4c115\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "SunriseSunset_trailAreaId_idx_95d4c115"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SunriseSunset_trailAreaId_idx_95d4c115\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SunriseSunset_trailAreaId_idx_95d4c115\"",
+        "sql": "CREATE INDEX \"SunriseSunset_trailAreaId_idx_95d4c115\" ON \"SunriseSunset\" (\"trailAreaId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SunriseSunset_trailAreaId_idx_95d4c115\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "SunriseSunset_trailAreaId_idx_95d4c115"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"SunriseSunset_trailAreaId_idx_95d4c115\""
+        }
+      },
+      {
+        "description": "verify index \"SunriseSunset_trailAreaId_idx_95d4c115\" on \"SunriseSunset\" covers (trailAreaId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('SunriseSunset') WHERE name = 'SunriseSunset_trailAreaId_idx_95d4c115' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('SunriseSunset_trailAreaId_idx_95d4c115') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('SunriseSunset_trailAreaId_idx_95d4c115') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'trailAreaId', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.Trail.Trail_trailAreaId_idx_95d4c115",
+    "label": "Create index Trail_trailAreaId_idx_95d4c115 on Trail",
+    "summary": "Creates index Trail_trailAreaId_idx_95d4c115 on Trail",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "Trail_trailAreaId_idx_95d4c115",
+        "table": "Trail"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Trail_trailAreaId_idx_95d4c115\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "Trail_trailAreaId_idx_95d4c115"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Trail_trailAreaId_idx_95d4c115\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Trail_trailAreaId_idx_95d4c115\"",
+        "sql": "CREATE INDEX \"Trail_trailAreaId_idx_95d4c115\" ON \"Trail\" (\"trailAreaId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Trail_trailAreaId_idx_95d4c115\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "Trail_trailAreaId_idx_95d4c115"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Trail_trailAreaId_idx_95d4c115\""
+        }
+      },
+      {
+        "description": "verify index \"Trail_trailAreaId_idx_95d4c115\" on \"Trail\" covers (trailAreaId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('Trail') WHERE name = 'Trail_trailAreaId_idx_95d4c115' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('Trail_trailAreaId_idx_95d4c115') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('Trail_trailAreaId_idx_95d4c115') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'trailAreaId', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.TrailName.TrailName_trailId_idx_6a33cbcf",
+    "label": "Create index TrailName_trailId_idx_6a33cbcf on TrailName",
+    "summary": "Creates index TrailName_trailId_idx_6a33cbcf on TrailName",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "TrailName_trailId_idx_6a33cbcf",
+        "table": "TrailName"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TrailName_trailId_idx_6a33cbcf\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "TrailName_trailId_idx_6a33cbcf"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"TrailName_trailId_idx_6a33cbcf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TrailName_trailId_idx_6a33cbcf\"",
+        "sql": "CREATE INDEX \"TrailName_trailId_idx_6a33cbcf\" ON \"TrailName\" (\"trailId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TrailName_trailId_idx_6a33cbcf\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "TrailName_trailId_idx_6a33cbcf"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"TrailName_trailId_idx_6a33cbcf\""
+        }
+      },
+      {
+        "description": "verify index \"TrailName_trailId_idx_6a33cbcf\" on \"TrailName\" covers (trailId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('TrailName') WHERE name = 'TrailName_trailId_idx_6a33cbcf' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('TrailName_trailId_idx_6a33cbcf') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('TrailName_trailId_idx_6a33cbcf') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'trailId', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.WeatherData.WeatherData_trailAreaId_idx_95d4c115",
+    "label": "Create index WeatherData_trailAreaId_idx_95d4c115 on WeatherData",
+    "summary": "Creates index WeatherData_trailAreaId_idx_95d4c115 on WeatherData",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "WeatherData_trailAreaId_idx_95d4c115",
+        "table": "WeatherData"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"WeatherData_trailAreaId_idx_95d4c115\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "WeatherData_trailAreaId_idx_95d4c115"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"WeatherData_trailAreaId_idx_95d4c115\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"WeatherData_trailAreaId_idx_95d4c115\"",
+        "sql": "CREATE INDEX \"WeatherData_trailAreaId_idx_95d4c115\" ON \"WeatherData\" (\"trailAreaId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"WeatherData_trailAreaId_idx_95d4c115\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "WeatherData_trailAreaId_idx_95d4c115"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"WeatherData_trailAreaId_idx_95d4c115\""
+        }
+      },
+      {
+        "description": "verify index \"WeatherData_trailAreaId_idx_95d4c115\" on \"WeatherData\" covers (trailAreaId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('WeatherData') WHERE name = 'WeatherData_trailAreaId_idx_95d4c115' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('WeatherData_trailAreaId_idx_95d4c115') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('WeatherData_trailAreaId_idx_95d4c115') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'trailAreaId', 0))) = 1"
+      }
+    ]
+  }
+]

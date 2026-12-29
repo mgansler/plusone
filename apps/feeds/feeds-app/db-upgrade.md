@@ -2,7 +2,7 @@
 
 This runbook describes a downtime-based logical upgrade of the production `feeds` database to PostgreSQL 19. It uses a new, version-named Docker volume and keeps the previous database volume available for rollback.
 
-The production Compose configuration starts the app and database together. The app runs `prisma migrate deploy` on startup, so do not run the deployment pipeline until the restore is complete and verified. Do not start the app as a way to initialize the new database.
+The production Compose configuration starts the app and database together. The app runs `prisma db migrate` on startup, so do not run the deployment pipeline until the restore is complete and verified. Do not start the app as a way to initialize the new database.
 
 ## Before you start
 

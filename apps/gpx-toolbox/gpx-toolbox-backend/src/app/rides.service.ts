@@ -2,10 +2,10 @@ import { Injectable, Logger, NotFoundException } from '@nestjs/common'
 import { HttpService } from '@nestjs/axios'
 import { firstValueFrom } from 'rxjs'
 
-import { PrismaService, Route } from '@plusone/gpx-toolbox-persistence'
+import { PrismaService } from '@plusone/gpx-toolbox-persistence'
 
 import { CreateActivityDto, QueryActivityDto, UpdateActivityDto } from './dto/activity.dto'
-import { buildActivityListQuery } from './activity-list-query.util'
+import { filterAndSortActivities } from './activity-list-query.util'
 import { ActivityResponse, formatActivity, PaginatedResponse, WeatherSummary } from './activity-response.util'
 import { parsePolyline } from './polyline.util'
 
@@ -40,17 +40,15 @@ export class RidesService {
     const { page = 1, limit = 50 } = query
 
     // Verify route exists and belongs to user
-    const route = await this.prisma.route.findUnique({ where: { id: routeId, userId } })
+    const route = await this.prisma.orm.Route.where({ id: routeId, userId }).first()
     if (!route) {
       throw new NotFoundException(`Route with ID ${routeId} not found`)
     }
 
-    const { where, orderBy } = buildActivityListQuery(query, { routeId, userId })
-
-    const all = await this.prisma.activity.findMany({
-      where,
-      orderBy,
-    })
+    const all = filterAndSortActivities(
+      await this.prisma.orm.Activity.where({ routeId, userId }).include('route').all(),
+      query,
+    )
 
     const total = all.length
     const paginated = all.slice((page - 1) * limit, page * limit)
@@ -68,7 +66,7 @@ export class RidesService {
    * Get a single activity of a route by ID.
    */
   async findOne(routeId: string, id: string, userId: string): Promise<ActivityResponse> {
-    const activity = await this.prisma.activity.findUnique({ where: { id, userId, routeId } })
+    const activity = await this.prisma.orm.Activity.where({ id, userId, routeId }).first()
 
     if (!activity) {
       throw new NotFoundException(`Activity with ID ${id} not found`)
@@ -82,7 +80,7 @@ export class RidesService {
    */
   async create(routeId: string, dto: CreateActivityDto, userId: string): Promise<ActivityResponse> {
     // Verify route exists and belongs to user
-    const route = await this.prisma.route.findUnique({ where: { id: routeId, userId } })
+    const route = await this.prisma.orm.Route.where({ id: routeId, userId }).first()
     if (!route) {
       throw new NotFoundException(`Route with ID ${routeId} not found`)
     }
@@ -90,19 +88,16 @@ export class RidesService {
     // Fetch weather forecast for the ridden date
     const weather = await this.fetchWeatherForRide(route, dto.riddenAt)
 
-    const activity = await this.prisma.activity.create({
-      data: {
-        routeId,
-        userId,
-        title: dto.title,
-        riddenAt: new Date(dto.riddenAt),
-        duration: dto.duration,
-        avgHr: dto.avgHr,
-        maxHr: dto.maxHr,
-        notes: dto.notes,
-        weather: weather ? JSON.stringify(weather) : null,
-      },
-      include: { route: true },
+    const activity = await this.prisma.orm.Activity.create({
+      routeId,
+      userId,
+      title: dto.title,
+      riddenAt: new Date(dto.riddenAt),
+      duration: dto.duration,
+      avgHr: dto.avgHr,
+      maxHr: dto.maxHr,
+      notes: dto.notes,
+      weather: weather ? JSON.stringify(weather) : null,
     })
 
     this.logger.log(`Created activity #${activity.id} for route "${route.name}"`)
@@ -113,16 +108,18 @@ export class RidesService {
    * Update an activity of a route.
    */
   async update(routeId: string, id: string, dto: UpdateActivityDto, userId: string): Promise<ActivityResponse> {
-    const existing = await this.prisma.activity.findUnique({ where: { id, userId, routeId } })
+    const existing = await this.prisma.orm.Activity.where({ id, userId, routeId }).first()
     if (!existing) {
       throw new NotFoundException(`Activity with ID ${id} not found`)
     }
 
-    const activity = await this.prisma.activity.update({
-      where: { id, userId, routeId },
-      data: dto,
-      include: { route: true },
+    const activity = await this.prisma.orm.Activity.where({ id, userId, routeId }).updateFirst({
+      ...dto,
+      riddenAt: dto.riddenAt ? new Date(dto.riddenAt) : undefined,
     })
+    if (!activity) {
+      throw new NotFoundException(`Activity with ID ${id} not found`)
+    }
 
     this.logger.log(`Updated activity #${id}`)
     return formatActivity(activity)
@@ -132,12 +129,12 @@ export class RidesService {
    * Delete an activity of a route.
    */
   async remove(routeId: string, id: string, userId: string): Promise<void> {
-    const existing = await this.prisma.activity.findUnique({ where: { id, userId, routeId } })
+    const existing = await this.prisma.orm.Activity.where({ id, userId, routeId }).first()
     if (!existing) {
       throw new NotFoundException(`Activity with ID ${id} not found`)
     }
 
-    await this.prisma.activity.delete({ where: { id, userId, routeId } })
+    await this.prisma.orm.Activity.where({ id, userId, routeId }).deleteFirst()
     this.logger.log(`Deleted activity #${id}`)
   }
 
@@ -145,7 +142,7 @@ export class RidesService {
    * Get weather forecast for a route of the user on a specific date.
    */
   async getWeatherForecast(routeId: string, date: string, userId: string): Promise<WeatherSummary | null> {
-    const route = await this.prisma.route.findUnique({ where: { id: routeId, userId } })
+    const route = await this.prisma.orm.Route.where({ id: routeId, userId }).first()
     if (!route) {
       throw new NotFoundException(`Route with ID ${routeId} not found`)
     }
@@ -162,7 +159,7 @@ export class RidesService {
   /**
    * Fetch weather data for a ride date using Open-Meteo historical API.
    */
-  private async fetchWeatherForRide(route: Pick<Route, 'polyline'>, riddenAt: string): Promise<WeatherSummary | null> {
+  private async fetchWeatherForRide(route: { polyline: unknown }, riddenAt: string): Promise<WeatherSummary | null> {
     const polyline = parsePolyline(route.polyline)
     if (polyline.length === 0) return null
 

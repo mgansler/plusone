@@ -1,8 +1,8 @@
-import { CareNeed } from '@plusone/trailcare-persistence'
+import { CareNeed, CareNeedCategory } from '@plusone/trailcare-persistence'
 
 import { CareNeedCategoryRefDto, CareNeedDto } from './dto/care-need.dto'
 
-function toCategoryRef(category: any): CareNeedCategoryRefDto {
+function toCategoryRef(category: CareNeedCategory): CareNeedCategoryRefDto {
   return {
     id: category.id,
     name: category.name,
@@ -10,7 +10,7 @@ function toCategoryRef(category: any): CareNeedCategoryRefDto {
   }
 }
 
-export function toCareNeedDto(entry: CareNeed & { category: any }): CareNeedDto {
+export function toCareNeedDto(entry: CareNeed & { category: CareNeedCategory }): CareNeedDto {
   return {
     id: entry.id,
     category: toCategoryRef(entry.category),

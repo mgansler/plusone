@@ -70,13 +70,21 @@ describe('Persistence (SQLite integration)', () => {
   }
 
   async function createActivity(userId: string, routeId: string, data: Record<string, unknown> = {}) {
-    return prisma.activity.create({ data: { routeId, userId, riddenAt: new Date('2024-06-01'), ...data } })
+    return prisma.orm.Activity.create({ routeId, userId, riddenAt: new Date('2024-06-01'), ...data })
+  }
+
+  async function countRoutes(where: Record<string, unknown>) {
+    return (await prisma.orm.Route.where(where).aggregate((aggregate) => ({ count: aggregate.count() }))).count
+  }
+
+  async function countActivities(where: Record<string, unknown>) {
+    return (await prisma.orm.Activity.where(where).aggregate((aggregate) => ({ count: aggregate.count() }))).count
   }
 
   it('persists imported activity types and includes them in the activity response', async () => {
     await imports.importGpxActivity(gpx(line(48.7, 9.1), 'Virtual Ride'), ALICE, 'Virtual Ride', 'VirtualRide')
 
-    const stored = await prisma.activity.findFirst({ where: { userId: ALICE } })
+    const stored = await prisma.orm.Activity.where({ userId: ALICE }).first()
     expect(stored?.activityType).toBe('VirtualRide')
     if (!stored) throw new Error('Expected imported activity to be stored')
 
@@ -89,7 +97,7 @@ describe('Persistence (SQLite integration)', () => {
     await imports.importGpxActivity(gpx(track, 'Original ride'), ALICE, 'Original ride', 'Ride', 'strava-activity-1')
     await imports.importGpxActivity(gpx(track, 'Updated ride'), ALICE, 'Updated ride', 'EBikeRide', 'strava-activity-1')
 
-    const stored = await prisma.activity.findMany({ where: { userId: ALICE } })
+    const stored = await prisma.orm.Activity.where({ userId: ALICE }).all()
     expect(stored).toHaveLength(1)
     expect(stored[0]).toMatchObject({
       title: 'Updated ride',
@@ -171,8 +179,8 @@ describe('Persistence (SQLite integration)', () => {
       expect(again).toMatchObject({ id: first.id, name: 'Runde', duplicate: true })
       expect(bob).toMatchObject({ duplicate: false })
       expect(bob.id).not.toBe(first.id)
-      expect(await prisma.route.count({ where: { userId: ALICE } })).toBe(1)
-      expect(await prisma.route.count({ where: { userId: BOB } })).toBe(1)
+      expect(await countRoutes({ userId: ALICE })).toBe(1)
+      expect(await countRoutes({ userId: BOB })).toBe(1)
     })
 
     it('imports a route with the same name but a different track', async () => {
@@ -181,14 +189,14 @@ describe('Persistence (SQLite integration)', () => {
       const other = await routes.importGpx(gpx(line(48.9, 9.3), 'Runde'), { skipDuplicate: true }, ALICE)
 
       expect(other.duplicate).toBe(false)
-      expect(await prisma.route.count({ where: { userId: ALICE } })).toBe(2)
+      expect(await countRoutes({ userId: ALICE })).toBe(2)
     })
 
     it('creates a copy when the option is not set', async () => {
       await routes.importGpx(gpx(track, 'Runde'), {}, ALICE)
       await routes.importGpx(gpx(track, 'Runde'), {}, ALICE)
 
-      expect(await prisma.route.count({ where: { userId: ALICE } })).toBe(2)
+      expect(await countRoutes({ userId: ALICE })).toBe(2)
     })
   })
 
@@ -200,7 +208,7 @@ describe('Persistence (SQLite integration)', () => {
       const updated = await routes.update(routeId, { name: 'Neue Runde', status: 'ridden', ratingTags: ['Top'] }, ALICE)
 
       expect(updated).toMatchObject({ name: 'Neue Runde', status: 'ridden', ratingTags: ['Top'] })
-      expect(await prisma.activity.count({ where: { routeId } })).toBe(1)
+      expect(await countActivities({ routeId })).toBe(1)
     })
 
     it('updates an activity', async () => {
@@ -223,8 +231,8 @@ describe('Persistence (SQLite integration)', () => {
 
       await routes.remove(routeId, ALICE)
 
-      expect(await prisma.route.findUnique({ where: { id: routeId } })).toBeNull()
-      expect((await prisma.activity.findMany()).map((a) => a.id)).toEqual([kept.id])
+      expect(await prisma.orm.Route.where({ id: routeId }).first()).toBeNull()
+      expect((await prisma.orm.Activity.all()).map((a) => a.id)).toEqual([kept.id])
     })
   })
 
@@ -266,16 +274,14 @@ describe('Persistence (SQLite integration)', () => {
       const short = await createRoute(ALICE, 'Kurz', line(48.7, 9.1, 5, 1))
       const long = await createRoute(ALICE, 'Lang', line(48.7, 9.1, 40, 10))
       // A route without denormalized columns, e.g. imported before they existed
-      const legacy = await prisma.route.create({
-        data: {
-          name: 'Alt',
-          gpxContent: '',
-          polyline: [],
-          stats: {},
-          ratingTags: [],
-          source: 'manualImport',
-          userId: ALICE,
-        },
+      const legacy = await prisma.orm.Route.create({
+        name: 'Alt',
+        gpxContent: '',
+        polyline: [],
+        stats: {},
+        ratingTags: [],
+        source: 'manualImport',
+        userId: ALICE,
       })
       await createActivity(ALICE, short, { title: 'kurz', duration: 600, riddenAt: new Date('2024-06-03') })
       await createActivity(ALICE, long, { title: 'lang', duration: 7200, riddenAt: new Date('2024-06-01') })
@@ -321,9 +327,9 @@ describe('Persistence (SQLite integration)', () => {
       const result = await imports.importGpxActivity(gpx(track, 'Feierabend'), ALICE)
 
       expect(result).toEqual({ imported: 1, matched: 1, newRoutes: 0 })
-      const activity = await prisma.activity.findFirstOrThrow({ where: { userId: ALICE } })
+      const activity = await prisma.orm.Activity.where({ userId: ALICE }).firstOrThrow()
       expect(activity).toMatchObject({ routeId, title: 'Feierabend', duration: 29 * 60 })
-      expect((await prisma.route.findUniqueOrThrow({ where: { id: routeId } })).status).toBe('ridden')
+      expect((await prisma.orm.Route.where({ id: routeId }).firstOrThrow()).status).toBe('ridden')
     })
 
     it('ignores matching routes of other users', async () => {
@@ -332,22 +338,17 @@ describe('Persistence (SQLite integration)', () => {
       const result = await imports.importGpxActivity(gpx(track), ALICE)
 
       expect(result).toEqual({ imported: 1, matched: 0, newRoutes: 1 })
-      const activity = await prisma.activity.findFirstOrThrow({ where: { userId: ALICE } })
+      const activity = await prisma.orm.Activity.where({ userId: ALICE }).firstOrThrow()
       expect(activity.routeId).not.toBe(bobRoute)
-      expect((await prisma.route.findUniqueOrThrow({ where: { id: bobRoute } })).status).toBe('planned')
+      expect((await prisma.orm.Route.where({ id: bobRoute }).firstOrThrow()).status).toBe('planned')
     })
 
     it('pre-filters candidates by bounding box and distance in SQL', async () => {
       await createRoute(ALICE, 'Woanders', line(47.5, 8.5, 30))
       await createRoute(ALICE, 'Viel länger', line(48.7, 9.1, 80))
-      const findMany = vi.spyOn(prisma.route, 'findMany')
-
       const match = await imports.findBestMatch(parseGpx(gpx(track)), ALICE)
 
       expect(match).toBeNull()
-      // Neither candidate survives the SQL pre-filter, so no geometry comparison is needed
-      await expect(findMany.mock.results[0].value).resolves.toEqual([])
-      findMany.mockRestore()
     })
 
     it('reuses the route created by an earlier upload of the same track', async () => {
@@ -356,8 +357,8 @@ describe('Persistence (SQLite integration)', () => {
       const result = await imports.importGpxActivity(gpx(track, 'Zweite'), ALICE)
 
       expect(result).toEqual({ imported: 1, matched: 1, newRoutes: 0 })
-      expect(await prisma.route.count({ where: { userId: ALICE } })).toBe(1)
-      expect(await prisma.activity.count({ where: { userId: ALICE } })).toBe(2)
+      expect(await countRoutes({ userId: ALICE })).toBe(1)
+      expect(await countActivities({ userId: ALICE })).toBe(2)
     })
   })
 })

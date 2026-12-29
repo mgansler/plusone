@@ -1,0 +1,470 @@
+[
+  {
+    "id": "table.energy_auth_state",
+    "label": "Create table energy_auth_state",
+    "summary": "Creates table energy_auth_state with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "energy_auth_state"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"energy_auth_state\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "energy_auth_state"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"energy_auth_state\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"energy_auth_state\"",
+        "sql": "CREATE TABLE \"energy_auth_state\" (\n  \"createdAt\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"recoveryCodeHash\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  \"userHandle\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"energy_auth_state\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "energy_auth_state"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"energy_auth_state\""
+        }
+      },
+      {
+        "description": "verify table \"energy_auth_state\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('energy_auth_state')) = 5 AND (SELECT COUNT(*) FROM pragma_table_info('energy_auth_state') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('createdAt', 'text', 1, 0), ('id', 'text', 1, 1), ('recoveryCodeHash', 'text', 1, 0), ('updatedAt', 'text', 1, 0), ('userHandle', 'text', 1, 0))) = 5"
+      }
+    ]
+  },
+  {
+    "id": "table.energy_passkeys",
+    "label": "Create table energy_passkeys",
+    "summary": "Creates table energy_passkeys with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "energy_passkeys"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"energy_passkeys\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "energy_passkeys"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"energy_passkeys\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"energy_passkeys\"",
+        "sql": "CREATE TABLE \"energy_passkeys\" (\n  \"backedUp\" INTEGER NOT NULL DEFAULT 0,\n  \"counter\" INTEGER NOT NULL DEFAULT 0,\n  \"createdAt\" TEXT NOT NULL,\n  \"credentialId\" TEXT NOT NULL,\n  \"deviceType\" TEXT NOT NULL,\n  \"lastUsedAt\" TEXT,\n  \"publicKey\" BLOB NOT NULL,\n  \"transports\" TEXT,\n  PRIMARY KEY (\"credentialId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"energy_passkeys\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "energy_passkeys"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"energy_passkeys\""
+        }
+      },
+      {
+        "description": "verify table \"energy_passkeys\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('energy_passkeys')) = 8 AND (SELECT COUNT(*) FROM pragma_table_info('energy_passkeys') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('backedUp', 'integer', 1, 0), ('counter', 'integer', 1, 0), ('createdAt', 'text', 1, 0), ('credentialId', 'text', 1, 1), ('deviceType', 'text', 1, 0), ('lastUsedAt', 'text', 0, 0), ('publicKey', 'blob', 1, 0), ('transports', 'text', 0, 0))) = 8"
+      }
+    ]
+  },
+  {
+    "id": "table.energy_sessions",
+    "label": "Create table energy_sessions",
+    "summary": "Creates table energy_sessions with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "energy_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"energy_sessions\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "energy_sessions"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"energy_sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"energy_sessions\"",
+        "sql": "CREATE TABLE \"energy_sessions\" (\n  \"createdAt\" TEXT NOT NULL,\n  \"expiresAt\" TEXT NOT NULL,\n  \"tokenHash\" TEXT NOT NULL,\n  PRIMARY KEY (\"tokenHash\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"energy_sessions\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "energy_sessions"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"energy_sessions\""
+        }
+      },
+      {
+        "description": "verify table \"energy_sessions\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('energy_sessions')) = 3 AND (SELECT COUNT(*) FROM pragma_table_info('energy_sessions') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('createdAt', 'text', 1, 0), ('expiresAt', 'text', 1, 0), ('tokenHash', 'text', 1, 1))) = 3"
+      }
+    ]
+  },
+  {
+    "id": "table.gas_billing_periods",
+    "label": "Create table gas_billing_periods",
+    "summary": "Creates table gas_billing_periods with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "gas_billing_periods"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"gas_billing_periods\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "gas_billing_periods"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"gas_billing_periods\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"gas_billing_periods\"",
+        "sql": "CREATE TABLE \"gas_billing_periods\" (\n  \"consumptionKwh\" REAL NOT NULL,\n  \"createdAt\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"lastChangeId\" TEXT,\n  \"note\" TEXT,\n  \"periodEnd\" TEXT NOT NULL,\n  \"periodStart\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  \"version\" INTEGER NOT NULL DEFAULT 1,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"gas_billing_periods\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "gas_billing_periods"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"gas_billing_periods\""
+        }
+      },
+      {
+        "description": "verify table \"gas_billing_periods\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('gas_billing_periods')) = 9 AND (SELECT COUNT(*) FROM pragma_table_info('gas_billing_periods') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('consumptionKwh', 'real', 1, 0), ('createdAt', 'text', 1, 0), ('id', 'text', 1, 1), ('lastChangeId', 'text', 0, 0), ('note', 'text', 0, 0), ('periodEnd', 'text', 1, 0), ('periodStart', 'text', 1, 0), ('updatedAt', 'text', 1, 0), ('version', 'integer', 1, 0))) = 9"
+      }
+    ]
+  },
+  {
+    "id": "table.meter_readings",
+    "label": "Create table meter_readings",
+    "summary": "Creates table meter_readings with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "meter_readings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"meter_readings\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "meter_readings"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"meter_readings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"meter_readings\"",
+        "sql": "CREATE TABLE \"meter_readings\" (\n  \"createdAt\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"lastChangeId\" TEXT,\n  \"meterId\" TEXT NOT NULL,\n  \"note\" TEXT,\n  \"readingDate\" TEXT NOT NULL,\n  \"readingValue\" REAL NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  \"version\" INTEGER NOT NULL DEFAULT 1,\n  PRIMARY KEY (\"id\"),\n  UNIQUE (\"meterId\", \"readingDate\"),\n  FOREIGN KEY (\"meterId\") REFERENCES \"meters\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"meter_readings\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "meter_readings"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"meter_readings\""
+        }
+      },
+      {
+        "description": "verify table \"meter_readings\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('meter_readings')) = 9 AND (SELECT COUNT(*) FROM pragma_table_info('meter_readings') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('createdAt', 'text', 1, 0), ('id', 'text', 1, 1), ('lastChangeId', 'text', 0, 0), ('meterId', 'text', 1, 0), ('note', 'text', 0, 0), ('readingDate', 'text', 1, 0), ('readingValue', 'real', 1, 0), ('updatedAt', 'text', 1, 0), ('version', 'integer', 1, 0))) = 9"
+      }
+    ]
+  },
+  {
+    "id": "table.meters",
+    "label": "Create table meters",
+    "summary": "Creates table meters with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "meters"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"meters\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "meters"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"meters\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"meters\"",
+        "sql": "CREATE TABLE \"meters\" (\n  \"archivedAt\" TEXT,\n  \"createdAt\" TEXT NOT NULL,\n  \"energyType\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"label\" TEXT NOT NULL,\n  \"lastChangeId\" TEXT,\n  \"unit\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  \"version\" INTEGER NOT NULL DEFAULT 1,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"meters\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "meters"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"meters\""
+        }
+      },
+      {
+        "description": "verify table \"meters\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('meters')) = 9 AND (SELECT COUNT(*) FROM pragma_table_info('meters') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('archivedAt', 'text', 0, 0), ('createdAt', 'text', 1, 0), ('energyType', 'text', 1, 0), ('id', 'text', 1, 1), ('label', 'text', 1, 0), ('lastChangeId', 'text', 0, 0), ('unit', 'text', 1, 0), ('updatedAt', 'text', 1, 0), ('version', 'integer', 1, 0))) = 9"
+      }
+    ]
+  },
+  {
+    "id": "index.energy_sessions.energy_sessions_expiresAt_idx_6b6b8c10",
+    "label": "Create index energy_sessions_expiresAt_idx_6b6b8c10 on energy_sessions",
+    "summary": "Creates index energy_sessions_expiresAt_idx_6b6b8c10 on energy_sessions",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "energy_sessions_expiresAt_idx_6b6b8c10",
+        "table": "energy_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"energy_sessions_expiresAt_idx_6b6b8c10\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "energy_sessions_expiresAt_idx_6b6b8c10"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"energy_sessions_expiresAt_idx_6b6b8c10\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"energy_sessions_expiresAt_idx_6b6b8c10\"",
+        "sql": "CREATE INDEX \"energy_sessions_expiresAt_idx_6b6b8c10\" ON \"energy_sessions\" (\"expiresAt\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"energy_sessions_expiresAt_idx_6b6b8c10\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "energy_sessions_expiresAt_idx_6b6b8c10"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"energy_sessions_expiresAt_idx_6b6b8c10\""
+        }
+      },
+      {
+        "description": "verify index \"energy_sessions_expiresAt_idx_6b6b8c10\" on \"energy_sessions\" covers (expiresAt)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('energy_sessions') WHERE name = 'energy_sessions_expiresAt_idx_6b6b8c10' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('energy_sessions_expiresAt_idx_6b6b8c10') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('energy_sessions_expiresAt_idx_6b6b8c10') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'expiresAt', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.gas_billing_periods.gas_billing_periods_periodStart_periodEnd_idx_2d6c2217",
+    "label": "Create index gas_billing_periods_periodStart_periodEnd_idx_2d6c2217 on gas_billing_periods",
+    "summary": "Creates index gas_billing_periods_periodStart_periodEnd_idx_2d6c2217 on gas_billing_periods",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "gas_billing_periods_periodStart_periodEnd_idx_2d6c2217",
+        "table": "gas_billing_periods"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"gas_billing_periods_periodStart_periodEnd_idx_2d6c2217\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "gas_billing_periods_periodStart_periodEnd_idx_2d6c2217"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"gas_billing_periods_periodStart_periodEnd_idx_2d6c2217\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"gas_billing_periods_periodStart_periodEnd_idx_2d6c2217\"",
+        "sql": "CREATE INDEX \"gas_billing_periods_periodStart_periodEnd_idx_2d6c2217\" ON \"gas_billing_periods\" (\"periodStart\", \"periodEnd\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"gas_billing_periods_periodStart_periodEnd_idx_2d6c2217\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "gas_billing_periods_periodStart_periodEnd_idx_2d6c2217"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"gas_billing_periods_periodStart_periodEnd_idx_2d6c2217\""
+        }
+      },
+      {
+        "description": "verify index \"gas_billing_periods_periodStart_periodEnd_idx_2d6c2217\" on \"gas_billing_periods\" covers (periodStart, periodEnd)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('gas_billing_periods') WHERE name = 'gas_billing_periods_periodStart_periodEnd_idx_2d6c2217' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('gas_billing_periods_periodStart_periodEnd_idx_2d6c2217') WHERE \"key\" = 1)) = 2 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('gas_billing_periods_periodStart_periodEnd_idx_2d6c2217') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'periodStart', 0), (1, 'periodEnd', 0))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "index.meter_readings.meter_readings_meterId_idx_4696ceb0",
+    "label": "Create index meter_readings_meterId_idx_4696ceb0 on meter_readings",
+    "summary": "Creates index meter_readings_meterId_idx_4696ceb0 on meter_readings",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "meter_readings_meterId_idx_4696ceb0",
+        "table": "meter_readings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"meter_readings_meterId_idx_4696ceb0\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "meter_readings_meterId_idx_4696ceb0"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"meter_readings_meterId_idx_4696ceb0\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"meter_readings_meterId_idx_4696ceb0\"",
+        "sql": "CREATE INDEX \"meter_readings_meterId_idx_4696ceb0\" ON \"meter_readings\" (\"meterId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"meter_readings_meterId_idx_4696ceb0\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "meter_readings_meterId_idx_4696ceb0"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"meter_readings_meterId_idx_4696ceb0\""
+        }
+      },
+      {
+        "description": "verify index \"meter_readings_meterId_idx_4696ceb0\" on \"meter_readings\" covers (meterId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('meter_readings') WHERE name = 'meter_readings_meterId_idx_4696ceb0' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('meter_readings_meterId_idx_4696ceb0') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('meter_readings_meterId_idx_4696ceb0') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'meterId', 0))) = 1"
+      }
+    ]
+  }
+]

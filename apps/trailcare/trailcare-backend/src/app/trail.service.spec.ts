@@ -1,7 +1,8 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 
-import { CareType, Prisma, PrismaService, TrailCondition } from '@plusone/trailcare-persistence'
+import { CareType, PrismaService, TrailCondition } from '@plusone/trailcare-persistence'
+import { createPrismaOrmMock } from '@plusone/prisma-orm-testing'
 
 import { USER_SESSION } from './controller-test-app'
 import { SweepStatus } from './sweep-status'
@@ -40,20 +41,21 @@ function careEntry(overrides: Record<string, unknown> = {}) {
   }
 }
 
-const uniqueViolation = () =>
-  new Prisma.PrismaClientKnownRequestError('unique', { code: 'P2002', clientVersion: 'test' })
+const uniqueViolation = () => Object.assign(new Error('unique'), { code: 'P2002' })
 
 describe('TrailService', () => {
   let service: TrailService
-  const prisma = {
+  const legacyPrisma = {
     trailArea: { findMany: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
     trail: { findUnique: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
+    trailAlias: { createMany: vi.fn(), deleteMany: vi.fn() },
     careEntry: { findMany: vi.fn() },
     trailReport: { findMany: vi.fn() },
     sweepSettings: { findUnique: vi.fn(), upsert: vi.fn() },
     sweepPause: { findMany: vi.fn(), findFirst: vi.fn(), create: vi.fn(), update: vi.fn() },
     $transaction: vi.fn(),
   }
+  const prisma = createPrismaOrmMock(PrismaService, legacyPrisma)
 
   beforeEach(async () => {
     vi.resetAllMocks()
@@ -62,7 +64,7 @@ describe('TrailService', () => {
     prisma.sweepSettings.findUnique.mockResolvedValue(null)
     prisma.sweepPause.findMany.mockResolvedValue([])
     prisma.sweepPause.findFirst.mockResolvedValue(null)
-    prisma.$transaction.mockImplementation((callback) => callback(prisma))
+    prisma.trail.findUnique.mockResolvedValue(trailRecord())
     const module = await Test.createTestingModule({
       providers: [TrailService, { provide: PrismaService, useValue: prisma }],
     }).compile()
@@ -112,11 +114,7 @@ describe('TrailService', () => {
       prisma.trailArea.findMany.mockResolvedValue([])
       await service.listTrailAreas()
       expect(prisma.careEntry.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: { type: CareType.SWEPT, trailId: undefined },
-          orderBy: { id: 'desc' },
-          distinct: ['trailId'],
-        }),
+        expect.objectContaining({ where: { type: CareType.SWEPT }, orderBy: [{ id: 'desc' }] }),
       )
     })
 
@@ -169,7 +167,7 @@ describe('TrailService', () => {
 
       expect(await service.getTrail(1)).toMatchObject({ id: 1, sweepStatus: SweepStatus.GREEN, daysSinceSwept: 0 })
       expect(prisma.careEntry.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({ where: { type: CareType.SWEPT, trailId: 1 } }),
+        expect.objectContaining({ where: { type: CareType.SWEPT, trailId: 1 }, orderBy: [{ id: 'desc' }] }),
       )
     })
 
@@ -250,9 +248,7 @@ describe('TrailService', () => {
     })
 
     it('reports deleting an unknown area as not found', async () => {
-      prisma.trailArea.delete.mockRejectedValue(
-        new Prisma.PrismaClientKnownRequestError('missing', { code: 'P2025', clientVersion: 'test' }),
-      )
+      prisma.trailArea.delete.mockRejectedValue(Object.assign(new Error('missing'), { code: 'P2025' }))
       await expect(service.deleteTrailArea(1)).rejects.toThrow(NotFoundException)
     })
   })
@@ -264,14 +260,14 @@ describe('TrailService', () => {
       await service.createTrail(10, { name: 'Klabuster', aliases: ['Klabi', 'KLABI', 'klabuster', 'Kla'] })
 
       expect(prisma.trail.create).toHaveBeenCalledWith(
-        expect.objectContaining({
-          data: expect.objectContaining({
-            name: 'Klabuster',
-            trailAreaId: 10,
-            aliases: { create: [{ name: 'Klabi' }, { name: 'Kla' }] },
-          }),
-        }),
+        expect.objectContaining({ data: expect.objectContaining({ name: 'Klabuster', trailAreaId: 10 }) }),
       )
+      expect(prisma.trailAlias.createMany).toHaveBeenCalledWith({
+        data: [
+          { trailId: 1, name: 'Klabi' },
+          { trailId: 1, name: 'Kla' },
+        ],
+      })
     })
 
     it('stores no thresholds for trails that follow the global ones', async () => {
@@ -315,20 +311,18 @@ describe('TrailService', () => {
 
     it('keeps the aliases when none are sent', async () => {
       await service.updateTrail(1, { name: 'Neu' })
-      expect(prisma.trail.update.mock.calls[0][0].data.aliases).toBeUndefined()
+      expect(prisma.trailAlias.deleteMany).not.toHaveBeenCalled()
     })
 
     it('replaces the aliases and removes the new name from them', async () => {
       await service.updateTrail(1, { name: 'Klabi', aliases: ['Klabi', 'Klabuster'] })
-      expect(prisma.trail.update.mock.calls[0][0].data.aliases).toEqual({
-        deleteMany: {},
-        create: [{ name: 'Klabuster' }],
-      })
+      expect(prisma.trailAlias.deleteMany).toHaveBeenCalledWith({ where: { trailId: 1 } })
+      expect(prisma.trailAlias.createMany).toHaveBeenCalledWith({ data: [{ trailId: 1, name: 'Klabuster' }] })
     })
 
     it('compares aliases with the existing name when the name stays', async () => {
       await service.updateTrail(1, { aliases: ['klabuster', 'K'] })
-      expect(prisma.trail.update.mock.calls[0][0].data.aliases.create).toEqual([{ name: 'K' }])
+      expect(prisma.trailAlias.createMany).toHaveBeenCalledWith({ data: [{ trailId: 1, name: 'K' }] })
     })
 
     it('sets, keeps and resets the trail’s own thresholds', async () => {

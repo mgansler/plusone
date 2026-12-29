@@ -2,41 +2,68 @@ import { plainToInstance } from 'class-transformer'
 import { validate } from 'class-validator'
 
 import { QueryActivityDto } from './dto/activity.dto'
-import { buildActivityListQuery } from './activity-list-query.util'
+import { filterAndSortActivities } from './activity-list-query.util'
 
-describe('buildActivityListQuery', () => {
-  it('sorts by ride date descending by default', () => {
-    const { where, orderBy } = buildActivityListQuery({}, { userId: 'u1' })
-    expect(where).toEqual({ userId: 'u1' })
-    expect(orderBy).toEqual([{ riddenAt: 'desc' }])
+type TestActivity = {
+  id: string
+  riddenAt: Date
+  createdAt: Date
+  duration: number | null
+  avgHr: number | null
+  maxHr: number | null
+  route: { distance: number | null; elevationGain: number | null } | null
+}
+
+function activity(id: string, riddenAt: string, distance: number | null, elevationGain: number | null): TestActivity {
+  return {
+    id,
+    riddenAt: new Date(riddenAt),
+    createdAt: new Date(riddenAt),
+    duration: null,
+    avgHr: null,
+    maxHr: null,
+    route: { distance, elevationGain },
+  }
+}
+
+describe('filterAndSortActivities', () => {
+  it('filters by date and route metrics', () => {
+    const activities = [
+      activity('within', '2026-06-01', 30_000, 700),
+      activity('too-short', '2026-06-02', 10_000, 700),
+      activity('too-low', '2026-06-03', 30_000, 100),
+      activity('too-early', '2025-12-31', 30_000, 700),
+    ]
+
+    expect(
+      filterAndSortActivities(activities, {
+        dateFrom: '2026-01-01',
+        minDistance: 20_000,
+        maxDistance: 50_000,
+        minElevation: 500,
+      }).map(({ id }) => id),
+    ).toEqual(['within'])
   })
 
-  it('filters by date range', () => {
-    const { where } = buildActivityListQuery({ dateFrom: '2026-01-01', dateTo: '2026-12-31' }, { userId: 'u1' })
-    expect(where.riddenAt).toEqual({ gte: new Date('2026-01-01'), lte: new Date('2026-12-31') })
+  it('sorts by route metric with null values last and ride date as a tie-breaker', () => {
+    const activities = [
+      activity('older', '2026-01-01', 10_000, 100),
+      activity('newer', '2026-01-02', 10_000, 100),
+      activity('no-route-metric', '2026-01-03', null, 100),
+    ]
+
+    expect(filterAndSortActivities(activities, { sortBy: 'distance', order: 'ASC' }).map(({ id }) => id)).toEqual([
+      'newer',
+      'older',
+      'no-route-metric',
+    ])
   })
 
-  it('filters by route distance and elevation gain', () => {
-    const { where } = buildActivityListQuery(
-      { minDistance: 20_000, maxDistance: 50_000, minElevation: 500 },
-      { userId: 'u1' },
-    )
-    expect(where.route).toEqual({ distance: { gte: 20_000, lte: 50_000 }, elevationGain: { gte: 500 } })
-  })
-
-  it('keeps 0 as a valid bound', () => {
-    const { where } = buildActivityListQuery({ minElevation: 0, maxElevation: 0 }, { userId: 'u1' })
-    expect(where.route).toEqual({ elevationGain: { gte: 0, lte: 0 } })
-  })
-
-  it('sorts by route columns with nulls last and date as tie-breaker', () => {
-    const { orderBy } = buildActivityListQuery({ sortBy: 'elevationGain', order: 'ASC' }, { userId: 'u1' })
-    expect(orderBy).toEqual([{ route: { elevationGain: { sort: 'asc', nulls: 'last' } } }, { riddenAt: 'desc' }])
-  })
-
-  it('sorts by nullable activity columns with nulls last', () => {
-    const { orderBy } = buildActivityListQuery({ sortBy: 'duration' }, { userId: 'u1' })
-    expect(orderBy).toEqual([{ duration: { sort: 'desc', nulls: 'last' } }, { riddenAt: 'desc' }])
+  it('keeps zero as a valid route-metric bound', () => {
+    const activities = [activity('zero', '2026-01-01', 0, 0), activity('positive', '2026-01-02', 1, 1)]
+    expect(filterAndSortActivities(activities, { minElevation: 0, maxElevation: 0 }).map(({ id }) => id)).toEqual([
+      'zero',
+    ])
   })
 })
 

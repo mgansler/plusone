@@ -15,7 +15,7 @@ export default async function runExecutor(
 
   const configPath = resolve(context.projectsConfigurations.projects[context.projectName].root, options.config)
   try {
-    execSync(`yarn prisma --config ${configPath} migrate dev`, {
+    execSync(`yarn prisma migration plan --config ${configPath}`, {
       stdio: 'inherit',
       env: process.env,
     })

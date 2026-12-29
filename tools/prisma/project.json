@@ -1,0 +1,20 @@
+{
+  "name": "prisma-tools",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "tools/prisma",
+  "targets": {
+    "test": {
+      "executor": "nx:run-commands",
+      "inputs": ["default", "{workspaceRoot}/libs/*/persistence/**/*", "{workspaceRoot}/libs/*/*-persistence/**/*"],
+      "options": {
+        "command": "node --experimental-strip-types --test tools/prisma/sqlite-legacy-copy.test.ts tools/prisma/startup-upgrade.test.ts"
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --noEmit -p tools/prisma/tsconfig.json"
+      }
+    }
+  }
+}

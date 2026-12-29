@@ -13,6 +13,20 @@ describe('DeviceDiscoveryService', () => {
   let prismaService: PrismaService
   let elgatoService: ElgatoService
   let deviceDiscoveryService: DeviceDiscoveryService
+  const discoveredQuery = {
+    firstOrThrow: vi.fn(),
+    first: vi.fn(),
+    updateFirst: vi.fn(),
+  }
+  const discoveredCollection = {
+    all: vi.fn(),
+    where: vi.fn().mockReturnValue(discoveredQuery),
+    aggregate: vi.fn(),
+  }
+  const deviceCollection = {
+    upsert: vi.fn(),
+    where: vi.fn().mockReturnValue({ first: vi.fn() }),
+  }
 
   const discoveredDevice: DiscoveredDevice = {
     displayName: 'Ring Light',
@@ -56,14 +70,9 @@ describe('DeviceDiscoveryService', () => {
     })
       .overrideProvider(PrismaService)
       .useValue({
-        discoveredDevice: {
-          findMany: vi.fn(),
-          findUniqueOrThrow: vi.fn(),
-          update: vi.fn(),
-        },
-        device: {
-          create: vi.fn(),
-          upsert: vi.fn(),
+        orm: {
+          DiscoveredDevice: discoveredCollection,
+          Device: deviceCollection,
         },
       })
       .compile()
@@ -71,6 +80,11 @@ describe('DeviceDiscoveryService', () => {
     elgatoService = moduleRef.get<ElgatoService, ElgatoService>(ElgatoService)
     deviceDiscoveryService = moduleRef.get<DeviceDiscoveryService, DeviceDiscoveryService>(DeviceDiscoveryService)
     prismaService = moduleRef.get<PrismaService, PrismaService>(PrismaService)
+    discoveredCollection.where.mockReturnValue(discoveredQuery)
+    deviceCollection.where.mockReturnValue({ first: vi.fn() })
+    discoveredQuery.firstOrThrow.mockResolvedValue(discoveredDevice)
+    discoveredQuery.updateFirst.mockResolvedValue(discoveredDevice)
+    deviceCollection.upsert.mockResolvedValue(device)
   })
 
   afterEach(() => {
@@ -79,14 +93,14 @@ describe('DeviceDiscoveryService', () => {
 
   describe('getDiscoveredDevices', () => {
     it('should return an emtpy list', async () => {
-      vi.spyOn(prismaService.discoveredDevice, 'findMany').mockResolvedValue([])
+      vi.spyOn(prismaService.orm.DiscoveredDevice, 'all').mockResolvedValue([])
 
       const actual = await deviceDiscoveryService.getDiscoveredDevices()
       expect(actual).toEqual([])
     })
 
     it('should return a single device', async () => {
-      vi.spyOn(prismaService.discoveredDevice, 'findMany').mockResolvedValue([discoveredDevice])
+      vi.spyOn(prismaService.orm.DiscoveredDevice, 'all').mockResolvedValue([discoveredDevice])
 
       const actual = await deviceDiscoveryService.getDiscoveredDevices()
       expect(actual).toEqual([discoveredDevice])
@@ -95,17 +109,13 @@ describe('DeviceDiscoveryService', () => {
 
   describe('addDiscoveredDevice', () => {
     it('should not fail on adding a already controlled device', async () => {
-      vi.spyOn(prismaService.discoveredDevice, 'findUniqueOrThrow').mockResolvedValue(discoveredDevice)
       vi.spyOn(elgatoService, 'getDeviceAccessoryInfo').mockResolvedValue(getAccessoryInfoResponseStub({}))
-      const deviceUpsertSpy = vi.spyOn(prismaService.device, 'upsert').mockResolvedValue(device)
-      const discoveredDeviceUpdateSpy = vi
-        .spyOn(prismaService.discoveredDevice, 'update')
-        .mockResolvedValue(discoveredDevice)
+      const deviceUpsertSpy = vi.spyOn(prismaService.orm.Device, 'upsert').mockResolvedValue(device)
+      const discoveredDeviceUpdateSpy = vi.spyOn(discoveredQuery, 'updateFirst').mockResolvedValue(discoveredDevice)
 
       await deviceDiscoveryService.addDiscoveredDevice('de:vi:ce:id')
 
       expect(deviceUpsertSpy).toHaveBeenCalledWith({
-        where: { macAddress: 'ma:ca:dd:re:ss' },
         create: {
           address: device.address,
           displayName: device.displayName,
@@ -115,18 +125,15 @@ describe('DeviceDiscoveryService', () => {
           type: DeviceType.RingLight,
         },
         update: { lastSeen: fakeTime },
+        conflictOn: ['macAddress'],
       })
-      expect(discoveredDeviceUpdateSpy).toHaveBeenCalledWith({
-        where: { id: 'de:vi:ce:id' },
-        data: { isControlled: true },
-      })
+      expect(discoveredDeviceUpdateSpy).toHaveBeenCalledWith({ isControlled: true })
     })
 
     it('should not add a device when accessory info cannot be retrieved', async () => {
-      vi.spyOn(prismaService.discoveredDevice, 'findUniqueOrThrow').mockResolvedValue(discoveredDevice)
       vi.spyOn(elgatoService, 'getDeviceAccessoryInfo').mockRejectedValue(new Error('Could not connect'))
-      const deviceUpsertSpy = vi.spyOn(prismaService.device, 'upsert')
-      const discoveredDeviceUpdateSpy = vi.spyOn(prismaService.discoveredDevice, 'update')
+      const deviceUpsertSpy = vi.spyOn(prismaService.orm.Device, 'upsert')
+      const discoveredDeviceUpdateSpy = vi.spyOn(discoveredQuery, 'updateFirst')
 
       await expect(deviceDiscoveryService.addDiscoveredDevice('de:vi:ce:id')).rejects.toThrow('Could not reach device.')
 
@@ -138,12 +145,11 @@ describe('DeviceDiscoveryService', () => {
   describe('addManualDevice', () => {
     it('should add a device manually', async () => {
       vi.spyOn(elgatoService, 'getDeviceAccessoryInfo').mockResolvedValue(getAccessoryInfoResponseStub({}))
-      const deviceUpsertSpy = vi.spyOn(prismaService.device, 'upsert').mockResolvedValue(device)
+      const deviceUpsertSpy = vi.spyOn(prismaService.orm.Device, 'upsert').mockResolvedValue(device)
 
       await deviceDiscoveryService.addManualDevice('127.0.0.1')
 
       expect(deviceUpsertSpy).toHaveBeenCalledWith({
-        where: { macAddress: 'ma:ca:dd:re:ss' },
         create: {
           macAddress: 'ma:ca:dd:re:ss',
           address: '127.0.0.1',
@@ -158,12 +164,13 @@ describe('DeviceDiscoveryService', () => {
           displayName: 'My Generic Display Name',
           lastSeen: new Date(),
         },
+        conflictOn: ['macAddress'],
       })
     })
 
     it('should not add a device when accessory info cannot be retrieved', async () => {
       vi.spyOn(elgatoService, 'getDeviceAccessoryInfo').mockRejectedValue(new Error('Could not connect'))
-      const deviceCreateSpy = vi.spyOn(prismaService.device, 'create')
+      const deviceCreateSpy = vi.spyOn(prismaService.orm.Device, 'upsert')
 
       await expect(deviceDiscoveryService.addManualDevice('127.0.0.1')).rejects.toThrow('Could not connect')
 

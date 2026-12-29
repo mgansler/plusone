@@ -2,7 +2,7 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common'
 import { Cron, CronExpression, SchedulerRegistry } from '@nestjs/schedule'
 import { CronJob } from 'cron'
 
-import { Prisma, PrismaService } from '@plusone/elgato-persistence'
+import { PrismaService } from '@plusone/elgato-persistence'
 
 import { DevicePowerState } from '../device/enum/device-power-state'
 import { ElgatoService } from '../elgato/elgato.service'
@@ -32,8 +32,16 @@ export class SunriseSunsetService implements OnModuleInit {
   async setSunriseTimings() {
     // We want to start/end the sequence at dawn/dusk
     try {
+      const location = await this.prismaService.orm.Location.first()
+      if (!location) {
+        this.logger.warn(
+          'Location is not set. Please set the location in the settings page of the app and restart the application. Skipping sunrise timings.',
+        )
+        return
+      }
+
       const sunriseSunsetTimes = await this.locationService.getLocationData()
-      const devices = await this.prismaService.device.findMany({ where: { sunrise: true } })
+      const devices = await this.prismaService.orm.Device.where({ sunrise: true }).all()
 
       const sunriseSequenceTotalDuration = getTotalDurationInMs(sunrise)
 
@@ -84,14 +92,6 @@ export class SunriseSunsetService implements OnModuleInit {
         )
       }
     } catch (e) {
-      if (e instanceof Prisma.PrismaClientKnownRequestError) {
-        if (e.code === 'P2025') {
-          this.logger.warn(
-            'Location is not set. Please set the location in the settings page of the app and restart the application. Skipping sunrise timings.',
-          )
-          return
-        }
-      }
       this.logger.error(e)
     }
   }

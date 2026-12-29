@@ -9,16 +9,18 @@ export class AdminService {
   constructor(private readonly prismaService: PrismaService) {}
 
   async getStats(): Promise<AdminStatsResponseDto> {
-    const [articleCount, feedCount, userCount] = await this.prismaService.$transaction([
-      this.prismaService.article.count(),
-      this.prismaService.feed.count(),
-      this.prismaService.user.count(),
-    ])
+    const [articleCount, feedCount, userCount] = await this.prismaService.db.transaction((tx) =>
+      Promise.all([
+        tx.orm.public.Article.aggregate((aggregate) => ({ count: aggregate.count() })),
+        tx.orm.public.Feed.aggregate((aggregate) => ({ count: aggregate.count() })),
+        tx.orm.public.User.aggregate((aggregate) => ({ count: aggregate.count() })),
+      ]),
+    )
 
     return {
-      articleCount,
-      feedCount,
-      userCount,
+      articleCount: articleCount.count,
+      feedCount: feedCount.count,
+      userCount: userCount.count,
     }
   }
 }

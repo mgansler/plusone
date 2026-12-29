@@ -4,8 +4,8 @@ import { SchedulerRegistry } from '@nestjs/schedule'
 import type { Item } from 'rss-parser'
 
 import type { RssReader } from '@plusone/rss'
-import type { PrismaService } from '@plusone/market-news-trader-persistence'
 
+import { createPrismaMock } from '../../test/prisma-mock'
 import type { AnalysisService } from '../analysis/analysis.service'
 import type { MarketDataService } from '../market-data/market-data.service'
 import type { RecommendationsService } from '../recommendations/recommendations.service'
@@ -23,13 +23,13 @@ describe('IngestionService', () => {
   } as Item
 
   function createService(articleCreate = vi.fn().mockResolvedValue({ id: 'article-1' })) {
-    const prisma = {
+    const prisma = createPrismaMock({
       feedSource: {
         findMany: vi.fn().mockResolvedValue([source]),
         update: vi.fn().mockResolvedValue(source),
       },
       article: { create: articleCreate },
-    } as unknown as PrismaService
+    })
     const rssReader = { fetchFeedItems: vi.fn().mockResolvedValue([item]) } as unknown as RssReader
     const analysisService = {
       pingModel: vi.fn().mockResolvedValue({

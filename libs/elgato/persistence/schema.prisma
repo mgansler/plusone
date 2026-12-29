@@ -1,24 +1,20 @@
-datasource db {
-  provider = "sqlite"
-}
-
-generator client {
-  provider   = "prisma-client"
-  output     = "src/lib/client"
-  engineType = "client"
+// use prisma-8
+capabilities {
+  +sqlite3_38
+  +sqliteDriver
 }
 
 model DiscoveredDevice {
-  id         String  @id
-  macAddress String  @unique
-  name       String
-  fqdn       String
-  host       String
-  ipv4       String?
-  port       Int
+  id           String  @id
+  macAddress   String  @unique
+  name         String
+  fqdn         String
+  host         String
+  ipv4         String?
+  port         Int
 
-  displayName String
-  productName String
+  displayName  String
+  productName  String
 
   isControlled Boolean @default(false)
 }
@@ -37,8 +33,8 @@ model Device {
   address     String
   port        Int
 
-  sunrise Boolean @default(false)
-  sunset  Boolean @default(false)
+  sunrise     Boolean    @default(false)
+  sunset      Boolean    @default(false)
 }
 
 model Color {
@@ -56,11 +52,11 @@ model Location {
 }
 
 model CommandAction {
-  id         Int    @id @default(autoincrement())
-  macAddress String
+  id          Int     @id @default(autoincrement())
+  macAddress  String
 
-  command   Command @relation(fields: [commandId], references: [id], onDelete: Cascade)
-  commandId Int
+  command     Command @relation(fields: [commandId], references: [id], onDelete: Cascade)
+  commandId   Int
 
   on          Boolean
   powerOnly   Boolean

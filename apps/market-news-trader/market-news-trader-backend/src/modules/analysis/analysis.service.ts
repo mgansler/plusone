@@ -25,27 +25,34 @@ export class AnalysisService {
   }
 
   async processPendingArticles() {
-    const articles = await this.prisma.article.findMany({
-      where: {
-        OR: [{ analysis: null }, { analysis: { is: { status: { in: ['PENDING', 'FAILED'] } } } }],
-      },
-      orderBy: [{ publishedAt: 'desc' }, { fetchedAt: 'desc' }],
-      take: 50,
-      select: { id: true },
-    })
-    this.logger.log(`Found ${articles.length} article(s) awaiting analysis.`)
+    const [articles, analyses] = await Promise.all([
+      this.prisma.orm.Article.select('id')
+        .orderBy((article) => article.publishedAt.desc())
+        .orderBy((article) => article.fetchedAt.desc())
+        .all(),
+      this.prisma.orm.Analysis.select('articleId', 'status').all(),
+    ])
+    const statusByArticleId = new Map(analyses.map(({ articleId, status }) => [articleId, status]))
+    const pendingArticleIds = articles
+      .filter(({ id }) => {
+        const status = statusByArticleId.get(id)
+        return status === undefined || status === 'PENDING' || status === 'FAILED'
+      })
+      .slice(0, 50)
+      .map(({ id }) => id)
+    this.logger.log(`Found ${pendingArticleIds.length} article(s) awaiting analysis.`)
 
     let completed = 0
     let failed = 0
-    for (const article of articles) {
-      if (await this.analyzeArticle(article.id)) {
+    for (const articleId of pendingArticleIds) {
+      if (await this.analyzeArticle(articleId)) {
         completed++
       } else {
         failed++
       }
     }
-    this.logger.log(`Analysis batch completed: ${completed}/${articles.length} succeeded, ${failed} failed.`)
-    return { processed: articles.length, completed, failed }
+    this.logger.log(`Analysis batch completed: ${completed}/${pendingArticleIds.length} succeeded, ${failed} failed.`)
+    return { processed: pendingArticleIds.length, completed, failed }
   }
 
   async analyzeArticle(articleId: string): Promise<boolean> {
@@ -55,39 +62,44 @@ export class AnalysisService {
     this.inFlight.add(articleId)
 
     try {
-      const article = await this.prisma.article.findUnique({
-        where: { id: articleId },
-        select: { id: true, title: true, description: true, url: true },
-      })
+      const article = await this.prisma.orm.Article.where({ id: articleId })
+        .select('id', 'title', 'description', 'url')
+        .first()
       if (!article) {
         throw new NotFoundException('Article not found.')
       }
 
-      const existing = await this.prisma.analysis.findUnique({ where: { articleId } })
+      const existing = await this.prisma.orm.Analysis.where({ articleId }).first()
       if (existing?.status === 'COMPLETED') {
         return true
       }
 
       const startedAt = performance.now()
       this.logger.log(`Analyzing article ${articleId} with the configured local model.`)
-      const analysis = await this.prisma.analysis.upsert({
-        where: { articleId },
+      const analysis = await this.prisma.orm.Analysis.upsert({
         create: { articleId, status: 'PENDING' },
         update: { status: 'PENDING', error: null, completedAt: null },
+        conflictOn: ['articleId'],
       })
 
       try {
         const result = await this.model.analyze(article)
-        await this.prisma.analysis.update({
-          where: { id: analysis.id },
-          data: {
+        await this.prisma.db.transaction(async (tx) => {
+          const updated = await tx.orm.Analysis.where({ id: analysis.id }).updateFirst({
             status: 'COMPLETED',
             event: result.event,
             summary: result.summary,
             error: null,
             completedAt: new Date(),
-            signals: { create: result.signals },
-          },
+          })
+          if (!updated) {
+            throw new Error(`Analysis ${analysis.id} was not found`)
+          }
+          if (result.signals.length > 0) {
+            await tx.orm.AnalysisSignal.createAll(
+              result.signals.map((signal) => ({ ...signal, analysisId: analysis.id })),
+            )
+          }
         })
         const durationMs = Math.round(performance.now() - startedAt)
         this.logger.log(
@@ -96,9 +108,10 @@ export class AnalysisService {
       } catch (error) {
         const message = (error instanceof Error ? error.message : String(error)).slice(0, 2_000)
         const durationMs = Math.round(performance.now() - startedAt)
-        await this.prisma.analysis.update({
-          where: { id: analysis.id },
-          data: { status: 'FAILED', error: message, completedAt: new Date() },
+        await this.prisma.orm.Analysis.where({ id: analysis.id }).updateFirst({
+          status: 'FAILED',
+          error: message,
+          completedAt: new Date(),
         })
         this.logger.warn(`Analysis failed for article ${articleId} in ${durationMs} ms: ${message}`)
         return false

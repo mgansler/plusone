@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config'
 import { JwtService } from '@nestjs/jwt'
 import { compare, hash } from 'bcrypt'
 
-import { Prisma, PrismaService, User } from '@plusone/feeds-persistence'
+import { isUniqueConstraintError, PrismaService, User } from '@plusone/feeds-persistence'
 
 import { Config } from '../../app/config'
 
@@ -42,27 +42,19 @@ export class AuthenticationService implements OnModuleInit {
   }
 
   async logout(user: User) {
-    await this.prismaService.user.update({
-      data: { refreshToken: null },
-      where: { id: user.id },
-    })
+    await this.prismaService.orm.public.User.whereUnique({ id: user.id }).updateFirst({ refreshToken: null })
   }
 
   async register(userRegistrationDto: UserRegistrationDto): Promise<Omit<User, 'password' | 'refreshToken'>> {
     try {
-      return await this.prismaService.user.create({
-        data: {
-          ...userRegistrationDto,
-          password: await hash(userRegistrationDto.password, 10),
-        },
-        select: { username: true, email: true, id: true, password: false, refreshToken: false, isAdmin: true },
+      return await this.prismaService.orm.public.User.select('username', 'email', 'id', 'isAdmin').create({
+        ...userRegistrationDto,
+        password: await hash(userRegistrationDto.password, 10),
       })
     } catch (e) {
-      if (e instanceof Prisma.PrismaClientKnownRequestError) {
-        if (e.code === 'P2002') {
-          this.logger.warn(`Registration failed, user with username '${userRegistrationDto.username}' already exists.`)
-          throw new HttpException(`User '${userRegistrationDto.username}' already exists`, HttpStatus.CONFLICT)
-        }
+      if (isUniqueConstraintError(e)) {
+        this.logger.warn(`Registration failed, user with username '${userRegistrationDto.username}' already exists.`)
+        throw new HttpException(`User '${userRegistrationDto.username}' already exists`, HttpStatus.CONFLICT)
       }
       this.logger.error(e)
       throw new HttpException('Internal Server Error', HttpStatus.INTERNAL_SERVER_ERROR)
@@ -70,10 +62,10 @@ export class AuthenticationService implements OnModuleInit {
   }
 
   async validateUsernamePassword(username: string, enteredPassword: string): Promise<Omit<User, 'password'> | null> {
-    const { password, ...rest } = await this.prismaService.user.findUniqueOrThrow({
-      omit: { password: false },
-      where: { username },
-    })
+    const user = await this.prismaService.orm.public.User.where({ username })
+      .select('id', 'username', 'email', 'isAdmin', 'password', 'refreshToken')
+      .firstOrThrow()
+    const { password, ...rest } = user
     if (await compare(enteredPassword, password)) {
       return rest
     }
@@ -81,11 +73,10 @@ export class AuthenticationService implements OnModuleInit {
     return null
   }
 
-  async validateRefreshToken(refreshToken: string, userId: string): Promise<User | undefined> {
-    const user = await this.prismaService.user.findUniqueOrThrow({
-      omit: { refreshToken: false },
-      where: { id: userId },
-    })
+  async validateRefreshToken(refreshToken: string, userId: string): Promise<Omit<User, 'password'> | undefined> {
+    const user = await this.prismaService.orm.public.User.whereUnique({ id: userId })
+      .select('id', 'username', 'email', 'isAdmin', 'refreshToken')
+      .firstOrThrow()
 
     if (user.refreshToken) {
       const refreshTokenIsValid = await compare(refreshToken, user.refreshToken)
@@ -105,9 +96,8 @@ export class AuthenticationService implements OnModuleInit {
       },
     )
 
-    await this.prismaService.user.update({
-      data: { refreshToken: await hash(refreshToken, 10) },
-      where: { id: user.id },
+    await this.prismaService.orm.public.User.whereUnique({ id: user.id }).updateFirst({
+      refreshToken: await hash(refreshToken, 10),
     })
 
     return refreshToken
@@ -117,16 +107,14 @@ export class AuthenticationService implements OnModuleInit {
     const username = this.configService.get('ADMIN_USER')
     const password = this.configService.get('ADMIN_PASSWORD')
 
-    if (await this.prismaService.user.findUnique({ where: { username } })) {
+    if (await this.prismaService.orm.public.User.where({ username }).select('id').first()) {
       this.logger.log('Admin user already exists, skipping creation.')
     } else {
       this.logger.log(`Admin user does not exist, creating account '${username}'`)
-      await this.prismaService.user.create({
-        data: {
-          username,
-          password: await hash(password, 10),
-          isAdmin: true,
-        },
+      await this.prismaService.orm.public.User.create({
+        username,
+        password: await hash(password, 10),
+        isAdmin: true,
       })
     }
   }

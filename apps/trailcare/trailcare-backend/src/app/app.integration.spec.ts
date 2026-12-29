@@ -31,7 +31,7 @@ describe('Trailcare API', () => {
     process.env[TRAILCARE_INITIAL_ACCESS_PASSWORD] = USER_PASSWORD
 
     const workspaceRoot = resolve(__dirname, '../../../../..')
-    execSync('yarn prisma --config libs/trailcare/persistence/prisma.config.ts migrate deploy', {
+    execSync('yarn prisma db migrate --config libs/trailcare/persistence/prisma.config.ts', {
       cwd: workspaceRoot,
       env: process.env,
       stdio: 'ignore',
@@ -232,10 +232,7 @@ describe('Trailcare API', () => {
 
     it('rejects expired sessions and unknown tokens', async () => {
       const expiring = await login(USER_PASSWORD)
-      await prisma.session.update({
-        where: { id: hashToken(expiring) },
-        data: { expiresAt: new Date(Date.now() - 1) },
-      })
+      await prisma.orm.Session.where({ id: hashToken(expiring) }).updateFirst({ expiresAt: new Date(Date.now() - 1) })
 
       await api().get('/api/trail-areas').set('Cookie', expiring).expect(401)
       await api().get('/api/auth/session').set('Cookie', expiring).expect(200, { authenticated: false })
@@ -244,8 +241,8 @@ describe('Trailcare API', () => {
 
     it('stores only a hash of the session token', async () => {
       const cookie = await login(USER_PASSWORD)
-      expect(await prisma.session.findUnique({ where: { id: cookie.split('=')[1] } })).toBeNull()
-      expect(await prisma.session.findUnique({ where: { id: hashToken(cookie) } })).not.toBeNull()
+      expect(await prisma.orm.Session.where({ id: cookie.split('=')[1] }).first()).toBeNull()
+      expect(await prisma.orm.Session.where({ id: hashToken(cookie) }).first()).not.toBeNull()
     })
 
     it('requires a session for admin endpoints before checking the role', async () => {
@@ -337,10 +334,7 @@ describe('Trailcare API', () => {
         .send({ type: 'SWEPT' })
         .expect(201)
 
-      await prisma.careEntry.update({
-        where: { id: entry.body.id },
-        data: { createdAt: new Date(Date.now() - 60_000) },
-      })
+      await prisma.orm.CareEntry.where({ id: entry.body.id }).updateFirst({ createdAt: new Date(Date.now() - 60_000) })
 
       const log = await api().get(`/api/trails/${trail.id}/care-entries`).set('Cookie', user).expect(200)
       expect(log.body[0].undoableUntil).toBeUndefined()
@@ -458,9 +452,8 @@ describe('Trailcare API', () => {
         hasActiveObstacle: false,
       })
 
-      await prisma.trailReport.update({
-        where: { id: resolved.body.id },
-        data: { performedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000) },
+      await prisma.orm.TrailReport.where({ id: resolved.body.id }).updateFirst({
+        performedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
       })
       expect((await api().get(`/api/trails/${trail.id}`).set('Cookie', user).expect(200)).body.sweepStatus).toBe('RED')
     })
@@ -492,8 +485,14 @@ describe('Trailcare API', () => {
         hasActiveObstacle: false,
       })
 
-      const reportsBefore = await prisma.trailReport.count({ where: { trailId: trail.id } })
-      const workBefore = await prisma.careEntry.count({ where: { trailId: trail.id } })
+      const reportsBefore = (
+        await prisma.orm.TrailReport.where({ trailId: trail.id }).aggregate((aggregate) => ({
+          count: aggregate.count(),
+        }))
+      ).count
+      const workBefore = (
+        await prisma.orm.CareEntry.where({ trailId: trail.id }).aggregate((aggregate) => ({ count: aggregate.count() }))
+      ).count
       await api()
         .post(`/api/trails/${trail.id}/reports`)
         .set('Cookie', user)
@@ -504,8 +503,20 @@ describe('Trailcare API', () => {
         .set('Cookie', user)
         .send({ condition: 'CLEAR', workTypes: ['SWEPT', 'SWEPT'] })
         .expect(400)
-      expect(await prisma.trailReport.count({ where: { trailId: trail.id } })).toBe(reportsBefore)
-      expect(await prisma.careEntry.count({ where: { trailId: trail.id } })).toBe(workBefore)
+      expect(
+        (
+          await prisma.orm.TrailReport.where({ trailId: trail.id }).aggregate((aggregate) => ({
+            count: aggregate.count(),
+          }))
+        ).count,
+      ).toBe(reportsBefore)
+      expect(
+        (
+          await prisma.orm.CareEntry.where({ trailId: trail.id }).aggregate((aggregate) => ({
+            count: aggregate.count(),
+          }))
+        ).count,
+      ).toBe(workBefore)
     })
 
     it('lists bundled work with its report and undoes the entire report within the creator window', async () => {
@@ -535,11 +546,23 @@ describe('Trailcare API', () => {
 
       await api().delete(`/api/care-entries/${workEntryIds[0]}`).set('Cookie', user).expect(400)
       await api().delete(`/api/trails/${trail.id}/reports/${reportId}`).set('Cookie', otherUser).expect(403)
-      expect(await prisma.trailReport.count({ where: { id: reportId } })).toBe(1)
+      expect(
+        (await prisma.orm.TrailReport.where({ id: reportId }).aggregate((aggregate) => ({ count: aggregate.count() })))
+          .count,
+      ).toBe(1)
 
       await api().delete(`/api/trails/${trail.id}/reports/${reportId}`).set('Cookie', user).expect(204)
-      expect(await prisma.trailReport.count({ where: { id: reportId } })).toBe(0)
-      expect(await prisma.careEntry.count({ where: { id: { in: workEntryIds } } })).toBe(0)
+      expect(
+        (await prisma.orm.TrailReport.where({ id: reportId }).aggregate((aggregate) => ({ count: aggregate.count() })))
+          .count,
+      ).toBe(0)
+      expect(
+        (
+          await prisma.orm.CareEntry.where((entry) => entry.id.in(workEntryIds)).aggregate((aggregate) => ({
+            count: aggregate.count(),
+          }))
+        ).count,
+      ).toBe(0)
       expect((await api().get(`/api/trails/${trail.id}`).set('Cookie', user).expect(200)).body.sweepStatus).toBe('RED')
     })
 
@@ -579,7 +602,13 @@ describe('Trailcare API', () => {
           { type: 'REPAIR', performedAt: '2026-10-28T12:00:00.000Z', performedBy: 'Mika', comment: 'Freier Weg' },
         ],
       })
-      expect(await prisma.careEntry.count({ where: { reportId: created.body.id } })).toBe(1)
+      expect(
+        (
+          await prisma.orm.CareEntry.where({ reportId: created.body.id }).aggregate((aggregate) => ({
+            count: aggregate.count(),
+          }))
+        ).count,
+      ).toBe(1)
     })
 
     it('includes reports as single events in the global admin care log', async () => {
@@ -621,9 +650,8 @@ describe('Trailcare API', () => {
         .set('Cookie', user)
         .send({ condition: 'CLEAR' })
         .expect(201)
-      await prisma.trailReport.update({
-        where: { id: created.body.id },
-        data: { createdAt: new Date(Date.now() - 20_000) },
+      await prisma.orm.TrailReport.where({ id: created.body.id }).updateFirst({
+        createdAt: new Date(Date.now() - 20_000),
       })
 
       await api().delete(`/api/trails/${trail.id}/reports/${created.body.id}`).set('Cookie', user).expect(403)

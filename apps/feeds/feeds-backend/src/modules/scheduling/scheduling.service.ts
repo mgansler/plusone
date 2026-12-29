@@ -3,7 +3,7 @@ import { Cron, CronExpression } from '@nestjs/schedule'
 import { Item } from 'rss-parser'
 import { ZodError } from 'zod'
 
-import { Feed, Prisma } from '@plusone/feeds-persistence'
+import { Feed, isUniqueConstraintError } from '@plusone/feeds-persistence'
 
 import { ArticleService } from '../article/article.service'
 import { FeedService } from '../feed/feed.service'
@@ -38,8 +38,9 @@ export class SchedulingService {
         await this.articleService.create(item, feed)
         savedArticles++
       } catch (error) {
-        if (error instanceof Prisma.PrismaClientKnownRequestError) {
-          this.logger.warn(`Failed to save article for '${feed.originalTitle}': ${error.code}\n ${error.message}`)
+        if (isUniqueConstraintError(error)) {
+          const message = error instanceof Error ? error.message : String(error)
+          this.logger.warn(`Failed to save article for '${feed.originalTitle}': unique constraint\n ${message}`)
         } else if (error instanceof ZodError) {
           const paths = error.issues.map((e) => e.path)
           this.logger.warn(

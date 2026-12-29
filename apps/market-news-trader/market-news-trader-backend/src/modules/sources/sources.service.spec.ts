@@ -1,14 +1,14 @@
 import { ConflictException, NotFoundException } from '@nestjs/common'
 
-import type { PrismaService } from '@plusone/market-news-trader-persistence'
+import { createPrismaMock } from '../../test/prisma-mock'
 
 import { SourcesService } from './sources.service'
 
 describe('SourcesService', () => {
   it('trims source fields before creating a source', async () => {
-    const prisma = {
+    const prisma = createPrismaMock({
       feedSource: { create: vi.fn().mockResolvedValue({ id: 'source-1' }) },
-    } as unknown as PrismaService
+    })
     const service = new SourcesService(prisma)
 
     await service.create({ name: '  Reuters  ', feedUrl: ' https://example.com/feed.xml ' })
@@ -19,9 +19,9 @@ describe('SourcesService', () => {
   })
 
   it('maps duplicate feed URLs to a conflict response', async () => {
-    const prisma = {
+    const prisma = createPrismaMock({
       feedSource: { create: vi.fn().mockRejectedValue({ code: 'P2002' }) },
-    } as unknown as PrismaService
+    })
     const service = new SourcesService(prisma)
 
     await expect(service.create({ name: 'Reuters', feedUrl: 'https://example.com/feed.xml' })).rejects.toBeInstanceOf(
@@ -30,12 +30,13 @@ describe('SourcesService', () => {
   })
 
   it('does not delete sources that have stored articles', async () => {
-    const prisma = {
+    const prisma = createPrismaMock({
       feedSource: {
         findUnique: vi.fn().mockResolvedValue({ id: 'source-1', _count: { articles: 1 } }),
         delete: vi.fn(),
       },
-    } as unknown as PrismaService
+      article: { count: vi.fn().mockResolvedValue(1) },
+    })
     const service = new SourcesService(prisma)
 
     await expect(service.remove('source-1')).rejects.toBeInstanceOf(ConflictException)
@@ -43,9 +44,10 @@ describe('SourcesService', () => {
   })
 
   it('returns not found when deleting a missing source', async () => {
-    const prisma = {
+    const prisma = createPrismaMock({
       feedSource: { findUnique: vi.fn().mockResolvedValue(null), delete: vi.fn() },
-    } as unknown as PrismaService
+      article: { count: vi.fn().mockResolvedValue(0) },
+    })
     const service = new SourcesService(prisma)
 
     await expect(service.remove('missing')).rejects.toBeInstanceOf(NotFoundException)

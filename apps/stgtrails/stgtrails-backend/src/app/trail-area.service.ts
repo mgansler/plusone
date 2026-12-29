@@ -3,7 +3,7 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common'
 import { AxiosResponse } from 'axios'
 import { lastValueFrom } from 'rxjs'
 
-import { Prisma, PrismaService } from '@plusone/stgtrails-persistence'
+import { PrismaService } from '@plusone/stgtrails-persistence'
 
 import { AppService } from './app.service'
 import { CountryListResponseDto } from './dto/country-list-response.dto'
@@ -14,8 +14,6 @@ import { TrailAreaUpdateDto } from './dto/trail-area-update.dto'
 import { TrailCreateDto } from './dto/trail-create.dto'
 import { TrailUpdateDto } from './dto/trail-update.dto'
 import { OsmService } from './osm.service'
-
-import TrailAreaCreateArgs = Prisma.TrailAreaCreateArgs
 
 @Injectable()
 export class TrailAreaService implements OnModuleInit {
@@ -72,75 +70,82 @@ export class TrailAreaService implements OnModuleInit {
     }
   }
 
-  public async
-
-  public async getTrailAreas(country: string, state: string): Promise<Array<TrailAreaResponseDto>> {
-    return this.prisma.trailArea.findMany({ where: { country, state } })
+  public async getTrailAreas(country?: string, state?: string): Promise<Array<TrailAreaResponseDto>> {
+    // Prisma 8 rejects undefined filter values instead of ignoring them, and both query parameters are optional
+    return this.prisma.orm.TrailArea.where({
+      ...(country !== undefined && { country }),
+      ...(state !== undefined && { state }),
+    }).all()
   }
 
   public async updateTrailArea(trailAreaId: number, trail: TrailAreaUpdateDto) {
-    const trailArea = await this.prisma.trailArea.update({
-      where: { id: trailAreaId },
-      data: trail,
-    })
+    const trailArea = await this.prisma.orm.TrailArea.where({ id: trailAreaId }).updateFirst(trail)
+    if (!trailArea) {
+      throw new Error(`Trail area ${trailAreaId} was not found`)
+    }
     await this.appService.fetchDataForNewArea(trailArea)
     return trailArea
   }
 
   public async deleteTrailArea(trailAreaId: number) {
-    if ((await this.prisma.trail.count({ where: { trailAreaId } })) > 0) {
+    const trailCount = await this.prisma.orm.Trail.where({ trailAreaId }).aggregate((aggregate) => ({
+      count: aggregate.count(),
+    }))
+    if (trailCount.count > 0) {
       throw new Error("Can't delete a trail area with attached trails.")
     }
 
-    return this.prisma.$transaction(async (tx) => {
-      await tx.sunriseSunset.deleteMany({ where: { trailAreaId } })
-      await tx.weatherData.deleteMany({ where: { trailAreaId } })
-      return tx.trailArea.delete({ where: { id: trailAreaId } })
+    return this.prisma.db.transaction(async (tx) => {
+      await tx.orm.SunriseSunset.where({ trailAreaId }).deleteAll()
+      await tx.orm.WeatherData.where({ trailAreaId }).deleteAll()
+      return tx.orm.TrailArea.where({ id: trailAreaId }).deleteFirst()
     })
   }
 
   public async createTrail(trailAreaId: number, trail: TrailCreateDto) {
-    return this.prisma.trail.create({ data: { name: trail.name, trailAreaId } })
+    return this.prisma.orm.Trail.create({ name: trail.name, trailAreaId })
   }
 
   public async getTrailsOfArea(trailAreaId: number) {
-    return this.prisma.trail.findMany({ where: { trailAreaId } })
+    return this.prisma.orm.Trail.where({ trailAreaId }).all()
   }
 
   public async updateTrail(trailId: number, trail: TrailUpdateDto) {
-    return this.prisma.trail.update({ where: { id: trailId }, data: trail })
+    const updated = await this.prisma.orm.Trail.where({ id: trailId }).updateFirst(trail)
+    if (!updated) {
+      throw new Error(`Trail ${trailId} was not found`)
+    }
+    return updated
   }
 
   public async deleteTrail(trailId: number) {
-    return this.prisma.trail.delete({ where: { id: trailId } })
+    return this.prisma.orm.Trail.where({ id: trailId }).deleteFirst()
   }
 
-  private async createTrailArea(data: TrailAreaCreateArgs['data']) {
+  private async createTrailArea(data: TrailAreaCreateFromCoordinatesDto) {
     const address = await this.osmService.reverseLookup({ latitude: data.latitude, longitude: data.longitude })
-    const trailArea = await this.prisma.trailArea.create({
-      data: { ...data, country: address.countryCode, state: address.stateCode },
+    const trailArea = await this.prisma.orm.TrailArea.create({
+      ...data,
+      country: address.countryCode,
+      state: address.stateCode,
     })
     await this.appService.fetchDataForNewArea(trailArea)
     return trailArea
   }
 
   private async findTrailAreasWithUnknownCountryAndState(): Promise<Array<TrailAreaResponseDto>> {
-    return this.prisma.trailArea.findMany({
-      where: { AND: [{ country: OsmService.UnknownLocation }, { state: OsmService.UnknownLocation }] },
-    })
+    return this.prisma.orm.TrailArea.where({
+      country: OsmService.UnknownLocation,
+      state: OsmService.UnknownLocation,
+    }).all()
   }
 
   private async updateTrailAreaCountryAndState(trailAreaId: number, country: string, state: string) {
-    return this.prisma.trailArea.update({
-      where: { id: trailAreaId },
-      data: { country, state },
-    })
+    return this.prisma.orm.TrailArea.where({ id: trailAreaId }).updateFirst({ country, state })
   }
 
   public async getCountries(): Promise<Array<CountryListResponseDto>> {
-    return this.prisma.trailArea.findMany({
-      distinct: ['country', 'state'],
-      select: { country: true, state: true },
-    })
+    const trailAreas = await this.prisma.orm.TrailArea.select('country', 'state').all()
+    return [...new Map(trailAreas.map((trailArea) => [`${trailArea.country}:${trailArea.state}`, trailArea])).values()]
   }
 }

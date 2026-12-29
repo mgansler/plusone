@@ -17,6 +17,18 @@ describe('DeviceService', () => {
 
   const lastSeen = new Date()
   const deviceStub = getDevice(DeviceType.LightStrip, lastSeen)
+  const deviceQuery = {
+    firstOrThrow: vi.fn(),
+    updateFirst: vi.fn(),
+    all: vi.fn(),
+    aggregate: vi.fn(),
+  }
+  const deviceCollection = {
+    where: vi.fn().mockReturnValue(deviceQuery),
+    select: vi.fn().mockReturnValue(deviceQuery),
+    all: vi.fn(),
+    aggregate: vi.fn(),
+  }
 
   beforeAll(() => {
     vi.useFakeTimers()
@@ -33,10 +45,7 @@ describe('DeviceService', () => {
         {
           provide: PrismaService,
           useValue: {
-            device: {
-              findUniqueOrThrow: vi.fn(),
-              update: vi.fn(),
-            },
+            orm: { Device: deviceCollection },
           },
         },
         {
@@ -58,7 +67,8 @@ describe('DeviceService', () => {
     prismaService = moduleRef.get<PrismaService, PrismaService>(PrismaService)
     elgatoService = moduleRef.get<ElgatoService, ElgatoService>(ElgatoService)
 
-    vi.spyOn(prismaService.device, 'findUniqueOrThrow').mockResolvedValue(deviceStub)
+    deviceQuery.firstOrThrow.mockResolvedValue(deviceStub)
+    deviceQuery.updateFirst.mockResolvedValue(deviceStub)
   })
 
   afterEach(() => {
@@ -103,17 +113,13 @@ describe('DeviceService', () => {
   describe('setDisplayName', () => {
     it('should update the display name', async () => {
       const setDisplayNameSpy = vi.spyOn(elgatoService, 'setDisplayName')
-      const updateSpy = vi.spyOn(prismaService.device, 'update')
+      const updateSpy = vi.spyOn(deviceQuery, 'updateFirst')
 
       await deviceService.setDisplayName('aa:bb:cc:dd:ee:ff', { displayName: 'New Display Name' })
 
       expect(setDisplayNameSpy).toHaveBeenCalledWith(deviceStub, 'New Display Name')
-      expect(updateSpy).toHaveBeenCalledWith({
-        where: { macAddress: 'aa:bb:cc:dd:ee:ff' },
-        data: {
-          displayName: 'New Display Name',
-        },
-      })
+      expect(prismaService.orm.Device.where).toHaveBeenCalledWith({ macAddress: 'aa:bb:cc:dd:ee:ff' })
+      expect(updateSpy).toHaveBeenCalledWith({ displayName: 'New Display Name' })
     })
   })
 

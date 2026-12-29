@@ -27,19 +27,36 @@ class VerificationError extends Error {
 }
 
 type MockFunction = ReturnType<typeof vi.fn>
+type MockCollection = {
+  where: MockFunction
+  first: MockFunction
+  all: MockFunction
+  create: MockFunction
+  updateFirst: MockFunction
+  deleteAll: MockFunction
+}
 type MockPrisma = {
-  energyAuthState: { findUnique: MockFunction; create: MockFunction; update: MockFunction }
-  energyPasskey: {
-    findMany: MockFunction
-    findUnique: MockFunction
-    create: MockFunction
-    update: MockFunction
-    deleteMany: MockFunction
+  orm: {
+    EnergyAuthState: MockCollection
+    EnergyPasskey: MockCollection
+    EnergySession: MockCollection
   }
-  energySession: { findUnique: MockFunction; create: MockFunction; delete: MockFunction; deleteMany: MockFunction }
-  $transaction: MockFunction
+  db: { transaction: MockFunction }
 }
 type MockResponse = { cookie: MockFunction; clearCookie: MockFunction }
+
+function createCollection(): MockCollection {
+  const collection: MockCollection = {
+    where: vi.fn(),
+    first: vi.fn().mockResolvedValue(null),
+    all: vi.fn().mockResolvedValue([]),
+    create: vi.fn(),
+    updateFirst: vi.fn(),
+    deleteAll: vi.fn(),
+  }
+  collection.where.mockReturnValue(collection)
+  return collection
+}
 
 describe('EnergyAuthService', () => {
   let service: EnergyAuthService
@@ -47,17 +64,18 @@ describe('EnergyAuthService', () => {
   let response: MockResponse
 
   beforeEach(() => {
+    const orm = {
+      EnergyAuthState: createCollection(),
+      EnergyPasskey: createCollection(),
+      EnergySession: createCollection(),
+    }
     prisma = {
-      energyAuthState: { findUnique: vi.fn().mockResolvedValue(null), create: vi.fn(), update: vi.fn() },
-      energyPasskey: {
-        findMany: vi.fn().mockResolvedValue([]),
-        findUnique: vi.fn(),
-        create: vi.fn(),
-        update: vi.fn(),
-        deleteMany: vi.fn(),
+      orm,
+      db: {
+        transaction: vi.fn(async (callback: (transaction: { orm: typeof orm }) => Promise<unknown>) =>
+          callback({ orm }),
+        ),
       },
-      energySession: { findUnique: vi.fn(), create: vi.fn(), delete: vi.fn(), deleteMany: vi.fn() },
-      $transaction: vi.fn(async (callback: (transaction: typeof prisma) => Promise<unknown>) => callback(prisma)),
     }
     response = { cookie: vi.fn(), clearCookie: vi.fn() }
     const configValues: Record<string, unknown> = {
@@ -136,12 +154,12 @@ describe('EnergyAuthService', () => {
 
     expect(result.authenticated).toBe(true)
     expect(result.recoveryCode).toHaveLength(32)
-    expect(prisma.energyAuthState.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({
+    expect(prisma.orm.EnergyAuthState.create).toHaveBeenCalledWith(
+      expect.objectContaining({
         id: 'owner',
         recoveryCodeHash: expect.not.stringContaining(result.recoveryCode),
       }),
-    })
+    )
     expect(verifyRegistrationResponse).toHaveBeenCalledWith(
       expect.objectContaining({ expectedChallenge: 'registration-challenge', expectedOrigin: origin }),
     )
@@ -154,9 +172,9 @@ describe('EnergyAuthService', () => {
 
   it('verifies a login assertion and advances the passkey signature counter', async () => {
     const logSpy = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined)
-    prisma.energyAuthState.findUnique.mockResolvedValue({ userHandle: 'dXNlci1oYW5kbGU' })
-    prisma.energyPasskey.findMany.mockResolvedValue([{ credentialId: 'credential-id', transports: '["internal"]' }])
-    prisma.energyPasskey.findUnique.mockResolvedValue({
+    prisma.orm.EnergyAuthState.first.mockResolvedValue({ userHandle: 'dXNlci1oYW5kbGU' })
+    prisma.orm.EnergyPasskey.all.mockResolvedValue([{ credentialId: 'credential-id', transports: '["internal"]' }])
+    prisma.orm.EnergyPasskey.first.mockResolvedValue({
       credentialId: 'credential-id',
       publicKey: new Uint8Array([1, 2]),
       counter: 1,
@@ -174,11 +192,8 @@ describe('EnergyAuthService', () => {
     expect(verifyAuthenticationResponse).toHaveBeenCalledWith(
       expect.objectContaining({ expectedChallenge: 'login-challenge', requireUserVerification: true }),
     )
-    expect(prisma.energyPasskey.update).toHaveBeenCalledWith({
-      where: { credentialId: 'credential-id' },
-      data: expect.objectContaining({ counter: 2 }),
-    })
-    expect(prisma.energySession.create).toHaveBeenCalledOnce()
+    expect(prisma.orm.EnergyPasskey.updateFirst).toHaveBeenCalledWith(expect.objectContaining({ counter: 2 }))
+    expect(prisma.orm.EnergySession.create).toHaveBeenCalledOnce()
     expect(logSpy).toHaveBeenCalledWith(JSON.stringify({ event: 'auth.login.succeeded' }))
     await expect(
       service.finishLogin(
@@ -203,9 +218,9 @@ describe('EnergyAuthService', () => {
 
   it('logs an unknown passkey without exposing the credential or flow token', async () => {
     const logSpy = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined)
-    prisma.energyAuthState.findUnique.mockResolvedValue({ userHandle: 'dXNlci1oYW5kbGU' })
-    prisma.energyPasskey.findMany.mockResolvedValue([{ credentialId: 'private-credential-id', transports: '[]' }])
-    prisma.energyPasskey.findUnique.mockResolvedValue(null)
+    prisma.orm.EnergyAuthState.first.mockResolvedValue({ userHandle: 'dXNlci1oYW5kbGU' })
+    prisma.orm.EnergyPasskey.all.mockResolvedValue([{ credentialId: 'private-credential-id', transports: '[]' }])
+    prisma.orm.EnergyPasskey.first.mockResolvedValue(null)
 
     await service.startLogin(createRequest(origin), response as never)
     const flowToken = getCookieValue(response, 'energy_auth_flow')
@@ -226,9 +241,9 @@ describe('EnergyAuthService', () => {
 
   it('logs only the exception type when passkey verification throws', async () => {
     const logSpy = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined)
-    prisma.energyAuthState.findUnique.mockResolvedValue({ userHandle: 'dXNlci1oYW5kbGU' })
-    prisma.energyPasskey.findMany.mockResolvedValue([{ credentialId: 'private-credential-id', transports: '[]' }])
-    prisma.energyPasskey.findUnique.mockResolvedValue({
+    prisma.orm.EnergyAuthState.first.mockResolvedValue({ userHandle: 'dXNlci1oYW5kbGU' })
+    prisma.orm.EnergyPasskey.all.mockResolvedValue([{ credentialId: 'private-credential-id', transports: '[]' }])
+    prisma.orm.EnergyPasskey.first.mockResolvedValue({
       credentialId: 'private-credential-id',
       publicKey: new Uint8Array([1, 2]),
       counter: 1,
@@ -265,7 +280,7 @@ describe('EnergyAuthService', () => {
       userHandle: 'dXNlci1oYW5kbGU',
       recoveryCodeHash: createHash('sha256').update(recoveryCode).digest('hex'),
     }
-    prisma.energyAuthState.findUnique.mockResolvedValue(state)
+    prisma.orm.EnergyAuthState.first.mockResolvedValue(state)
 
     await service.startRecovery(createRequest(origin), response as never, recoveryCode)
     const flowToken = getCookieValue(response, 'energy_auth_flow')
@@ -276,26 +291,22 @@ describe('EnergyAuthService', () => {
     )
 
     expect(result.recoveryCode).toHaveLength(32)
-    expect(prisma.energyPasskey.deleteMany).toHaveBeenCalledOnce()
-    expect(prisma.energySession.deleteMany).toHaveBeenCalledOnce()
-    expect(prisma.energyAuthState.update).toHaveBeenCalledWith({
-      where: { id: 'owner' },
-      data: { recoveryCodeHash: expect.any(String) },
-    })
+    expect(prisma.orm.EnergyPasskey.deleteAll).toHaveBeenCalledOnce()
+    expect(prisma.orm.EnergySession.deleteAll).toHaveBeenCalledOnce()
+    expect(prisma.orm.EnergyAuthState.updateFirst).toHaveBeenCalledWith({ recoveryCodeHash: expect.any(String) })
     expect(result.recoveryCode).not.toBe(recoveryCode)
   })
 
   it('rejects expired sessions and removes them from storage', async () => {
     const sessionToken = 's'.repeat(43)
-    prisma.energySession.findUnique.mockResolvedValue({ expiresAt: new Date(Date.now() - 1) })
+    prisma.orm.EnergySession.first.mockResolvedValue({ expiresAt: new Date(Date.now() - 1) })
 
     await expect(service.isAuthenticatedRequest(createRequest(origin, `energy_session=${sessionToken}`))).resolves.toBe(
       false,
     )
 
-    expect(prisma.energySession.deleteMany).toHaveBeenCalledWith({
-      where: { tokenHash: expect.any(String) },
-    })
+    expect(prisma.orm.EnergySession.where).toHaveBeenCalledWith({ tokenHash: expect.any(String) })
+    expect(prisma.orm.EnergySession.deleteAll).toHaveBeenCalledOnce()
   })
 })
 

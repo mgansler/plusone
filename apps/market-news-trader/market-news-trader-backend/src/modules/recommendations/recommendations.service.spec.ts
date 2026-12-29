@@ -1,7 +1,6 @@
 import type { ConfigService } from '@nestjs/config'
 
-import type { PrismaService } from '@plusone/market-news-trader-persistence'
-
+import { createPrismaMock } from '../../test/prisma-mock'
 import type { PaperTradingService } from '../paper-trading/paper-trading.service'
 import type { MarketDataService } from '../market-data/market-data.service'
 
@@ -138,7 +137,7 @@ describe('RecommendationsService', () => {
     const watchlistItem = {
       findMany: vi.fn().mockResolvedValue((options.watchlistSymbols ?? ['AAPL']).map((symbol) => ({ symbol }))),
     }
-    const prisma = {
+    const prisma = createPrismaMock({
       analysis: {
         findUnique: vi.fn().mockResolvedValue({
           id: 'analysis-1',
@@ -217,7 +216,7 @@ describe('RecommendationsService', () => {
           .mockImplementation(({ create }) => Promise.resolve({ id: `rec-${create.signalId}`, ...create })),
         findMany: vi.fn().mockResolvedValue(options.pending ?? []),
       },
-    } as unknown as PrismaService
+    })
     const paperTrading = {
       executeRecommendation: vi.fn().mockResolvedValue({ id: 'trade-1' }),
       refreshPositionQuotes: vi.fn().mockResolvedValue({ checked: 0, updated: 0 }),
@@ -396,7 +395,7 @@ describe('RecommendationsService', () => {
       failedAnalyses: 0,
     })
     expect(prisma.analysis.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { status: 'COMPLETED', signals: expect.any(Object) } }),
+      expect.objectContaining({ where: { status: 'COMPLETED' }, include: { signals: true } }),
     )
     expect(prisma.eventGroup.create).toHaveBeenCalledOnce()
     expect(prisma.recommendation.upsert).not.toHaveBeenCalled()

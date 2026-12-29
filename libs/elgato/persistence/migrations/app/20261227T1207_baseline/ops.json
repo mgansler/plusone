@@ -1,0 +1,366 @@
+[
+  {
+    "id": "table.Color",
+    "label": "Create table Color",
+    "summary": "Creates table Color with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "Color"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Color\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Color"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Color\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Color\"",
+        "sql": "CREATE TABLE \"Color\" (\n  \"brightness\" INTEGER NOT NULL,\n  \"hue\" INTEGER,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"saturation\" INTEGER,\n  \"temperature\" INTEGER\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Color\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Color"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Color\""
+        }
+      },
+      {
+        "description": "verify table \"Color\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('Color')) = 5 AND (SELECT COUNT(*) FROM pragma_table_info('Color') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('brightness', 'integer', 1, 0), ('hue', 'integer', 0, 0), ('id', 'integer', 0, 1), ('saturation', 'integer', 0, 0), ('temperature', 'integer', 0, 0))) = 5"
+      }
+    ]
+  },
+  {
+    "id": "table.Command",
+    "label": "Create table Command",
+    "summary": "Creates table Command with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "Command"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Command\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Command"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Command\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Command\"",
+        "sql": "CREATE TABLE \"Command\" (\n  \"hash\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"name\" TEXT NOT NULL,\n  UNIQUE (\"hash\"),\n  UNIQUE (\"name\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Command\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Command"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Command\""
+        }
+      },
+      {
+        "description": "verify table \"Command\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('Command')) = 3 AND (SELECT COUNT(*) FROM pragma_table_info('Command') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('hash', 'text', 1, 0), ('id', 'integer', 0, 1), ('name', 'text', 1, 0))) = 3"
+      }
+    ]
+  },
+  {
+    "id": "table.CommandAction",
+    "label": "Create table CommandAction",
+    "summary": "Creates table CommandAction with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "CommandAction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CommandAction\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "CommandAction"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"CommandAction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CommandAction\"",
+        "sql": "CREATE TABLE \"CommandAction\" (\n  \"brightness\" INTEGER,\n  \"commandId\" INTEGER NOT NULL,\n  \"hue\" INTEGER,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"macAddress\" TEXT NOT NULL,\n  \"on\" INTEGER NOT NULL,\n  \"powerOnly\" INTEGER NOT NULL,\n  \"saturation\" INTEGER,\n  \"temperature\" INTEGER,\n  FOREIGN KEY (\"commandId\") REFERENCES \"Command\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CommandAction\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "CommandAction"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CommandAction\""
+        }
+      },
+      {
+        "description": "verify table \"CommandAction\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('CommandAction')) = 9 AND (SELECT COUNT(*) FROM pragma_table_info('CommandAction') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('brightness', 'integer', 0, 0), ('commandId', 'integer', 1, 0), ('hue', 'integer', 0, 0), ('id', 'integer', 0, 1), ('macAddress', 'text', 1, 0), ('on', 'integer', 1, 0), ('powerOnly', 'integer', 1, 0), ('saturation', 'integer', 0, 0), ('temperature', 'integer', 0, 0))) = 9"
+      }
+    ]
+  },
+  {
+    "id": "table.Device",
+    "label": "Create table Device",
+    "summary": "Creates table Device with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "Device"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Device\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Device"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Device\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Device\"",
+        "sql": "CREATE TABLE \"Device\" (\n  \"address\" TEXT NOT NULL,\n  \"displayName\" TEXT NOT NULL,\n  \"lastSeen\" TEXT,\n  \"macAddress\" TEXT NOT NULL,\n  \"port\" INTEGER NOT NULL,\n  \"sunrise\" INTEGER NOT NULL DEFAULT 0,\n  \"sunset\" INTEGER NOT NULL DEFAULT 0,\n  \"type\" TEXT NOT NULL,\n  PRIMARY KEY (\"macAddress\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Device\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Device"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Device\""
+        }
+      },
+      {
+        "description": "verify table \"Device\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('Device')) = 8 AND (SELECT COUNT(*) FROM pragma_table_info('Device') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('address', 'text', 1, 0), ('displayName', 'text', 1, 0), ('lastSeen', 'text', 0, 0), ('macAddress', 'text', 1, 1), ('port', 'integer', 1, 0), ('sunrise', 'integer', 1, 0), ('sunset', 'integer', 1, 0), ('type', 'text', 1, 0))) = 8"
+      }
+    ]
+  },
+  {
+    "id": "table.DiscoveredDevice",
+    "label": "Create table DiscoveredDevice",
+    "summary": "Creates table DiscoveredDevice with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "DiscoveredDevice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"DiscoveredDevice\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "DiscoveredDevice"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"DiscoveredDevice\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"DiscoveredDevice\"",
+        "sql": "CREATE TABLE \"DiscoveredDevice\" (\n  \"displayName\" TEXT NOT NULL,\n  \"fqdn\" TEXT NOT NULL,\n  \"host\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"ipv4\" TEXT,\n  \"isControlled\" INTEGER NOT NULL DEFAULT 0,\n  \"macAddress\" TEXT NOT NULL,\n  \"name\" TEXT NOT NULL,\n  \"port\" INTEGER NOT NULL,\n  \"productName\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  UNIQUE (\"macAddress\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"DiscoveredDevice\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "DiscoveredDevice"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"DiscoveredDevice\""
+        }
+      },
+      {
+        "description": "verify table \"DiscoveredDevice\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('DiscoveredDevice')) = 10 AND (SELECT COUNT(*) FROM pragma_table_info('DiscoveredDevice') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('displayName', 'text', 1, 0), ('fqdn', 'text', 1, 0), ('host', 'text', 1, 0), ('id', 'text', 1, 1), ('ipv4', 'text', 0, 0), ('isControlled', 'integer', 1, 0), ('macAddress', 'text', 1, 0), ('name', 'text', 1, 0), ('port', 'integer', 1, 0), ('productName', 'text', 1, 0))) = 10"
+      }
+    ]
+  },
+  {
+    "id": "table.Location",
+    "label": "Create table Location",
+    "summary": "Creates table Location with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "Location"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Location\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Location"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Location\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Location\"",
+        "sql": "CREATE TABLE \"Location\" (\n  \"latitude\" REAL NOT NULL,\n  \"longitude\" REAL NOT NULL,\n  \"name\" TEXT NOT NULL,\n  UNIQUE (\"name\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Location\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Location"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Location\""
+        }
+      },
+      {
+        "description": "verify table \"Location\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('Location')) = 3 AND (SELECT COUNT(*) FROM pragma_table_info('Location') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('latitude', 'real', 1, 0), ('longitude', 'real', 1, 0), ('name', 'text', 1, 0))) = 3"
+      }
+    ]
+  },
+  {
+    "id": "index.CommandAction.CommandAction_commandId_idx_42eb0152",
+    "label": "Create index CommandAction_commandId_idx_42eb0152 on CommandAction",
+    "summary": "Creates index CommandAction_commandId_idx_42eb0152 on CommandAction",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "CommandAction_commandId_idx_42eb0152",
+        "table": "CommandAction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CommandAction_commandId_idx_42eb0152\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "CommandAction_commandId_idx_42eb0152"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CommandAction_commandId_idx_42eb0152\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CommandAction_commandId_idx_42eb0152\"",
+        "sql": "CREATE INDEX \"CommandAction_commandId_idx_42eb0152\" ON \"CommandAction\" (\"commandId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CommandAction_commandId_idx_42eb0152\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "CommandAction_commandId_idx_42eb0152"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"CommandAction_commandId_idx_42eb0152\""
+        }
+      },
+      {
+        "description": "verify index \"CommandAction_commandId_idx_42eb0152\" on \"CommandAction\" covers (commandId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('CommandAction') WHERE name = 'CommandAction_commandId_idx_42eb0152' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('CommandAction_commandId_idx_42eb0152') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('CommandAction_commandId_idx_42eb0152') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'commandId', 0))) = 1"
+      }
+    ]
+  }
+]

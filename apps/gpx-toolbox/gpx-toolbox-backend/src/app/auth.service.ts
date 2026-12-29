@@ -46,33 +46,39 @@ export class AuthService {
     // An unverified address must not end up on the account
     const email = claims.emailVerified ? claims.email : null
 
-    const identity = await this.prisma.identity.findUnique({
-      where: { provider_subject: { provider, subject: claims.subject } },
-      include: { user: true },
+    const result = await this.prisma.db.transaction(async (tx) => {
+      const identity = await tx.orm.Identity.where({ provider, subject: claims.subject }).include('user').first()
+
+      if (identity) {
+        const updated = await tx.orm.User.where({ id: identity.userId }).updateFirst({
+          // The provider is the source of the profile, keep what we have if it sends less
+          name: claims.name ?? identity.user.name,
+          email: email ?? identity.user.email,
+          avatarUrl: claims.picture ?? identity.user.avatarUrl,
+        })
+        if (!updated) {
+          throw new Error(`User ${identity.userId} for ${provider} identity was not found`)
+        }
+        return { user: updated, created: false }
+      }
+
+      const created = await tx.orm.User.create({
+        name: claims.name,
+        email,
+        avatarUrl: claims.picture,
+      })
+      await tx.orm.Identity.create({
+        provider,
+        subject: claims.subject,
+        email,
+        userId: created.id,
+      })
+      return { user: created, created: true }
     })
 
-    const user = identity
-      ? await this.prisma.user.update({
-          where: { id: identity.userId },
-          // The provider is the source of the profile, keep what we have if it sends less
-          data: {
-            name: claims.name ?? identity.user.name,
-            email: email ?? identity.user.email,
-            avatarUrl: claims.picture ?? identity.user.avatarUrl,
-          },
-        })
-      : await this.prisma.user.create({
-          data: {
-            name: claims.name,
-            email,
-            avatarUrl: claims.picture,
-            identities: { create: { provider, subject: claims.subject, email } },
-          },
-        })
+    if (result.created) this.logger.log(`Created user ${result.user.id} for ${provider} identity`)
 
-    if (!identity) this.logger.log(`Created user ${user.id} for ${provider} identity`)
-
-    return { userId: user.id, jwtToken: this.jwtService.sign({ sub: user.id }) }
+    return { userId: result.user.id, jwtToken: this.jwtService.sign({ sub: result.user.id }) }
   }
 
   /**

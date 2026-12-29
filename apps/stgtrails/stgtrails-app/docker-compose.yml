@@ -5,10 +5,12 @@ services:
     environment:
       TZ: 'Europe/Berlin'
       STGTRAILS_DATABASE_URL: 'file:/usr/stgtrails/sqlite/stgtrails.db'
+      PRISMA_UPGRADE_BACKUP_DIR: /usr/stgtrails/prisma-upgrade-backups
       ADMIN_USERNAME: admin
       ADMIN_PASSWORD: ${STGTRAILS_ADMIN_PASSWORD}
     volumes:
       - sqlite:/usr/stgtrails/sqlite/
+      - prisma-upgrade-backups:/usr/stgtrails/prisma-upgrade-backups
     labels:
       - 'traefik.enable=true'
       - 'traefik.http.services.stgtrails-app.loadbalancer.server.port=3104'
@@ -24,4 +26,6 @@ services:
 
 volumes:
   sqlite:
+    driver: local
+  prisma-upgrade-backups:
     driver: local

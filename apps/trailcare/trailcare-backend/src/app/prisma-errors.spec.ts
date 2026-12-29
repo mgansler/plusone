@@ -1,11 +1,9 @@
 import { ConflictException, NotFoundException } from '@nestjs/common'
 
-import { Prisma } from '@plusone/trailcare-persistence'
-
 import { rethrowPrismaError } from './prisma-errors'
 
 function prismaError(code: string) {
-  return new Prisma.PrismaClientKnownRequestError('failed', { code, clientVersion: 'test' })
+  return Object.assign(new Error('failed'), { code })
 }
 
 describe('rethrowPrismaError', () => {

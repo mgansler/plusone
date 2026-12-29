@@ -1,19 +1,15 @@
-datasource db {
-  provider = "sqlite"
-}
-
-generator client {
-  provider   = "prisma-client"
-  output     = "src/lib/client"
-  engineType = "client"
+// use prisma-8
+capabilities {
+  +sqlite3_38
+  +sqliteDriver
 }
 
 model User {
-  id        String   @id @default(uuid())
-  name      String?
-  email     String?
-  avatarUrl String?
-  createdAt DateTime @default(now())
+  id               String            @id @onCreate(uuid())
+  name             String?
+  email            String?
+  avatarUrl        String?
+  createdAt        DateTime          @onCreate(now())
 
   identities       Identity[]
   stravaConnection StravaConnection?
@@ -23,14 +19,14 @@ model User {
 
 // How a user logs in. `subject` is the stable id of the identity provider (e.g. the `sub` claim), not the email.
 model Identity {
-  id        String           @id @default(uuid())
+  id        String           @id @onCreate(uuid())
   userId    String
   provider  IdentityProvider
   subject   String
   email     String?
-  createdAt DateTime         @default(now())
+  createdAt DateTime         @onCreate(now())
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, subject])
   @@index([userId])
@@ -48,15 +44,15 @@ model StravaConnection {
   accessToken    String
   refreshToken   String?
   tokenExpiresAt DateTime?
-  connectedAt    DateTime  @default(now())
+  connectedAt    DateTime  @onCreate(now())
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("strava_connections")
 }
 
 model Route {
-  id               String      @id @default(uuid())
+  id               String        @id @onCreate(uuid())
   name             String
   description      String?
   gpxContent       String // Raw GPX XML
@@ -70,17 +66,17 @@ model Route {
   minLng           Float?
   maxLng           Float?
   source           RouteSource
-  status           RouteStatus @default(planned)
+  status           RouteStatus   @default(planned)
   activityType     ActivityType?
   ratingTags       Json // ["Nochmal fahren", "Anpassung nötig", ...]
   notes            String?
   userId           String? // User id (nullable for imports without an owner)
-  stravaRouteId    String?     @unique
-  stravaActivityId String?     @unique // Strava activity the route was created from (link to activities: Activity.routeId)
-  createdAt        DateTime    @default(now())
-  updatedAt        DateTime    @updatedAt
+  stravaRouteId    String?       @unique
+  stravaActivityId String?       @unique // Strava activity the route was created from (link to activities: Activity.routeId)
+  createdAt        DateTime      @onCreate(now())
+  updatedAt        DateTime      @onCreate(now()) @onUpdate(now())
 
-  activities Activity[]
+  activities       Activity[]
 
   @@index([userId, minLat, maxLat])
   @@map("routes")
@@ -139,11 +135,11 @@ enum ActivityType {
 }
 
 model Activity {
-  id               String   @id @default(uuid())
+  id               String        @id @onCreate(uuid())
   routeId          String
   userId           String? // User id (nullable for imports without an owner)
-  stravaActivityId String?  @unique
-  title            String?  // Activity title (from Strava or manual entry)
+  stravaActivityId String?       @unique
+  title            String? // Activity title (from Strava or manual entry)
   activityType     ActivityType?
   riddenAt         DateTime
   duration         Int? // seconds
@@ -151,10 +147,10 @@ model Activity {
   maxHr            Int?
   notes            String?
   weather          String? // JSON: Open-Meteo data for ride date
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  createdAt        DateTime      @onCreate(now())
+  updatedAt        DateTime      @onCreate(now()) @onUpdate(now())
 
-  route Route @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  route            Route         @relation(fields: [routeId], references: [id], onDelete: Cascade)
 
   @@map("activities")
 }

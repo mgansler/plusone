@@ -1,0 +1,1443 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.Order",
+    "label": "Create enum type \"Order\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "Order"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"Order\"",
+        "sql": "CREATE TYPE \"public\".\"Order\" AS ENUM ('ASC', 'DESC')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.Article",
+    "label": "Create table \"Article\"",
+    "summary": "Creates table \"Article\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Article"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Article\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Article\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Article\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Article\"",
+        "sql": "CREATE TABLE \"public\".\"Article\" (\n  \"content\" text,\n  \"date\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"feedId\" uuid NOT NULL,\n  \"guid\" text NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"link\" text,\n  \"title\" text,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Article\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Article\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Article\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Feed",
+    "label": "Create table \"Feed\"",
+    "summary": "Creates table \"Feed\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Feed"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Feed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Feed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Feed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Feed\"",
+        "sql": "CREATE TABLE \"public\".\"Feed\" (\n  \"feedUrl\" text NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"originalTitle\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Feed\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Feed\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Feed\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.RecentlyRead",
+    "label": "Create table \"RecentlyRead\"",
+    "summary": "Creates table \"RecentlyRead\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "RecentlyRead"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"RecentlyRead\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RecentlyRead\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"RecentlyRead\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"RecentlyRead\"",
+        "sql": "CREATE TABLE \"public\".\"RecentlyRead\" (\n  \"articleId\" uuid NOT NULL,\n  \"cursor\" SERIAL NOT NULL,\n  \"userId\" uuid NOT NULL\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"RecentlyRead\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"RecentlyRead\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"RecentlyRead\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.User",
+    "label": "Create table \"User\"",
+    "summary": "Creates table \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"User\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"User\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"User\"",
+        "sql": "CREATE TABLE \"public\".\"User\" (\n  \"email\" text,\n  \"id\" uuid NOT NULL,\n  \"isAdmin\" bool DEFAULT false NOT NULL,\n  \"password\" text NOT NULL,\n  \"refreshToken\" text,\n  \"username\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"User\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"User\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"User\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.UserArticle",
+    "label": "Create table \"UserArticle\"",
+    "summary": "Creates table \"UserArticle\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "UserArticle"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"UserArticle\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserArticle\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"UserArticle\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"UserArticle\"",
+        "sql": "CREATE TABLE \"public\".\"UserArticle\" (\n  \"articleId\" uuid NOT NULL,\n  \"cursor\" SERIAL NOT NULL,\n  \"starred\" bool DEFAULT false NOT NULL,\n  \"unread\" bool DEFAULT true NOT NULL,\n  \"userId\" uuid NOT NULL\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"UserArticle\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"UserArticle\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"UserArticle\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.UserFeed",
+    "label": "Create table \"UserFeed\"",
+    "summary": "Creates table \"UserFeed\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "UserFeed"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"UserFeed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserFeed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"UserFeed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"UserFeed\"",
+        "sql": "CREATE TABLE \"public\".\"UserFeed\" (\n  \"disabled\" bool DEFAULT false NOT NULL,\n  \"expandContent\" bool DEFAULT false NOT NULL,\n  \"feedId\" uuid NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"includeRead\" bool DEFAULT true NOT NULL,\n  \"order\" \"Order\" DEFAULT 'DESC'::\"Order\" NOT NULL,\n  \"title\" text NOT NULL,\n  \"userId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"UserFeed\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"UserFeed\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"UserFeed\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.UserTag",
+    "label": "Create table \"UserTag\"",
+    "summary": "Creates table \"UserTag\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "UserTag"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"UserTag\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserTag\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"UserTag\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"UserTag\"",
+        "sql": "CREATE TABLE \"public\".\"UserTag\" (\n  \"id\" uuid NOT NULL,\n  \"name\" text NOT NULL,\n  \"userId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"UserTag\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"UserTag\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"UserTag\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table._UserFeedToUserTag",
+    "label": "Create table \"_UserFeedToUserTag\"",
+    "summary": "Creates table \"_UserFeedToUserTag\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "_UserFeedToUserTag"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"_UserFeedToUserTag\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"_UserFeedToUserTag\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"_UserFeedToUserTag\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"_UserFeedToUserTag\"",
+        "sql": "CREATE TABLE \"public\".\"_UserFeedToUserTag\" (\n  \"A\" uuid NOT NULL,\n  \"B\" uuid NOT NULL,\n  CONSTRAINT \"_UserFeedToUserTag_AB_pkey\" PRIMARY KEY (\"A\", \"B\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"_UserFeedToUserTag\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"_UserFeedToUserTag\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"_UserFeedToUserTag\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.Article.Article_guid_feedId_key",
+    "label": "Create index \"Article_guid_feedId_key\" on \"Article\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Article_guid_feedId_key",
+        "table": "Article"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Article_guid_feedId_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Article_guid_feedId_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Article_guid_feedId_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Article_guid_feedId_key\"",
+        "sql": "CREATE UNIQUE INDEX \"Article_guid_feedId_key\" ON \"public\".\"Article\" (\"guid\", \"feedId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Article_guid_feedId_key\" exists on \"Article\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Article_guid_feedId_key\"",
+          "i",
+          "I",
+          "\"public\".\"Article\"",
+          "btree",
+          "[\"guid\",\"feedId\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Feed.Feed_feedUrl_key",
+    "label": "Create index \"Feed_feedUrl_key\" on \"Feed\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Feed_feedUrl_key",
+        "table": "Feed"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Feed_feedUrl_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Feed_feedUrl_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Feed_feedUrl_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Feed_feedUrl_key\"",
+        "sql": "CREATE UNIQUE INDEX \"Feed_feedUrl_key\" ON \"public\".\"Feed\" (\"feedUrl\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Feed_feedUrl_key\" exists on \"Feed\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Feed_feedUrl_key\"",
+          "i",
+          "I",
+          "\"public\".\"Feed\"",
+          "btree",
+          "[\"feedUrl\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RecentlyRead.RecentlyRead_cursor_key",
+    "label": "Create index \"RecentlyRead_cursor_key\" on \"RecentlyRead\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RecentlyRead_cursor_key",
+        "table": "RecentlyRead"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RecentlyRead_cursor_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RecentlyRead_cursor_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RecentlyRead_cursor_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RecentlyRead_cursor_key\"",
+        "sql": "CREATE UNIQUE INDEX \"RecentlyRead_cursor_key\" ON \"public\".\"RecentlyRead\" (\"cursor\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RecentlyRead_cursor_key\" exists on \"RecentlyRead\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RecentlyRead_cursor_key\"",
+          "i",
+          "I",
+          "\"public\".\"RecentlyRead\"",
+          "btree",
+          "[\"cursor\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RecentlyRead.RecentlyRead_userId_articleId_key",
+    "label": "Create index \"RecentlyRead_userId_articleId_key\" on \"RecentlyRead\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RecentlyRead_userId_articleId_key",
+        "table": "RecentlyRead"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RecentlyRead_userId_articleId_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RecentlyRead_userId_articleId_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RecentlyRead_userId_articleId_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RecentlyRead_userId_articleId_key\"",
+        "sql": "CREATE UNIQUE INDEX \"RecentlyRead_userId_articleId_key\" ON \"public\".\"RecentlyRead\" (\"userId\", \"articleId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RecentlyRead_userId_articleId_key\" exists on \"RecentlyRead\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RecentlyRead_userId_articleId_key\"",
+          "i",
+          "I",
+          "\"public\".\"RecentlyRead\"",
+          "btree",
+          "[\"userId\",\"articleId\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.User.User_username_key",
+    "label": "Create index \"User_username_key\" on \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "User_username_key",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"User_username_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"User_username_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"User_username_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"User_username_key\"",
+        "sql": "CREATE UNIQUE INDEX \"User_username_key\" ON \"public\".\"User\" (\"username\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"User_username_key\" exists on \"User\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"User_username_key\"",
+          "i",
+          "I",
+          "\"public\".\"User\"",
+          "btree",
+          "[\"username\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.UserArticle.UserArticle_cursor_key",
+    "label": "Create index \"UserArticle_cursor_key\" on \"UserArticle\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "UserArticle_cursor_key",
+        "table": "UserArticle"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"UserArticle_cursor_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserArticle_cursor_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"UserArticle_cursor_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"UserArticle_cursor_key\"",
+        "sql": "CREATE UNIQUE INDEX \"UserArticle_cursor_key\" ON \"public\".\"UserArticle\" (\"cursor\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"UserArticle_cursor_key\" exists on \"UserArticle\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"UserArticle_cursor_key\"",
+          "i",
+          "I",
+          "\"public\".\"UserArticle\"",
+          "btree",
+          "[\"cursor\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.UserArticle.UserArticle_userId_articleId_key",
+    "label": "Create index \"UserArticle_userId_articleId_key\" on \"UserArticle\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "UserArticle_userId_articleId_key",
+        "table": "UserArticle"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"UserArticle_userId_articleId_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserArticle_userId_articleId_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"UserArticle_userId_articleId_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"UserArticle_userId_articleId_key\"",
+        "sql": "CREATE UNIQUE INDEX \"UserArticle_userId_articleId_key\" ON \"public\".\"UserArticle\" (\"userId\", \"articleId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"UserArticle_userId_articleId_key\" exists on \"UserArticle\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"UserArticle_userId_articleId_key\"",
+          "i",
+          "I",
+          "\"public\".\"UserArticle\"",
+          "btree",
+          "[\"userId\",\"articleId\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.UserFeed.UserFeed_userId_feedId_key",
+    "label": "Create index \"UserFeed_userId_feedId_key\" on \"UserFeed\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "UserFeed_userId_feedId_key",
+        "table": "UserFeed"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"UserFeed_userId_feedId_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserFeed_userId_feedId_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"UserFeed_userId_feedId_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"UserFeed_userId_feedId_key\"",
+        "sql": "CREATE UNIQUE INDEX \"UserFeed_userId_feedId_key\" ON \"public\".\"UserFeed\" (\"userId\", \"feedId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"UserFeed_userId_feedId_key\" exists on \"UserFeed\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"UserFeed_userId_feedId_key\"",
+          "i",
+          "I",
+          "\"public\".\"UserFeed\"",
+          "btree",
+          "[\"userId\",\"feedId\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.UserTag.UserTag_userId_name_key",
+    "label": "Create index \"UserTag_userId_name_key\" on \"UserTag\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "UserTag_userId_name_key",
+        "table": "UserTag"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"UserTag_userId_name_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserTag_userId_name_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"UserTag_userId_name_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"UserTag_userId_name_key\"",
+        "sql": "CREATE UNIQUE INDEX \"UserTag_userId_name_key\" ON \"public\".\"UserTag\" (\"userId\", \"name\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"UserTag_userId_name_key\" exists on \"UserTag\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"UserTag_userId_name_key\"",
+          "i",
+          "I",
+          "\"public\".\"UserTag\"",
+          "btree",
+          "[\"userId\",\"name\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index._UserFeedToUserTag._UserFeedToUserTag_B_index",
+    "label": "Create index \"_UserFeedToUserTag_B_index\" on \"_UserFeedToUserTag\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "_UserFeedToUserTag_B_index",
+        "table": "_UserFeedToUserTag"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"_UserFeedToUserTag_B_index\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"_UserFeedToUserTag_B_index\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"_UserFeedToUserTag_B_index\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"_UserFeedToUserTag_B_index\"",
+        "sql": "CREATE INDEX \"_UserFeedToUserTag_B_index\" ON \"public\".\"_UserFeedToUserTag\" (\"B\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"_UserFeedToUserTag_B_index\" exists on \"_UserFeedToUserTag\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"_UserFeedToUserTag_B_index\"",
+          "i",
+          "I",
+          "\"public\".\"_UserFeedToUserTag\"",
+          "btree",
+          "[\"B\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Article.Article_feedId_fkey",
+    "label": "Add foreign key \"Article_feedId_fkey\" on \"Article\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Article_feedId_fkey",
+        "table": "Article"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Article_feedId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Article_feedId_fkey",
+          "public",
+          "\"public\".\"Article\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Article_feedId_fkey\" on \"Article\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Article_feedId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Article\"\nADD CONSTRAINT \"Article_feedId_fkey\"\nFOREIGN KEY (\"feedId\")\nREFERENCES \"public\".\"Feed\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Article_feedId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Article_feedId_fkey",
+          "public",
+          "\"public\".\"Article\"",
+          "f",
+          "[\"feedId\"]",
+          "\"public\".\"Feed\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.RecentlyRead.RecentlyRead_userId_fkey",
+    "label": "Add foreign key \"RecentlyRead_userId_fkey\" on \"RecentlyRead\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "RecentlyRead_userId_fkey",
+        "table": "RecentlyRead"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"RecentlyRead_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RecentlyRead_userId_fkey",
+          "public",
+          "\"public\".\"RecentlyRead\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"RecentlyRead_userId_fkey\" on \"RecentlyRead\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"RecentlyRead_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"RecentlyRead\"\nADD CONSTRAINT \"RecentlyRead_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"RecentlyRead_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "RecentlyRead_userId_fkey",
+          "public",
+          "\"public\".\"RecentlyRead\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.RecentlyRead.RecentlyRead_articleId_fkey",
+    "label": "Add foreign key \"RecentlyRead_articleId_fkey\" on \"RecentlyRead\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "RecentlyRead_articleId_fkey",
+        "table": "RecentlyRead"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"RecentlyRead_articleId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RecentlyRead_articleId_fkey",
+          "public",
+          "\"public\".\"RecentlyRead\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"RecentlyRead_articleId_fkey\" on \"RecentlyRead\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"RecentlyRead_articleId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"RecentlyRead\"\nADD CONSTRAINT \"RecentlyRead_articleId_fkey\"\nFOREIGN KEY (\"articleId\")\nREFERENCES \"public\".\"Article\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"RecentlyRead_articleId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "RecentlyRead_articleId_fkey",
+          "public",
+          "\"public\".\"RecentlyRead\"",
+          "f",
+          "[\"articleId\"]",
+          "\"public\".\"Article\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.UserArticle.UserArticle_userId_fkey",
+    "label": "Add foreign key \"UserArticle_userId_fkey\" on \"UserArticle\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "UserArticle_userId_fkey",
+        "table": "UserArticle"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"UserArticle_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserArticle_userId_fkey",
+          "public",
+          "\"public\".\"UserArticle\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"UserArticle_userId_fkey\" on \"UserArticle\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"UserArticle_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"UserArticle\"\nADD CONSTRAINT \"UserArticle_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"UserArticle_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "UserArticle_userId_fkey",
+          "public",
+          "\"public\".\"UserArticle\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.UserArticle.UserArticle_articleId_fkey",
+    "label": "Add foreign key \"UserArticle_articleId_fkey\" on \"UserArticle\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "UserArticle_articleId_fkey",
+        "table": "UserArticle"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"UserArticle_articleId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserArticle_articleId_fkey",
+          "public",
+          "\"public\".\"UserArticle\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"UserArticle_articleId_fkey\" on \"UserArticle\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"UserArticle_articleId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"UserArticle\"\nADD CONSTRAINT \"UserArticle_articleId_fkey\"\nFOREIGN KEY (\"articleId\")\nREFERENCES \"public\".\"Article\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"UserArticle_articleId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "UserArticle_articleId_fkey",
+          "public",
+          "\"public\".\"UserArticle\"",
+          "f",
+          "[\"articleId\"]",
+          "\"public\".\"Article\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.UserFeed.UserFeed_userId_fkey",
+    "label": "Add foreign key \"UserFeed_userId_fkey\" on \"UserFeed\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "UserFeed_userId_fkey",
+        "table": "UserFeed"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"UserFeed_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserFeed_userId_fkey",
+          "public",
+          "\"public\".\"UserFeed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"UserFeed_userId_fkey\" on \"UserFeed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"UserFeed_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"UserFeed\"\nADD CONSTRAINT \"UserFeed_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"UserFeed_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "UserFeed_userId_fkey",
+          "public",
+          "\"public\".\"UserFeed\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.UserFeed.UserFeed_feedId_fkey",
+    "label": "Add foreign key \"UserFeed_feedId_fkey\" on \"UserFeed\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "UserFeed_feedId_fkey",
+        "table": "UserFeed"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"UserFeed_feedId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserFeed_feedId_fkey",
+          "public",
+          "\"public\".\"UserFeed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"UserFeed_feedId_fkey\" on \"UserFeed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"UserFeed_feedId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"UserFeed\"\nADD CONSTRAINT \"UserFeed_feedId_fkey\"\nFOREIGN KEY (\"feedId\")\nREFERENCES \"public\".\"Feed\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"UserFeed_feedId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "UserFeed_feedId_fkey",
+          "public",
+          "\"public\".\"UserFeed\"",
+          "f",
+          "[\"feedId\"]",
+          "\"public\".\"Feed\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.UserTag.UserTag_userId_fkey",
+    "label": "Add foreign key \"UserTag_userId_fkey\" on \"UserTag\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "UserTag_userId_fkey",
+        "table": "UserTag"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"UserTag_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserTag_userId_fkey",
+          "public",
+          "\"public\".\"UserTag\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"UserTag_userId_fkey\" on \"UserTag\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"UserTag_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"UserTag\"\nADD CONSTRAINT \"UserTag_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"UserTag_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "UserTag_userId_fkey",
+          "public",
+          "\"public\".\"UserTag\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey._UserFeedToUserTag._UserFeedToUserTag_B_fkey",
+    "label": "Add foreign key \"_UserFeedToUserTag_B_fkey\" on \"_UserFeedToUserTag\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "_UserFeedToUserTag_B_fkey",
+        "table": "_UserFeedToUserTag"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"_UserFeedToUserTag_B_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "_UserFeedToUserTag_B_fkey",
+          "public",
+          "\"public\".\"_UserFeedToUserTag\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"_UserFeedToUserTag_B_fkey\" on \"_UserFeedToUserTag\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"_UserFeedToUserTag_B_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"_UserFeedToUserTag\"\nADD CONSTRAINT \"_UserFeedToUserTag_B_fkey\"\nFOREIGN KEY (\"B\")\nREFERENCES \"public\".\"UserTag\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"_UserFeedToUserTag_B_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "_UserFeedToUserTag_B_fkey",
+          "public",
+          "\"public\".\"_UserFeedToUserTag\"",
+          "f",
+          "[\"B\"]",
+          "\"public\".\"UserTag\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey._UserFeedToUserTag._UserFeedToUserTag_A_fkey",
+    "label": "Add foreign key \"_UserFeedToUserTag_A_fkey\" on \"_UserFeedToUserTag\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "_UserFeedToUserTag_A_fkey",
+        "table": "_UserFeedToUserTag"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"_UserFeedToUserTag_A_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "_UserFeedToUserTag_A_fkey",
+          "public",
+          "\"public\".\"_UserFeedToUserTag\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"_UserFeedToUserTag_A_fkey\" on \"_UserFeedToUserTag\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"_UserFeedToUserTag_A_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"_UserFeedToUserTag\"\nADD CONSTRAINT \"_UserFeedToUserTag_A_fkey\"\nFOREIGN KEY (\"A\")\nREFERENCES \"public\".\"UserFeed\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"_UserFeedToUserTag_A_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "_UserFeedToUserTag_A_fkey",
+          "public",
+          "\"public\".\"_UserFeedToUserTag\"",
+          "f",
+          "[\"A\"]",
+          "\"public\".\"UserFeed\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  }
+]

@@ -1,18 +1,19 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpStatus } from '@nestjs/common'
 import { Response } from 'express'
 
-import { Prisma } from '@plusone/elgato-persistence'
+import { isStructuredError } from '@plusone/elgato-persistence'
 
-@Catch(Prisma.PrismaClientKnownRequestError)
+@Catch()
 export class PrismaExceptionFilter implements ExceptionFilter {
-  catch(exception: Prisma.PrismaClientKnownRequestError, host: ArgumentsHost) {
+  catch(exception: unknown, host: ArgumentsHost) {
+    if (!isStructuredError(exception)) {
+      throw exception
+    }
+
     const ctx = host.switchToHttp()
     const response = ctx.getResponse<Response>()
 
-    const status =
-      {
-        P2025: HttpStatus.NOT_FOUND,
-      }[exception.code] ?? HttpStatus.INTERNAL_SERVER_ERROR
+    const status = exception.code === 'RUNTIME.NO_ROWS' ? HttpStatus.NOT_FOUND : HttpStatus.INTERNAL_SERVER_ERROR
 
     response.status(status).json({
       statusCode: status,

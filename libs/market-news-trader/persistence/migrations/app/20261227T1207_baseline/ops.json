@@ -1,0 +1,1406 @@
+[
+  {
+    "id": "table.Analysis",
+    "label": "Create table Analysis",
+    "summary": "Creates table Analysis with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "Analysis"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Analysis\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Analysis"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Analysis\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Analysis\"",
+        "sql": "CREATE TABLE \"Analysis\" (\n  \"articleId\" TEXT NOT NULL,\n  \"completedAt\" TEXT,\n  \"createdAt\" TEXT NOT NULL,\n  \"error\" TEXT,\n  \"event\" TEXT,\n  \"id\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL DEFAULT 'PENDING',\n  \"summary\" TEXT,\n  PRIMARY KEY (\"id\"),\n  UNIQUE (\"articleId\"),\n  FOREIGN KEY (\"articleId\") REFERENCES \"Article\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Analysis\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Analysis"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Analysis\""
+        }
+      },
+      {
+        "description": "verify table \"Analysis\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('Analysis')) = 8 AND (SELECT COUNT(*) FROM pragma_table_info('Analysis') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('articleId', 'text', 1, 0), ('completedAt', 'text', 0, 0), ('createdAt', 'text', 1, 0), ('error', 'text', 0, 0), ('event', 'text', 0, 0), ('id', 'text', 1, 1), ('status', 'text', 1, 0), ('summary', 'text', 0, 0))) = 8"
+      }
+    ]
+  },
+  {
+    "id": "table.AnalysisSignal",
+    "label": "Create table AnalysisSignal",
+    "summary": "Creates table AnalysisSignal with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "AnalysisSignal"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AnalysisSignal\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AnalysisSignal"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"AnalysisSignal\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AnalysisSignal\"",
+        "sql": "CREATE TABLE \"AnalysisSignal\" (\n  \"analysisId\" TEXT NOT NULL,\n  \"confidence\" REAL NOT NULL,\n  \"eventGroupId\" TEXT,\n  \"id\" TEXT NOT NULL,\n  \"rationale\" TEXT NOT NULL,\n  \"sentiment\" TEXT NOT NULL,\n  \"symbol\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  UNIQUE (\"analysisId\", \"symbol\"),\n  FOREIGN KEY (\"analysisId\") REFERENCES \"Analysis\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"eventGroupId\") REFERENCES \"EventGroup\" (\"id\") ON DELETE SET NULL\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AnalysisSignal\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AnalysisSignal"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AnalysisSignal\""
+        }
+      },
+      {
+        "description": "verify table \"AnalysisSignal\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('AnalysisSignal')) = 7 AND (SELECT COUNT(*) FROM pragma_table_info('AnalysisSignal') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('analysisId', 'text', 1, 0), ('confidence', 'real', 1, 0), ('eventGroupId', 'text', 0, 0), ('id', 'text', 1, 1), ('rationale', 'text', 1, 0), ('sentiment', 'text', 1, 0), ('symbol', 'text', 1, 0))) = 7"
+      }
+    ]
+  },
+  {
+    "id": "table.Article",
+    "label": "Create table Article",
+    "summary": "Creates table Article with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "Article"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Article\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Article"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Article\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Article\"",
+        "sql": "CREATE TABLE \"Article\" (\n  \"description\" TEXT,\n  \"externalId\" TEXT NOT NULL,\n  \"feedSourceId\" TEXT NOT NULL,\n  \"fetchedAt\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"publishedAt\" TEXT,\n  \"title\" TEXT NOT NULL,\n  \"url\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  UNIQUE (\"feedSourceId\", \"externalId\"),\n  FOREIGN KEY (\"feedSourceId\") REFERENCES \"FeedSource\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Article\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Article"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Article\""
+        }
+      },
+      {
+        "description": "verify table \"Article\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('Article')) = 8 AND (SELECT COUNT(*) FROM pragma_table_info('Article') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('description', 'text', 0, 0), ('externalId', 'text', 1, 0), ('feedSourceId', 'text', 1, 0), ('fetchedAt', 'text', 1, 0), ('id', 'text', 1, 1), ('publishedAt', 'text', 0, 0), ('title', 'text', 1, 0), ('url', 'text', 1, 0))) = 8"
+      }
+    ]
+  },
+  {
+    "id": "table.EventGroup",
+    "label": "Create table EventGroup",
+    "summary": "Creates table EventGroup with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "EventGroup"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"EventGroup\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "EventGroup"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"EventGroup\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"EventGroup\"",
+        "sql": "CREATE TABLE \"EventGroup\" (\n  \"createdAt\" TEXT NOT NULL,\n  \"event\" TEXT NOT NULL,\n  \"expiresAt\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL DEFAULT 'PENDING',\n  \"symbol\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"EventGroup\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "EventGroup"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"EventGroup\""
+        }
+      },
+      {
+        "description": "verify table \"EventGroup\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('EventGroup')) = 7 AND (SELECT COUNT(*) FROM pragma_table_info('EventGroup') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('createdAt', 'text', 1, 0), ('event', 'text', 1, 0), ('expiresAt', 'text', 1, 0), ('id', 'text', 1, 1), ('status', 'text', 1, 0), ('symbol', 'text', 1, 0), ('updatedAt', 'text', 1, 0))) = 7"
+      }
+    ]
+  },
+  {
+    "id": "table.FeedSource",
+    "label": "Create table FeedSource",
+    "summary": "Creates table FeedSource with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "FeedSource"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"FeedSource\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "FeedSource"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"FeedSource\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"FeedSource\"",
+        "sql": "CREATE TABLE \"FeedSource\" (\n  \"createdAt\" TEXT NOT NULL,\n  \"enabled\" INTEGER NOT NULL DEFAULT 1,\n  \"feedUrl\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"lastFetchedAt\" TEXT,\n  \"name\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  UNIQUE (\"feedUrl\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"FeedSource\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "FeedSource"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"FeedSource\""
+        }
+      },
+      {
+        "description": "verify table \"FeedSource\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('FeedSource')) = 7 AND (SELECT COUNT(*) FROM pragma_table_info('FeedSource') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('createdAt', 'text', 1, 0), ('enabled', 'integer', 1, 0), ('feedUrl', 'text', 1, 0), ('id', 'text', 1, 1), ('lastFetchedAt', 'text', 0, 0), ('name', 'text', 1, 0), ('updatedAt', 'text', 1, 0))) = 7"
+      }
+    ]
+  },
+  {
+    "id": "table.MarketQuote",
+    "label": "Create table MarketQuote",
+    "summary": "Creates table MarketQuote with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "MarketQuote"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"MarketQuote\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "MarketQuote"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"MarketQuote\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"MarketQuote\"",
+        "sql": "CREATE TABLE \"MarketQuote\" (\n  \"currency\" TEXT NOT NULL DEFAULT 'USD',\n  \"fetchedAt\" TEXT NOT NULL,\n  \"price\" TEXT NOT NULL,\n  \"source\" TEXT NOT NULL DEFAULT 'finnhub',\n  \"symbol\" TEXT NOT NULL,\n  PRIMARY KEY (\"symbol\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"MarketQuote\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "MarketQuote"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"MarketQuote\""
+        }
+      },
+      {
+        "description": "verify table \"MarketQuote\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('MarketQuote')) = 5 AND (SELECT COUNT(*) FROM pragma_table_info('MarketQuote') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('currency', 'text', 1, 0), ('fetchedAt', 'text', 1, 0), ('price', 'text', 1, 0), ('source', 'text', 1, 0), ('symbol', 'text', 1, 1))) = 5"
+      }
+    ]
+  },
+  {
+    "id": "table.PaperPortfolio",
+    "label": "Create table PaperPortfolio",
+    "summary": "Creates table PaperPortfolio with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "PaperPortfolio"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PaperPortfolio\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "PaperPortfolio"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PaperPortfolio\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PaperPortfolio\"",
+        "sql": "CREATE TABLE \"PaperPortfolio\" (\n  \"cash\" TEXT NOT NULL,\n  \"createdAt\" TEXT NOT NULL,\n  \"currency\" TEXT NOT NULL DEFAULT 'USD',\n  \"id\" TEXT NOT NULL DEFAULT 'paper',\n  \"initialBalance\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PaperPortfolio\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "PaperPortfolio"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PaperPortfolio\""
+        }
+      },
+      {
+        "description": "verify table \"PaperPortfolio\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('PaperPortfolio')) = 6 AND (SELECT COUNT(*) FROM pragma_table_info('PaperPortfolio') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('cash', 'text', 1, 0), ('createdAt', 'text', 1, 0), ('currency', 'text', 1, 0), ('id', 'text', 1, 1), ('initialBalance', 'text', 1, 0), ('updatedAt', 'text', 1, 0))) = 6"
+      }
+    ]
+  },
+  {
+    "id": "table.PaperPortfolioSnapshot",
+    "label": "Create table PaperPortfolioSnapshot",
+    "summary": "Creates table PaperPortfolioSnapshot with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "PaperPortfolioSnapshot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PaperPortfolioSnapshot\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "PaperPortfolioSnapshot"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PaperPortfolioSnapshot\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PaperPortfolioSnapshot\"",
+        "sql": "CREATE TABLE \"PaperPortfolioSnapshot\" (\n  \"capturedAt\" TEXT NOT NULL,\n  \"cash\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"portfolioId\" TEXT NOT NULL,\n  \"totalValue\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"portfolioId\") REFERENCES \"PaperPortfolio\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PaperPortfolioSnapshot\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "PaperPortfolioSnapshot"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PaperPortfolioSnapshot\""
+        }
+      },
+      {
+        "description": "verify table \"PaperPortfolioSnapshot\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('PaperPortfolioSnapshot')) = 5 AND (SELECT COUNT(*) FROM pragma_table_info('PaperPortfolioSnapshot') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('capturedAt', 'text', 1, 0), ('cash', 'text', 1, 0), ('id', 'text', 1, 1), ('portfolioId', 'text', 1, 0), ('totalValue', 'text', 1, 0))) = 5"
+      }
+    ]
+  },
+  {
+    "id": "table.PaperPosition",
+    "label": "Create table PaperPosition",
+    "summary": "Creates table PaperPosition with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "PaperPosition"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PaperPosition\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "PaperPosition"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PaperPosition\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PaperPosition\"",
+        "sql": "CREATE TABLE \"PaperPosition\" (\n  \"averagePrice\" TEXT NOT NULL DEFAULT '0',\n  \"id\" TEXT NOT NULL,\n  \"portfolioId\" TEXT NOT NULL,\n  \"quantity\" TEXT NOT NULL DEFAULT '0',\n  \"symbol\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  UNIQUE (\"portfolioId\", \"symbol\"),\n  FOREIGN KEY (\"portfolioId\") REFERENCES \"PaperPortfolio\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PaperPosition\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "PaperPosition"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PaperPosition\""
+        }
+      },
+      {
+        "description": "verify table \"PaperPosition\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('PaperPosition')) = 6 AND (SELECT COUNT(*) FROM pragma_table_info('PaperPosition') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('averagePrice', 'text', 1, 0), ('id', 'text', 1, 1), ('portfolioId', 'text', 1, 0), ('quantity', 'text', 1, 0), ('symbol', 'text', 1, 0), ('updatedAt', 'text', 1, 0))) = 6"
+      }
+    ]
+  },
+  {
+    "id": "table.PaperPositionSnapshot",
+    "label": "Create table PaperPositionSnapshot",
+    "summary": "Creates table PaperPositionSnapshot with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "PaperPositionSnapshot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PaperPositionSnapshot\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "PaperPositionSnapshot"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PaperPositionSnapshot\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PaperPositionSnapshot\"",
+        "sql": "CREATE TABLE \"PaperPositionSnapshot\" (\n  \"id\" TEXT NOT NULL,\n  \"marketValue\" TEXT NOT NULL,\n  \"profitLoss\" TEXT NOT NULL,\n  \"quantity\" TEXT NOT NULL,\n  \"snapshotId\" TEXT NOT NULL,\n  \"symbol\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  UNIQUE (\"snapshotId\", \"symbol\"),\n  FOREIGN KEY (\"snapshotId\") REFERENCES \"PaperPortfolioSnapshot\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PaperPositionSnapshot\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "PaperPositionSnapshot"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PaperPositionSnapshot\""
+        }
+      },
+      {
+        "description": "verify table \"PaperPositionSnapshot\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('PaperPositionSnapshot')) = 6 AND (SELECT COUNT(*) FROM pragma_table_info('PaperPositionSnapshot') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('id', 'text', 1, 1), ('marketValue', 'text', 1, 0), ('profitLoss', 'text', 1, 0), ('quantity', 'text', 1, 0), ('snapshotId', 'text', 1, 0), ('symbol', 'text', 1, 0))) = 6"
+      }
+    ]
+  },
+  {
+    "id": "table.PaperTrade",
+    "label": "Create table PaperTrade",
+    "summary": "Creates table PaperTrade with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "PaperTrade"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PaperTrade\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "PaperTrade"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PaperTrade\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PaperTrade\"",
+        "sql": "CREATE TABLE \"PaperTrade\" (\n  \"currency\" TEXT NOT NULL DEFAULT 'USD',\n  \"id\" TEXT NOT NULL,\n  \"portfolioId\" TEXT NOT NULL,\n  \"quantity\" TEXT NOT NULL,\n  \"recommendationId\" TEXT NOT NULL,\n  \"side\" TEXT NOT NULL,\n  \"symbol\" TEXT NOT NULL,\n  \"total\" TEXT NOT NULL,\n  \"tradedAt\" TEXT NOT NULL,\n  \"unitPrice\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  UNIQUE (\"recommendationId\"),\n  FOREIGN KEY (\"portfolioId\") REFERENCES \"PaperPortfolio\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"recommendationId\") REFERENCES \"Recommendation\" (\"id\") ON DELETE RESTRICT\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PaperTrade\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "PaperTrade"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PaperTrade\""
+        }
+      },
+      {
+        "description": "verify table \"PaperTrade\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('PaperTrade')) = 10 AND (SELECT COUNT(*) FROM pragma_table_info('PaperTrade') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('currency', 'text', 1, 0), ('id', 'text', 1, 1), ('portfolioId', 'text', 1, 0), ('quantity', 'text', 1, 0), ('recommendationId', 'text', 1, 0), ('side', 'text', 1, 0), ('symbol', 'text', 1, 0), ('total', 'text', 1, 0), ('tradedAt', 'text', 1, 0), ('unitPrice', 'text', 1, 0))) = 10"
+      }
+    ]
+  },
+  {
+    "id": "table.Recommendation",
+    "label": "Create table Recommendation",
+    "summary": "Creates table Recommendation with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "Recommendation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Recommendation\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Recommendation"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Recommendation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Recommendation\"",
+        "sql": "CREATE TABLE \"Recommendation\" (\n  \"action\" TEXT NOT NULL,\n  \"createdAt\" TEXT NOT NULL,\n  \"eventGroupId\" TEXT,\n  \"id\" TEXT NOT NULL,\n  \"reason\" TEXT NOT NULL,\n  \"signalId\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  UNIQUE (\"eventGroupId\"),\n  UNIQUE (\"signalId\"),\n  FOREIGN KEY (\"eventGroupId\") REFERENCES \"EventGroup\" (\"id\") ON DELETE RESTRICT,\n  FOREIGN KEY (\"signalId\") REFERENCES \"AnalysisSignal\" (\"id\") ON DELETE RESTRICT\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Recommendation\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Recommendation"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Recommendation\""
+        }
+      },
+      {
+        "description": "verify table \"Recommendation\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('Recommendation')) = 6 AND (SELECT COUNT(*) FROM pragma_table_info('Recommendation') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('action', 'text', 1, 0), ('createdAt', 'text', 1, 0), ('eventGroupId', 'text', 0, 0), ('id', 'text', 1, 1), ('reason', 'text', 1, 0), ('signalId', 'text', 1, 0))) = 6"
+      }
+    ]
+  },
+  {
+    "id": "table.WatchlistItem",
+    "label": "Create table WatchlistItem",
+    "summary": "Creates table WatchlistItem with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "WatchlistItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"WatchlistItem\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "WatchlistItem"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"WatchlistItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"WatchlistItem\"",
+        "sql": "CREATE TABLE \"WatchlistItem\" (\n  \"companyName\" TEXT,\n  \"createdAt\" TEXT NOT NULL,\n  \"enabled\" INTEGER NOT NULL DEFAULT 1,\n  \"id\" TEXT NOT NULL,\n  \"symbol\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  UNIQUE (\"symbol\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"WatchlistItem\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "WatchlistItem"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"WatchlistItem\""
+        }
+      },
+      {
+        "description": "verify table \"WatchlistItem\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('WatchlistItem')) = 6 AND (SELECT COUNT(*) FROM pragma_table_info('WatchlistItem') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('companyName', 'text', 0, 0), ('createdAt', 'text', 1, 0), ('enabled', 'integer', 1, 0), ('id', 'text', 1, 1), ('symbol', 'text', 1, 0), ('updatedAt', 'text', 1, 0))) = 6"
+      }
+    ]
+  },
+  {
+    "id": "index.AnalysisSignal.AnalysisSignal_analysisId_idx_11b47406",
+    "label": "Create index AnalysisSignal_analysisId_idx_11b47406 on AnalysisSignal",
+    "summary": "Creates index AnalysisSignal_analysisId_idx_11b47406 on AnalysisSignal",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "AnalysisSignal_analysisId_idx_11b47406",
+        "table": "AnalysisSignal"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnalysisSignal_analysisId_idx_11b47406\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "AnalysisSignal_analysisId_idx_11b47406"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AnalysisSignal_analysisId_idx_11b47406\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnalysisSignal_analysisId_idx_11b47406\"",
+        "sql": "CREATE INDEX \"AnalysisSignal_analysisId_idx_11b47406\" ON \"AnalysisSignal\" (\"analysisId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnalysisSignal_analysisId_idx_11b47406\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "AnalysisSignal_analysisId_idx_11b47406"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"AnalysisSignal_analysisId_idx_11b47406\""
+        }
+      },
+      {
+        "description": "verify index \"AnalysisSignal_analysisId_idx_11b47406\" on \"AnalysisSignal\" covers (analysisId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('AnalysisSignal') WHERE name = 'AnalysisSignal_analysisId_idx_11b47406' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('AnalysisSignal_analysisId_idx_11b47406') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('AnalysisSignal_analysisId_idx_11b47406') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'analysisId', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.AnalysisSignal.AnalysisSignal_eventGroupId_idx_1846dadf",
+    "label": "Create index AnalysisSignal_eventGroupId_idx_1846dadf on AnalysisSignal",
+    "summary": "Creates index AnalysisSignal_eventGroupId_idx_1846dadf on AnalysisSignal",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "AnalysisSignal_eventGroupId_idx_1846dadf",
+        "table": "AnalysisSignal"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnalysisSignal_eventGroupId_idx_1846dadf\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "AnalysisSignal_eventGroupId_idx_1846dadf"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AnalysisSignal_eventGroupId_idx_1846dadf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnalysisSignal_eventGroupId_idx_1846dadf\"",
+        "sql": "CREATE INDEX \"AnalysisSignal_eventGroupId_idx_1846dadf\" ON \"AnalysisSignal\" (\"eventGroupId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnalysisSignal_eventGroupId_idx_1846dadf\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "AnalysisSignal_eventGroupId_idx_1846dadf"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"AnalysisSignal_eventGroupId_idx_1846dadf\""
+        }
+      },
+      {
+        "description": "verify index \"AnalysisSignal_eventGroupId_idx_1846dadf\" on \"AnalysisSignal\" covers (eventGroupId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('AnalysisSignal') WHERE name = 'AnalysisSignal_eventGroupId_idx_1846dadf' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('AnalysisSignal_eventGroupId_idx_1846dadf') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('AnalysisSignal_eventGroupId_idx_1846dadf') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'eventGroupId', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.AnalysisSignal.AnalysisSignal_symbol_idx_e143cfc5",
+    "label": "Create index AnalysisSignal_symbol_idx_e143cfc5 on AnalysisSignal",
+    "summary": "Creates index AnalysisSignal_symbol_idx_e143cfc5 on AnalysisSignal",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "AnalysisSignal_symbol_idx_e143cfc5",
+        "table": "AnalysisSignal"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnalysisSignal_symbol_idx_e143cfc5\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "AnalysisSignal_symbol_idx_e143cfc5"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AnalysisSignal_symbol_idx_e143cfc5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnalysisSignal_symbol_idx_e143cfc5\"",
+        "sql": "CREATE INDEX \"AnalysisSignal_symbol_idx_e143cfc5\" ON \"AnalysisSignal\" (\"symbol\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnalysisSignal_symbol_idx_e143cfc5\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "AnalysisSignal_symbol_idx_e143cfc5"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"AnalysisSignal_symbol_idx_e143cfc5\""
+        }
+      },
+      {
+        "description": "verify index \"AnalysisSignal_symbol_idx_e143cfc5\" on \"AnalysisSignal\" covers (symbol)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('AnalysisSignal') WHERE name = 'AnalysisSignal_symbol_idx_e143cfc5' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('AnalysisSignal_symbol_idx_e143cfc5') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('AnalysisSignal_symbol_idx_e143cfc5') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'symbol', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.Article.Article_feedSourceId_idx_ebda7efa",
+    "label": "Create index Article_feedSourceId_idx_ebda7efa on Article",
+    "summary": "Creates index Article_feedSourceId_idx_ebda7efa on Article",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "Article_feedSourceId_idx_ebda7efa",
+        "table": "Article"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Article_feedSourceId_idx_ebda7efa\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "Article_feedSourceId_idx_ebda7efa"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Article_feedSourceId_idx_ebda7efa\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Article_feedSourceId_idx_ebda7efa\"",
+        "sql": "CREATE INDEX \"Article_feedSourceId_idx_ebda7efa\" ON \"Article\" (\"feedSourceId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Article_feedSourceId_idx_ebda7efa\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "Article_feedSourceId_idx_ebda7efa"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Article_feedSourceId_idx_ebda7efa\""
+        }
+      },
+      {
+        "description": "verify index \"Article_feedSourceId_idx_ebda7efa\" on \"Article\" covers (feedSourceId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('Article') WHERE name = 'Article_feedSourceId_idx_ebda7efa' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('Article_feedSourceId_idx_ebda7efa') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('Article_feedSourceId_idx_ebda7efa') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'feedSourceId', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.Article.Article_publishedAt_idx_36121b91",
+    "label": "Create index Article_publishedAt_idx_36121b91 on Article",
+    "summary": "Creates index Article_publishedAt_idx_36121b91 on Article",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "Article_publishedAt_idx_36121b91",
+        "table": "Article"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Article_publishedAt_idx_36121b91\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "Article_publishedAt_idx_36121b91"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Article_publishedAt_idx_36121b91\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Article_publishedAt_idx_36121b91\"",
+        "sql": "CREATE INDEX \"Article_publishedAt_idx_36121b91\" ON \"Article\" (\"publishedAt\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Article_publishedAt_idx_36121b91\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "Article_publishedAt_idx_36121b91"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Article_publishedAt_idx_36121b91\""
+        }
+      },
+      {
+        "description": "verify index \"Article_publishedAt_idx_36121b91\" on \"Article\" covers (publishedAt)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('Article') WHERE name = 'Article_publishedAt_idx_36121b91' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('Article_publishedAt_idx_36121b91') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('Article_publishedAt_idx_36121b91') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'publishedAt', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.EventGroup.EventGroup_status_expiresAt_idx_c206f415",
+    "label": "Create index EventGroup_status_expiresAt_idx_c206f415 on EventGroup",
+    "summary": "Creates index EventGroup_status_expiresAt_idx_c206f415 on EventGroup",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "EventGroup_status_expiresAt_idx_c206f415",
+        "table": "EventGroup"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"EventGroup_status_expiresAt_idx_c206f415\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "EventGroup_status_expiresAt_idx_c206f415"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"EventGroup_status_expiresAt_idx_c206f415\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"EventGroup_status_expiresAt_idx_c206f415\"",
+        "sql": "CREATE INDEX \"EventGroup_status_expiresAt_idx_c206f415\" ON \"EventGroup\" (\"status\", \"expiresAt\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"EventGroup_status_expiresAt_idx_c206f415\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "EventGroup_status_expiresAt_idx_c206f415"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"EventGroup_status_expiresAt_idx_c206f415\""
+        }
+      },
+      {
+        "description": "verify index \"EventGroup_status_expiresAt_idx_c206f415\" on \"EventGroup\" covers (status, expiresAt)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('EventGroup') WHERE name = 'EventGroup_status_expiresAt_idx_c206f415' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('EventGroup_status_expiresAt_idx_c206f415') WHERE \"key\" = 1)) = 2 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('EventGroup_status_expiresAt_idx_c206f415') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'status', 0), (1, 'expiresAt', 0))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "index.EventGroup.EventGroup_symbol_createdAt_idx_f77e94af",
+    "label": "Create index EventGroup_symbol_createdAt_idx_f77e94af on EventGroup",
+    "summary": "Creates index EventGroup_symbol_createdAt_idx_f77e94af on EventGroup",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "EventGroup_symbol_createdAt_idx_f77e94af",
+        "table": "EventGroup"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"EventGroup_symbol_createdAt_idx_f77e94af\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "EventGroup_symbol_createdAt_idx_f77e94af"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"EventGroup_symbol_createdAt_idx_f77e94af\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"EventGroup_symbol_createdAt_idx_f77e94af\"",
+        "sql": "CREATE INDEX \"EventGroup_symbol_createdAt_idx_f77e94af\" ON \"EventGroup\" (\"symbol\", \"createdAt\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"EventGroup_symbol_createdAt_idx_f77e94af\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "EventGroup_symbol_createdAt_idx_f77e94af"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"EventGroup_symbol_createdAt_idx_f77e94af\""
+        }
+      },
+      {
+        "description": "verify index \"EventGroup_symbol_createdAt_idx_f77e94af\" on \"EventGroup\" covers (symbol, createdAt)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('EventGroup') WHERE name = 'EventGroup_symbol_createdAt_idx_f77e94af' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('EventGroup_symbol_createdAt_idx_f77e94af') WHERE \"key\" = 1)) = 2 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('EventGroup_symbol_createdAt_idx_f77e94af') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'symbol', 0), (1, 'createdAt', 0))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "index.PaperPortfolioSnapshot.PaperPortfolioSnapshot_portfolioId_capturedAt_idx_8ccf6b7b",
+    "label": "Create index PaperPortfolioSnapshot_portfolioId_capturedAt_idx_8ccf6b7b on PaperPortfolioSnapshot",
+    "summary": "Creates index PaperPortfolioSnapshot_portfolioId_capturedAt_idx_8ccf6b7b on PaperPortfolioSnapshot",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "PaperPortfolioSnapshot_portfolioId_capturedAt_idx_8ccf6b7b",
+        "table": "PaperPortfolioSnapshot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PaperPortfolioSnapshot_portfolioId_capturedAt_idx_8ccf6b7b\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "PaperPortfolioSnapshot_portfolioId_capturedAt_idx_8ccf6b7b"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PaperPortfolioSnapshot_portfolioId_capturedAt_idx_8ccf6b7b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PaperPortfolioSnapshot_portfolioId_capturedAt_idx_8ccf6b7b\"",
+        "sql": "CREATE INDEX \"PaperPortfolioSnapshot_portfolioId_capturedAt_idx_8ccf6b7b\" ON \"PaperPortfolioSnapshot\" (\"portfolioId\", \"capturedAt\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PaperPortfolioSnapshot_portfolioId_capturedAt_idx_8ccf6b7b\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "PaperPortfolioSnapshot_portfolioId_capturedAt_idx_8ccf6b7b"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"PaperPortfolioSnapshot_portfolioId_capturedAt_idx_8ccf6b7b\""
+        }
+      },
+      {
+        "description": "verify index \"PaperPortfolioSnapshot_portfolioId_capturedAt_idx_8ccf6b7b\" on \"PaperPortfolioSnapshot\" covers (portfolioId, capturedAt)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('PaperPortfolioSnapshot') WHERE name = 'PaperPortfolioSnapshot_portfolioId_capturedAt_idx_8ccf6b7b' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('PaperPortfolioSnapshot_portfolioId_capturedAt_idx_8ccf6b7b') WHERE \"key\" = 1)) = 2 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('PaperPortfolioSnapshot_portfolioId_capturedAt_idx_8ccf6b7b') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'portfolioId', 0), (1, 'capturedAt', 0))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "index.PaperPortfolioSnapshot.PaperPortfolioSnapshot_portfolioId_idx_f7b1148f",
+    "label": "Create index PaperPortfolioSnapshot_portfolioId_idx_f7b1148f on PaperPortfolioSnapshot",
+    "summary": "Creates index PaperPortfolioSnapshot_portfolioId_idx_f7b1148f on PaperPortfolioSnapshot",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "PaperPortfolioSnapshot_portfolioId_idx_f7b1148f",
+        "table": "PaperPortfolioSnapshot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PaperPortfolioSnapshot_portfolioId_idx_f7b1148f\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "PaperPortfolioSnapshot_portfolioId_idx_f7b1148f"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PaperPortfolioSnapshot_portfolioId_idx_f7b1148f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PaperPortfolioSnapshot_portfolioId_idx_f7b1148f\"",
+        "sql": "CREATE INDEX \"PaperPortfolioSnapshot_portfolioId_idx_f7b1148f\" ON \"PaperPortfolioSnapshot\" (\"portfolioId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PaperPortfolioSnapshot_portfolioId_idx_f7b1148f\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "PaperPortfolioSnapshot_portfolioId_idx_f7b1148f"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"PaperPortfolioSnapshot_portfolioId_idx_f7b1148f\""
+        }
+      },
+      {
+        "description": "verify index \"PaperPortfolioSnapshot_portfolioId_idx_f7b1148f\" on \"PaperPortfolioSnapshot\" covers (portfolioId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('PaperPortfolioSnapshot') WHERE name = 'PaperPortfolioSnapshot_portfolioId_idx_f7b1148f' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('PaperPortfolioSnapshot_portfolioId_idx_f7b1148f') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('PaperPortfolioSnapshot_portfolioId_idx_f7b1148f') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'portfolioId', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.PaperPosition.PaperPosition_portfolioId_idx_f7b1148f",
+    "label": "Create index PaperPosition_portfolioId_idx_f7b1148f on PaperPosition",
+    "summary": "Creates index PaperPosition_portfolioId_idx_f7b1148f on PaperPosition",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "PaperPosition_portfolioId_idx_f7b1148f",
+        "table": "PaperPosition"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PaperPosition_portfolioId_idx_f7b1148f\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "PaperPosition_portfolioId_idx_f7b1148f"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PaperPosition_portfolioId_idx_f7b1148f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PaperPosition_portfolioId_idx_f7b1148f\"",
+        "sql": "CREATE INDEX \"PaperPosition_portfolioId_idx_f7b1148f\" ON \"PaperPosition\" (\"portfolioId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PaperPosition_portfolioId_idx_f7b1148f\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "PaperPosition_portfolioId_idx_f7b1148f"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"PaperPosition_portfolioId_idx_f7b1148f\""
+        }
+      },
+      {
+        "description": "verify index \"PaperPosition_portfolioId_idx_f7b1148f\" on \"PaperPosition\" covers (portfolioId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('PaperPosition') WHERE name = 'PaperPosition_portfolioId_idx_f7b1148f' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('PaperPosition_portfolioId_idx_f7b1148f') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('PaperPosition_portfolioId_idx_f7b1148f') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'portfolioId', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.PaperPositionSnapshot.PaperPositionSnapshot_snapshotId_idx_e639e2e6",
+    "label": "Create index PaperPositionSnapshot_snapshotId_idx_e639e2e6 on PaperPositionSnapshot",
+    "summary": "Creates index PaperPositionSnapshot_snapshotId_idx_e639e2e6 on PaperPositionSnapshot",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "PaperPositionSnapshot_snapshotId_idx_e639e2e6",
+        "table": "PaperPositionSnapshot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PaperPositionSnapshot_snapshotId_idx_e639e2e6\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "PaperPositionSnapshot_snapshotId_idx_e639e2e6"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PaperPositionSnapshot_snapshotId_idx_e639e2e6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PaperPositionSnapshot_snapshotId_idx_e639e2e6\"",
+        "sql": "CREATE INDEX \"PaperPositionSnapshot_snapshotId_idx_e639e2e6\" ON \"PaperPositionSnapshot\" (\"snapshotId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PaperPositionSnapshot_snapshotId_idx_e639e2e6\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "PaperPositionSnapshot_snapshotId_idx_e639e2e6"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"PaperPositionSnapshot_snapshotId_idx_e639e2e6\""
+        }
+      },
+      {
+        "description": "verify index \"PaperPositionSnapshot_snapshotId_idx_e639e2e6\" on \"PaperPositionSnapshot\" covers (snapshotId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('PaperPositionSnapshot') WHERE name = 'PaperPositionSnapshot_snapshotId_idx_e639e2e6' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('PaperPositionSnapshot_snapshotId_idx_e639e2e6') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('PaperPositionSnapshot_snapshotId_idx_e639e2e6') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'snapshotId', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.PaperPositionSnapshot.PaperPositionSnapshot_symbol_idx_e143cfc5",
+    "label": "Create index PaperPositionSnapshot_symbol_idx_e143cfc5 on PaperPositionSnapshot",
+    "summary": "Creates index PaperPositionSnapshot_symbol_idx_e143cfc5 on PaperPositionSnapshot",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "PaperPositionSnapshot_symbol_idx_e143cfc5",
+        "table": "PaperPositionSnapshot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PaperPositionSnapshot_symbol_idx_e143cfc5\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "PaperPositionSnapshot_symbol_idx_e143cfc5"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PaperPositionSnapshot_symbol_idx_e143cfc5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PaperPositionSnapshot_symbol_idx_e143cfc5\"",
+        "sql": "CREATE INDEX \"PaperPositionSnapshot_symbol_idx_e143cfc5\" ON \"PaperPositionSnapshot\" (\"symbol\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PaperPositionSnapshot_symbol_idx_e143cfc5\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "PaperPositionSnapshot_symbol_idx_e143cfc5"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"PaperPositionSnapshot_symbol_idx_e143cfc5\""
+        }
+      },
+      {
+        "description": "verify index \"PaperPositionSnapshot_symbol_idx_e143cfc5\" on \"PaperPositionSnapshot\" covers (symbol)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('PaperPositionSnapshot') WHERE name = 'PaperPositionSnapshot_symbol_idx_e143cfc5' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('PaperPositionSnapshot_symbol_idx_e143cfc5') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('PaperPositionSnapshot_symbol_idx_e143cfc5') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'symbol', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.PaperTrade.PaperTrade_portfolioId_idx_f7b1148f",
+    "label": "Create index PaperTrade_portfolioId_idx_f7b1148f on PaperTrade",
+    "summary": "Creates index PaperTrade_portfolioId_idx_f7b1148f on PaperTrade",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "PaperTrade_portfolioId_idx_f7b1148f",
+        "table": "PaperTrade"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PaperTrade_portfolioId_idx_f7b1148f\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "PaperTrade_portfolioId_idx_f7b1148f"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PaperTrade_portfolioId_idx_f7b1148f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PaperTrade_portfolioId_idx_f7b1148f\"",
+        "sql": "CREATE INDEX \"PaperTrade_portfolioId_idx_f7b1148f\" ON \"PaperTrade\" (\"portfolioId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PaperTrade_portfolioId_idx_f7b1148f\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "PaperTrade_portfolioId_idx_f7b1148f"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"PaperTrade_portfolioId_idx_f7b1148f\""
+        }
+      },
+      {
+        "description": "verify index \"PaperTrade_portfolioId_idx_f7b1148f\" on \"PaperTrade\" covers (portfolioId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('PaperTrade') WHERE name = 'PaperTrade_portfolioId_idx_f7b1148f' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('PaperTrade_portfolioId_idx_f7b1148f') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('PaperTrade_portfolioId_idx_f7b1148f') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'portfolioId', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.PaperTrade.PaperTrade_symbol_tradedAt_idx_d295ffac",
+    "label": "Create index PaperTrade_symbol_tradedAt_idx_d295ffac on PaperTrade",
+    "summary": "Creates index PaperTrade_symbol_tradedAt_idx_d295ffac on PaperTrade",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "PaperTrade_symbol_tradedAt_idx_d295ffac",
+        "table": "PaperTrade"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PaperTrade_symbol_tradedAt_idx_d295ffac\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "PaperTrade_symbol_tradedAt_idx_d295ffac"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PaperTrade_symbol_tradedAt_idx_d295ffac\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PaperTrade_symbol_tradedAt_idx_d295ffac\"",
+        "sql": "CREATE INDEX \"PaperTrade_symbol_tradedAt_idx_d295ffac\" ON \"PaperTrade\" (\"symbol\", \"tradedAt\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PaperTrade_symbol_tradedAt_idx_d295ffac\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "PaperTrade_symbol_tradedAt_idx_d295ffac"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"PaperTrade_symbol_tradedAt_idx_d295ffac\""
+        }
+      },
+      {
+        "description": "verify index \"PaperTrade_symbol_tradedAt_idx_d295ffac\" on \"PaperTrade\" covers (symbol, tradedAt)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('PaperTrade') WHERE name = 'PaperTrade_symbol_tradedAt_idx_d295ffac' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('PaperTrade_symbol_tradedAt_idx_d295ffac') WHERE \"key\" = 1)) = 2 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('PaperTrade_symbol_tradedAt_idx_d295ffac') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'symbol', 0), (1, 'tradedAt', 0))) = 2"
+      }
+    ]
+  }
+]

@@ -1,0 +1,3009 @@
+{
+  "formatVersion": 1,
+  "targetFamily": "sql",
+  "target": "sqlite",
+  "profileHash": "9b8b51d2caea1e538fa1c8d18e20a0e0b08051d67a1be828489cc796fd9e6a20",
+  "roots": {
+    "Analysis": {
+      "model": "Analysis",
+      "namespace": "unbound"
+    },
+    "AnalysisSignal": {
+      "model": "AnalysisSignal",
+      "namespace": "unbound"
+    },
+    "Article": {
+      "model": "Article",
+      "namespace": "unbound"
+    },
+    "EventGroup": {
+      "model": "EventGroup",
+      "namespace": "unbound"
+    },
+    "FeedSource": {
+      "model": "FeedSource",
+      "namespace": "unbound"
+    },
+    "MarketQuote": {
+      "model": "MarketQuote",
+      "namespace": "unbound"
+    },
+    "PaperPortfolio": {
+      "model": "PaperPortfolio",
+      "namespace": "unbound"
+    },
+    "PaperPortfolioSnapshot": {
+      "model": "PaperPortfolioSnapshot",
+      "namespace": "unbound"
+    },
+    "PaperPosition": {
+      "model": "PaperPosition",
+      "namespace": "unbound"
+    },
+    "PaperPositionSnapshot": {
+      "model": "PaperPositionSnapshot",
+      "namespace": "unbound"
+    },
+    "PaperTrade": {
+      "model": "PaperTrade",
+      "namespace": "unbound"
+    },
+    "Recommendation": {
+      "model": "Recommendation",
+      "namespace": "unbound"
+    },
+    "WatchlistItem": {
+      "model": "WatchlistItem",
+      "namespace": "unbound"
+    }
+  },
+  "domain": {
+    "namespaces": {
+      "unbound": {
+        "enum": {
+          "AnalysisStatus": {
+            "codecId": "sqlite/text@1",
+            "members": [
+              {
+                "name": "PENDING",
+                "value": "PENDING"
+              },
+              {
+                "name": "COMPLETED",
+                "value": "COMPLETED"
+              },
+              {
+                "name": "FAILED",
+                "value": "FAILED"
+              }
+            ]
+          },
+          "EventGroupStatus": {
+            "codecId": "sqlite/text@1",
+            "members": [
+              {
+                "name": "PENDING",
+                "value": "PENDING"
+              },
+              {
+                "name": "CONFIRMED",
+                "value": "CONFIRMED"
+              },
+              {
+                "name": "EXPIRED",
+                "value": "EXPIRED"
+              },
+              {
+                "name": "CONFLICTED",
+                "value": "CONFLICTED"
+              }
+            ]
+          },
+          "RecommendationAction": {
+            "codecId": "sqlite/text@1",
+            "members": [
+              {
+                "name": "BUY",
+                "value": "BUY"
+              },
+              {
+                "name": "SELL",
+                "value": "SELL"
+              }
+            ]
+          },
+          "SignalSentiment": {
+            "codecId": "sqlite/text@1",
+            "members": [
+              {
+                "name": "BULLISH",
+                "value": "BULLISH"
+              },
+              {
+                "name": "BEARISH",
+                "value": "BEARISH"
+              },
+              {
+                "name": "NEUTRAL",
+                "value": "NEUTRAL"
+              }
+            ]
+          },
+          "TradeSide": {
+            "codecId": "sqlite/text@1",
+            "members": [
+              {
+                "name": "BUY",
+                "value": "BUY"
+              },
+              {
+                "name": "SELL",
+                "value": "SELL"
+              }
+            ]
+          }
+        },
+        "models": {
+          "Analysis": {
+            "fields": {
+              "articleId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "completedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "error": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "event": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "AnalysisStatus",
+                  "namespaceId": "unbound",
+                  "plane": "domain"
+                }
+              },
+              "summary": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "article": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "articleId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Article",
+                  "namespace": "unbound"
+                }
+              },
+              "signals": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "analysisId"
+                  ]
+                },
+                "to": {
+                  "model": "AnalysisSignal",
+                  "namespace": "unbound"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "articleId": {
+                  "column": "articleId"
+                },
+                "completedAt": {
+                  "column": "completedAt"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "error": {
+                  "column": "error"
+                },
+                "event": {
+                  "column": "event"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "summary": {
+                  "column": "summary"
+                }
+              },
+              "namespaceId": "unbound",
+              "table": "Analysis"
+            }
+          },
+          "AnalysisSignal": {
+            "fields": {
+              "analysisId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "confidence": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/real@1",
+                  "kind": "scalar"
+                }
+              },
+              "eventGroupId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "rationale": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sentiment": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "SignalSentiment",
+                  "namespaceId": "unbound",
+                  "plane": "domain"
+                }
+              },
+              "symbol": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "analysis": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "analysisId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Analysis",
+                  "namespace": "unbound"
+                }
+              },
+              "eventGroup": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "eventGroupId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "EventGroup",
+                  "namespace": "unbound"
+                }
+              },
+              "recommendation": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "signalId"
+                  ]
+                },
+                "to": {
+                  "model": "Recommendation",
+                  "namespace": "unbound"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "analysisId": {
+                  "column": "analysisId"
+                },
+                "confidence": {
+                  "column": "confidence"
+                },
+                "eventGroupId": {
+                  "column": "eventGroupId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "rationale": {
+                  "column": "rationale"
+                },
+                "sentiment": {
+                  "column": "sentiment"
+                },
+                "symbol": {
+                  "column": "symbol"
+                }
+              },
+              "namespaceId": "unbound",
+              "table": "AnalysisSignal"
+            }
+          },
+          "Article": {
+            "fields": {
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "externalId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "feedSourceId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "fetchedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "publishedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "title": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "url": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "analysis": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "articleId"
+                  ]
+                },
+                "to": {
+                  "model": "Analysis",
+                  "namespace": "unbound"
+                }
+              },
+              "feedSource": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "feedSourceId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "FeedSource",
+                  "namespace": "unbound"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "description": {
+                  "column": "description"
+                },
+                "externalId": {
+                  "column": "externalId"
+                },
+                "feedSourceId": {
+                  "column": "feedSourceId"
+                },
+                "fetchedAt": {
+                  "column": "fetchedAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "publishedAt": {
+                  "column": "publishedAt"
+                },
+                "title": {
+                  "column": "title"
+                },
+                "url": {
+                  "column": "url"
+                }
+              },
+              "namespaceId": "unbound",
+              "table": "Article"
+            }
+          },
+          "EventGroup": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "event": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "expiresAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "EventGroupStatus",
+                  "namespaceId": "unbound",
+                  "plane": "domain"
+                }
+              },
+              "symbol": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "recommendation": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "eventGroupId"
+                  ]
+                },
+                "to": {
+                  "model": "Recommendation",
+                  "namespace": "unbound"
+                }
+              },
+              "signals": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "eventGroupId"
+                  ]
+                },
+                "to": {
+                  "model": "AnalysisSignal",
+                  "namespace": "unbound"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "event": {
+                  "column": "event"
+                },
+                "expiresAt": {
+                  "column": "expiresAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "symbol": {
+                  "column": "symbol"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "unbound",
+              "table": "EventGroup"
+            }
+          },
+          "FeedSource": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "enabled": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
+              "feedUrl": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "lastFetchedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "articles": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "feedSourceId"
+                  ]
+                },
+                "to": {
+                  "model": "Article",
+                  "namespace": "unbound"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "enabled": {
+                  "column": "enabled"
+                },
+                "feedUrl": {
+                  "column": "feedUrl"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "lastFetchedAt": {
+                  "column": "lastFetchedAt"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "unbound",
+              "table": "FeedSource"
+            }
+          },
+          "MarketQuote": {
+            "fields": {
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "fetchedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "price": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/decimal@1",
+                  "kind": "scalar"
+                }
+              },
+              "source": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "symbol": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "currency": {
+                  "column": "currency"
+                },
+                "fetchedAt": {
+                  "column": "fetchedAt"
+                },
+                "price": {
+                  "column": "price"
+                },
+                "source": {
+                  "column": "source"
+                },
+                "symbol": {
+                  "column": "symbol"
+                }
+              },
+              "namespaceId": "unbound",
+              "table": "MarketQuote"
+            }
+          },
+          "PaperPortfolio": {
+            "fields": {
+              "cash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/decimal@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "initialBalance": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/decimal@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "positions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "portfolioId"
+                  ]
+                },
+                "to": {
+                  "model": "PaperPosition",
+                  "namespace": "unbound"
+                }
+              },
+              "snapshots": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "portfolioId"
+                  ]
+                },
+                "to": {
+                  "model": "PaperPortfolioSnapshot",
+                  "namespace": "unbound"
+                }
+              },
+              "trades": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "portfolioId"
+                  ]
+                },
+                "to": {
+                  "model": "PaperTrade",
+                  "namespace": "unbound"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "cash": {
+                  "column": "cash"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "currency": {
+                  "column": "currency"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "initialBalance": {
+                  "column": "initialBalance"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "unbound",
+              "table": "PaperPortfolio"
+            }
+          },
+          "PaperPortfolioSnapshot": {
+            "fields": {
+              "capturedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "cash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/decimal@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "portfolioId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "totalValue": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/decimal@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "portfolio": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "portfolioId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PaperPortfolio",
+                  "namespace": "unbound"
+                }
+              },
+              "positions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "snapshotId"
+                  ]
+                },
+                "to": {
+                  "model": "PaperPositionSnapshot",
+                  "namespace": "unbound"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "capturedAt": {
+                  "column": "capturedAt"
+                },
+                "cash": {
+                  "column": "cash"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "portfolioId": {
+                  "column": "portfolioId"
+                },
+                "totalValue": {
+                  "column": "totalValue"
+                }
+              },
+              "namespaceId": "unbound",
+              "table": "PaperPortfolioSnapshot"
+            }
+          },
+          "PaperPosition": {
+            "fields": {
+              "averagePrice": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/decimal@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "portfolioId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "quantity": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/decimal@1",
+                  "kind": "scalar"
+                }
+              },
+              "symbol": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "portfolio": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "portfolioId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PaperPortfolio",
+                  "namespace": "unbound"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "averagePrice": {
+                  "column": "averagePrice"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "portfolioId": {
+                  "column": "portfolioId"
+                },
+                "quantity": {
+                  "column": "quantity"
+                },
+                "symbol": {
+                  "column": "symbol"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "unbound",
+              "table": "PaperPosition"
+            }
+          },
+          "PaperPositionSnapshot": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "marketValue": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/decimal@1",
+                  "kind": "scalar"
+                }
+              },
+              "profitLoss": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/decimal@1",
+                  "kind": "scalar"
+                }
+              },
+              "quantity": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/decimal@1",
+                  "kind": "scalar"
+                }
+              },
+              "snapshotId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "symbol": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "snapshot": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "snapshotId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PaperPortfolioSnapshot",
+                  "namespace": "unbound"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "marketValue": {
+                  "column": "marketValue"
+                },
+                "profitLoss": {
+                  "column": "profitLoss"
+                },
+                "quantity": {
+                  "column": "quantity"
+                },
+                "snapshotId": {
+                  "column": "snapshotId"
+                },
+                "symbol": {
+                  "column": "symbol"
+                }
+              },
+              "namespaceId": "unbound",
+              "table": "PaperPositionSnapshot"
+            }
+          },
+          "PaperTrade": {
+            "fields": {
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "portfolioId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "quantity": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/decimal@1",
+                  "kind": "scalar"
+                }
+              },
+              "recommendationId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "side": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "TradeSide",
+                  "namespaceId": "unbound",
+                  "plane": "domain"
+                }
+              },
+              "symbol": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "total": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/decimal@1",
+                  "kind": "scalar"
+                }
+              },
+              "tradedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "unitPrice": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/decimal@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "portfolio": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "portfolioId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PaperPortfolio",
+                  "namespace": "unbound"
+                }
+              },
+              "recommendation": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "recommendationId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Recommendation",
+                  "namespace": "unbound"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "currency": {
+                  "column": "currency"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "portfolioId": {
+                  "column": "portfolioId"
+                },
+                "quantity": {
+                  "column": "quantity"
+                },
+                "recommendationId": {
+                  "column": "recommendationId"
+                },
+                "side": {
+                  "column": "side"
+                },
+                "symbol": {
+                  "column": "symbol"
+                },
+                "total": {
+                  "column": "total"
+                },
+                "tradedAt": {
+                  "column": "tradedAt"
+                },
+                "unitPrice": {
+                  "column": "unitPrice"
+                }
+              },
+              "namespaceId": "unbound",
+              "table": "PaperTrade"
+            }
+          },
+          "Recommendation": {
+            "fields": {
+              "action": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "RecommendationAction",
+                  "namespaceId": "unbound",
+                  "plane": "domain"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "eventGroupId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "reason": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "signalId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "eventGroup": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "eventGroupId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "EventGroup",
+                  "namespace": "unbound"
+                }
+              },
+              "paperTrade": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "recommendationId"
+                  ]
+                },
+                "to": {
+                  "model": "PaperTrade",
+                  "namespace": "unbound"
+                }
+              },
+              "signal": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "signalId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AnalysisSignal",
+                  "namespace": "unbound"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "action": {
+                  "column": "action"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "eventGroupId": {
+                  "column": "eventGroupId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "reason": {
+                  "column": "reason"
+                },
+                "signalId": {
+                  "column": "signalId"
+                }
+              },
+              "namespaceId": "unbound",
+              "table": "Recommendation"
+            }
+          },
+          "WatchlistItem": {
+            "fields": {
+              "companyName": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "enabled": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "symbol": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "companyName": {
+                  "column": "companyName"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "enabled": {
+                  "column": "enabled"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "symbol": {
+                  "column": "symbol"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "unbound",
+              "table": "WatchlistItem"
+            }
+          }
+        }
+      }
+    }
+  },
+  "storage": {
+    "namespaces": {
+      "unbound": {
+        "entries": {
+          "table": {
+            "Analysis": {
+              "columns": {
+                "articleId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "completedAt": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": false
+                },
+                "error": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "event": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "PENDING"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "AnalysisStatus",
+                    "namespaceId": "unbound",
+                    "plane": "storage"
+                  }
+                },
+                "summary": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "unique": [
+                      "articleId"
+                    ]
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "articleId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "Analysis"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "Article"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "articleId"
+                  ]
+                }
+              ]
+            },
+            "AnalysisSignal": {
+              "columns": {
+                "analysisId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "confidence": {
+                  "codecId": "sqlite/real@1",
+                  "dataType": "sqlite/real",
+                  "nullable": false
+                },
+                "eventGroupId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "rationale": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "sentiment": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "SignalSentiment",
+                    "namespaceId": "unbound",
+                    "plane": "storage"
+                  }
+                },
+                "symbol": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "AnalysisSignal_analysisId_idx_11b47406"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "analysisId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "AnalysisSignal"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "Analysis"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "AnalysisSignal_eventGroupId_idx_1846dadf"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "eventGroupId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "AnalysisSignal"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "EventGroup"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "analysisId"
+                  ],
+                  "name": "AnalysisSignal_analysisId_idx_11b47406",
+                  "prefix": "AnalysisSignal_analysisId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "eventGroupId"
+                  ],
+                  "name": "AnalysisSignal_eventGroupId_idx_1846dadf",
+                  "prefix": "AnalysisSignal_eventGroupId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "symbol"
+                  ],
+                  "name": "AnalysisSignal_symbol_idx_e143cfc5",
+                  "prefix": "AnalysisSignal_symbol_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "analysisId",
+                    "symbol"
+                  ]
+                }
+              ]
+            },
+            "Article": {
+              "columns": {
+                "description": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "externalId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "feedSourceId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "fetchedAt": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "publishedAt": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "title": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "url": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Article_feedSourceId_idx_ebda7efa"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "feedSourceId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "Article"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "FeedSource"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "feedSourceId"
+                  ],
+                  "name": "Article_feedSourceId_idx_ebda7efa",
+                  "prefix": "Article_feedSourceId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "publishedAt"
+                  ],
+                  "name": "Article_publishedAt_idx_36121b91",
+                  "prefix": "Article_publishedAt_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "feedSourceId",
+                    "externalId"
+                  ]
+                }
+              ]
+            },
+            "EventGroup": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": false
+                },
+                "event": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "expiresAt": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "PENDING"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "EventGroupStatus",
+                    "namespaceId": "unbound",
+                    "plane": "storage"
+                  }
+                },
+                "symbol": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "status",
+                    "expiresAt"
+                  ],
+                  "name": "EventGroup_status_expiresAt_idx_c206f415",
+                  "prefix": "EventGroup_status_expiresAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "symbol",
+                    "createdAt"
+                  ],
+                  "name": "EventGroup_symbol_createdAt_idx_f77e94af",
+                  "prefix": "EventGroup_symbol_createdAt_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "FeedSource": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": false
+                },
+                "enabled": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "feedUrl": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "lastFetchedAt": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "name": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "feedUrl"
+                  ]
+                }
+              ]
+            },
+            "MarketQuote": {
+              "columns": {
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "USD"
+                  },
+                  "nullable": false
+                },
+                "fetchedAt": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": false
+                },
+                "price": {
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
+                  "nullable": false
+                },
+                "source": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "finnhub"
+                  },
+                  "nullable": false
+                },
+                "symbol": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "symbol"
+                ]
+              },
+              "uniques": []
+            },
+            "PaperPortfolio": {
+              "columns": {
+                "cash": {
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": false
+                },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "USD"
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "paper"
+                  },
+                  "nullable": false
+                },
+                "initialBalance": {
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "PaperPortfolioSnapshot": {
+              "columns": {
+                "capturedAt": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": false
+                },
+                "cash": {
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "portfolioId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "totalValue": {
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "PaperPortfolioSnapshot_portfolioId_idx_f7b1148f"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "portfolioId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "PaperPortfolioSnapshot"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "PaperPortfolio"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "portfolioId",
+                    "capturedAt"
+                  ],
+                  "name": "PaperPortfolioSnapshot_portfolioId_capturedAt_idx_8ccf6b7b",
+                  "prefix": "PaperPortfolioSnapshot_portfolioId_capturedAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "portfolioId"
+                  ],
+                  "name": "PaperPortfolioSnapshot_portfolioId_idx_f7b1148f",
+                  "prefix": "PaperPortfolioSnapshot_portfolioId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "PaperPosition": {
+              "columns": {
+                "averagePrice": {
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "portfolioId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "quantity": {
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
+                "symbol": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "PaperPosition_portfolioId_idx_f7b1148f"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "portfolioId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "PaperPosition"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "PaperPortfolio"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "portfolioId"
+                  ],
+                  "name": "PaperPosition_portfolioId_idx_f7b1148f",
+                  "prefix": "PaperPosition_portfolioId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "portfolioId",
+                    "symbol"
+                  ]
+                }
+              ]
+            },
+            "PaperPositionSnapshot": {
+              "columns": {
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "marketValue": {
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
+                  "nullable": false
+                },
+                "profitLoss": {
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
+                  "nullable": false
+                },
+                "quantity": {
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
+                  "nullable": false
+                },
+                "snapshotId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "symbol": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "PaperPositionSnapshot_snapshotId_idx_e639e2e6"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "snapshotId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "PaperPositionSnapshot"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "PaperPortfolioSnapshot"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "snapshotId"
+                  ],
+                  "name": "PaperPositionSnapshot_snapshotId_idx_e639e2e6",
+                  "prefix": "PaperPositionSnapshot_snapshotId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "symbol"
+                  ],
+                  "name": "PaperPositionSnapshot_symbol_idx_e143cfc5",
+                  "prefix": "PaperPositionSnapshot_symbol_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "snapshotId",
+                    "symbol"
+                  ]
+                }
+              ]
+            },
+            "PaperTrade": {
+              "columns": {
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "USD"
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "portfolioId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "quantity": {
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
+                  "nullable": false
+                },
+                "recommendationId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "side": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "TradeSide",
+                    "namespaceId": "unbound",
+                    "plane": "storage"
+                  }
+                },
+                "symbol": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "total": {
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
+                  "nullable": false
+                },
+                "tradedAt": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": false
+                },
+                "unitPrice": {
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "PaperTrade_portfolioId_idx_f7b1148f"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "portfolioId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "PaperTrade"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "PaperPortfolio"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "recommendationId"
+                    ]
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "recommendationId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "PaperTrade"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "Recommendation"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "portfolioId"
+                  ],
+                  "name": "PaperTrade_portfolioId_idx_f7b1148f",
+                  "prefix": "PaperTrade_portfolioId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "symbol",
+                    "tradedAt"
+                  ],
+                  "name": "PaperTrade_symbol_tradedAt_idx_d295ffac",
+                  "prefix": "PaperTrade_symbol_tradedAt_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "recommendationId"
+                  ]
+                }
+              ]
+            },
+            "Recommendation": {
+              "columns": {
+                "action": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "RecommendationAction",
+                    "namespaceId": "unbound",
+                    "plane": "storage"
+                  }
+                },
+                "createdAt": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": false
+                },
+                "eventGroupId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "reason": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "signalId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "unique": [
+                      "eventGroupId"
+                    ]
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "eventGroupId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "Recommendation"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "EventGroup"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "signalId"
+                    ]
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "signalId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "Recommendation"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "AnalysisSignal"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "eventGroupId"
+                  ]
+                },
+                {
+                  "columns": [
+                    "signalId"
+                  ]
+                }
+              ]
+            },
+            "WatchlistItem": {
+              "columns": {
+                "companyName": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": false
+                },
+                "enabled": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "symbol": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "symbol"
+                  ]
+                }
+              ]
+            }
+          },
+          "valueSet": {
+            "AnalysisStatus": {
+              "kind": "valueSet",
+              "values": [
+                "PENDING",
+                "COMPLETED",
+                "FAILED"
+              ]
+            },
+            "EventGroupStatus": {
+              "kind": "valueSet",
+              "values": [
+                "PENDING",
+                "CONFIRMED",
+                "EXPIRED",
+                "CONFLICTED"
+              ]
+            },
+            "RecommendationAction": {
+              "kind": "valueSet",
+              "values": [
+                "BUY",
+                "SELL"
+              ]
+            },
+            "SignalSentiment": {
+              "kind": "valueSet",
+              "values": [
+                "BULLISH",
+                "BEARISH",
+                "NEUTRAL"
+              ]
+            },
+            "TradeSide": {
+              "kind": "valueSet",
+              "values": [
+                "BUY",
+                "SELL"
+              ]
+            }
+          }
+        },
+        "id": "unbound"
+      }
+    },
+    "storageHash": "cff13ff08609aa6fda1d78c157187ee13c79cd9c92ecd317f02a41c4677d8cd6"
+  },
+  "execution": {
+    "executionHash": "a35e92fddef428a77e5d4b93dc488bf0cefa17f45588fd37a18afaa6323d182b",
+    "mutations": {
+      "defaults": [
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Analysis",
+            "field": "createdAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Analysis",
+            "field": "id",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "AnalysisSignal",
+            "field": "id",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Article",
+            "field": "fetchedAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Article",
+            "field": "id",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "EventGroup",
+            "field": "createdAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "EventGroup",
+            "field": "id",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "EventGroup",
+            "field": "updatedAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "FeedSource",
+            "field": "createdAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "FeedSource",
+            "field": "id",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "FeedSource",
+            "field": "updatedAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "PaperPortfolio",
+            "field": "createdAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "PaperPortfolio",
+            "field": "updatedAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "PaperPortfolioSnapshot",
+            "field": "capturedAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "PaperPortfolioSnapshot",
+            "field": "id",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "PaperPosition",
+            "field": "id",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "PaperPosition",
+            "field": "updatedAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "PaperPositionSnapshot",
+            "field": "id",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "PaperTrade",
+            "field": "id",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "PaperTrade",
+            "field": "tradedAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Recommendation",
+            "field": "createdAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Recommendation",
+            "field": "id",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "WatchlistItem",
+            "field": "createdAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "WatchlistItem",
+            "field": "id",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "WatchlistItem",
+            "field": "updatedAt",
+            "namespace": "unbound"
+          }
+        }
+      ]
+    }
+  },
+  "requiredCapabilities": [
+    "conn.interactiveTransactions",
+    "db.insertOnConflictSkip",
+    "db.insertOnConflictTarget",
+    "db.insertOnConflictWithoutTarget",
+    "db.jsonAgg",
+    "db.jsonAggWithoutTruncation",
+    "db.outerReferencesInDerivedTables",
+    "db.returning"
+  ],
+  "extensions": {},
+  "meta": {},
+  "_generated": {
+    "warning": "⚠️  GENERATED FILE - DO NOT EDIT",
+    "message": "This file is automatically generated by \"prisma contract emit\".",
+    "regenerate": "To regenerate, run: prisma contract emit"
+  }
+}

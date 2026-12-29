@@ -5,6 +5,7 @@ services:
     environment:
       TZ: 'Europe/Berlin'
       GPX_TOOLBOX_DATABASE_URL: 'file:/usr/gpx-toolbox/sqlite/gpx-toolbox.db'
+      PRISMA_UPGRADE_BACKUP_DIR: /usr/gpx-toolbox/prisma-upgrade-backups
       GOOGLE_CLIENT_ID: ${GPX_GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_SECRET: ${GPX_GOOGLE_CLIENT_SECRET}
       GOOGLE_REDIRECT_URI: ${GPX_GOOGLE_REDIRECT_URI}
@@ -13,6 +14,7 @@ services:
       JWT_SECRET: ${GPX_TOOLBOX_JWT_SECRET}
     volumes:
       - sqlite:/usr/gpx-toolbox/sqlite/
+      - prisma-upgrade-backups:/usr/gpx-toolbox/prisma-upgrade-backups
     labels:
       - 'traefik.enable=true'
       - 'traefik.http.services.gpx-toolbox-app.loadbalancer.server.port=3333'
@@ -28,4 +30,6 @@ services:
 
 volumes:
   sqlite:
+    driver: local
+  prisma-upgrade-backups:
     driver: local

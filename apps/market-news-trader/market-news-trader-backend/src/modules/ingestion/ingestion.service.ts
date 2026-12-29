@@ -5,7 +5,7 @@ import { SchedulerRegistry } from '@nestjs/schedule'
 import type { Item } from 'rss-parser'
 
 import { RssReader } from '@plusone/rss'
-import { PrismaService } from '@plusone/market-news-trader-persistence'
+import { isUniqueConstraintError, PrismaService } from '@plusone/market-news-trader-persistence'
 
 import { AnalysisService } from '../analysis/analysis.service'
 import { MarketDataService } from '../market-data/market-data.service'
@@ -83,7 +83,9 @@ export class IngestionService implements OnModuleInit, OnModuleDestroy {
 
       const quoteRefresh = await this.marketData.refreshWatchlistQuotes()
       const pendingTrades = await this.recommendations.processPendingTrades()
-      const sources = await this.prisma.feedSource.findMany({ where: { enabled: true }, orderBy: { name: 'asc' } })
+      const sources = await this.prisma.orm.FeedSource.where({ enabled: true })
+        .orderBy((source) => source.name.asc())
+        .all()
       this.logger.log(`Checking ${sources.length} enabled RSS source(s).`)
       for (const source of sources) {
         sourcesProcessed++
@@ -109,18 +111,18 @@ export class IngestionService implements OnModuleInit, OnModuleDestroy {
               continue
             }
             try {
-              await this.prisma.article.create({ data: { ...article, feedSourceId: source.id } })
+              await this.prisma.orm.Article.create({ ...article, feedSourceId: source.id })
               articlesAdded++
               stored++
             } catch (error) {
-              if (this.getErrorCode(error) === 'P2002') {
+              if (isUniqueConstraintError(error)) {
                 duplicates++
               } else {
                 this.logger.error(`Failed to store article '${article.title}' from ${source.name}.`, error)
               }
             }
           }
-          await this.prisma.feedSource.update({ where: { id: source.id }, data: { lastFetchedAt: new Date() } })
+          await this.prisma.orm.FeedSource.where({ id: source.id }).updateFirst({ lastFetchedAt: new Date() })
           this.logger.log(
             `${source.name}: received ${items.length} item(s), stored ${stored}, skipped ${duplicates} duplicate(s) and ${invalid} invalid item(s).`,
           )
@@ -163,9 +165,5 @@ export class IngestionService implements OnModuleInit, OnModuleDestroy {
     } catch {
       return false
     }
-  }
-
-  private getErrorCode(error: unknown) {
-    return typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : undefined
   }
 }

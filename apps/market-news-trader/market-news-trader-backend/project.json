@@ -4,7 +4,7 @@
   "sourceRoot": "apps/market-news-trader/market-news-trader-backend/src",
   "projectType": "application",
   "tags": [],
-  "implicitDependencies": ["market-news-trader-persistence", "market-news-trader-web"],
+  "implicitDependencies": ["market-news-trader-persistence", "market-news-trader-web", "prisma-tools"],
   "targets": {
     "build": {
       "defaultConfiguration": "production",

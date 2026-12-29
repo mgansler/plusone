@@ -44,7 +44,7 @@ describe('e2e-db-setup executor', () => {
     mockedRm.mockResolvedValue(undefined)
   })
 
-  it('removes the database, generates the client, deploys migrations and runs the seed in order', async () => {
+  it('removes the database, emits the contract, applies migrations and runs the seed in order', async () => {
     mockedSpawn
       .mockReturnValueOnce(createChildProcess(0))
       .mockReturnValueOnce(createChildProcess(0))
@@ -66,16 +66,19 @@ describe('e2e-db-setup executor', () => {
     expect(mockedSpawn).toHaveBeenNthCalledWith(
       1,
       'yarn',
-      ['prisma', '--config', '/workspace/libs/test/prisma.config.ts', 'generate'],
+      ['prisma', 'contract', 'emit', '--config', '/workspace/libs/test/prisma.config.ts'],
       expect.objectContaining({
         cwd: '/workspace',
-        env: expect.objectContaining({ TEST_DATABASE_URL: 'file:./test.db', TEST_SETUP_FLAG: 'true' }),
+        env: expect.objectContaining({
+          TEST_DATABASE_URL: 'file:/workspace/libs/test/test.db',
+          TEST_SETUP_FLAG: 'true',
+        }),
       }),
     )
     expect(mockedSpawn).toHaveBeenNthCalledWith(
       2,
       'yarn',
-      ['prisma', '--config', '/workspace/libs/test/prisma.config.ts', 'migrate', 'deploy'],
+      ['prisma', 'db', 'migrate', '--no-advance-ref', '--config', '/workspace/libs/test/prisma.config.ts'],
       expect.any(Object),
     )
     expect(mockedSpawn).toHaveBeenNthCalledWith(
@@ -113,7 +116,7 @@ describe('e2e-db-setup executor', () => {
     expect(mockedSpawn).toHaveBeenNthCalledWith(
       2,
       'yarn',
-      ['prisma', '--config', '/workspace/libs/test/prisma.config.ts', 'migrate', 'deploy'],
+      ['prisma', 'db', 'migrate', '--no-advance-ref', '--config', '/workspace/libs/test/prisma.config.ts'],
       expect.any(Object),
     )
   })
@@ -134,8 +137,10 @@ describe('e2e-db-setup executor', () => {
     expect(mockedSpawn).toHaveBeenNthCalledWith(
       1,
       'yarn',
-      ['prisma', '--config', '/workspace/libs/test/prisma.config.ts', 'generate'],
-      expect.objectContaining({ env: expect.objectContaining({ TEST_DATABASE_URL: 'file:./test.db' }) }),
+      ['prisma', 'contract', 'emit', '--config', '/workspace/libs/test/prisma.config.ts'],
+      expect.objectContaining({
+        env: expect.objectContaining({ TEST_DATABASE_URL: 'file:/workspace/libs/test/test.db' }),
+      }),
     )
   })
 
@@ -153,8 +158,31 @@ describe('e2e-db-setup executor', () => {
     expect(mockedSpawn).toHaveBeenNthCalledWith(
       1,
       'yarn',
-      ['prisma', '--config', '/workspace/libs/test/prisma.config.ts', 'generate'],
-      expect.objectContaining({ env: expect.objectContaining({ TEST_DATABASE_URL: 'file:./test.db' }) }),
+      ['prisma', 'contract', 'emit', '--config', '/workspace/libs/test/prisma.config.ts'],
+      expect.objectContaining({
+        env: expect.objectContaining({ TEST_DATABASE_URL: 'file:/workspace/libs/test/test.db' }),
+      }),
+    )
+  })
+
+  it('reads the database URL environment variable from a Prisma 8 connection', async () => {
+    mockedReadFile.mockResolvedValue(`
+      export default definePrismaConfig({
+        orm: defineConfig({ db: { connection: process.env['TEST_DATABASE_URL'] } }),
+      })
+    `)
+    mockedSpawn.mockReturnValueOnce(createChildProcess(0)).mockReturnValueOnce(createChildProcess(0))
+
+    const result = await runExecutor({ databaseFile: '../../../libs/test/test.db' }, createContext())
+
+    expect(result).toEqual({ success: true })
+    expect(mockedSpawn).toHaveBeenNthCalledWith(
+      1,
+      'yarn',
+      ['prisma', 'contract', 'emit', '--config', '/workspace/libs/test/prisma.config.ts'],
+      expect.objectContaining({
+        env: expect.objectContaining({ TEST_DATABASE_URL: 'file:/workspace/libs/test/test.db' }),
+      }),
     )
   })
 

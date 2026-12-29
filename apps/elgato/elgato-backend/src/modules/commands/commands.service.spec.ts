@@ -14,6 +14,28 @@ describe('CommandsService', () => {
 
   let setPowerStateSpy: Mock
   let transitionToColorSpy: Mock
+  const commandQuery = {
+    where: vi.fn(),
+    include: vi.fn(),
+    select: vi.fn(),
+    create: vi.fn(),
+    updateFirst: vi.fn(),
+    deleteFirst: vi.fn(),
+    firstOrThrow: vi.fn(),
+    all: vi.fn(),
+  }
+  commandQuery.where.mockReturnValue(commandQuery)
+  commandQuery.include.mockImplementation((_relation, select) => {
+    select?.(commandQuery)
+    return commandQuery
+  })
+  commandQuery.select.mockReturnValue(commandQuery)
+  const commandActionQuery = { deleteAll: vi.fn() }
+  const commandActionCollection = {
+    createAll: vi.fn(),
+    where: vi.fn().mockReturnValue(commandActionQuery),
+  }
+  const orm = { Command: commandQuery, CommandAction: commandActionCollection }
 
   beforeEach(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -28,14 +50,8 @@ describe('CommandsService', () => {
         {
           provide: PrismaService,
           useValue: {
-            command: {
-              create: vi.fn(),
-              delete: vi.fn(),
-              findMany: vi.fn(),
-              findUnique: vi.fn(),
-              findUniqueOrThrow: vi.fn(),
-              update: vi.fn(),
-            },
+            orm,
+            db: { transaction: vi.fn((callback) => callback({ orm })) },
           },
         },
         CommandsService,
@@ -57,10 +73,16 @@ describe('CommandsService', () => {
 
   describe('createCommand', () => {
     it('should create a command', async () => {
-      const createSpy = vi.spyOn(prismaService.command, 'create').mockResolvedValue({
+      const createSpy = vi.spyOn(prismaService.orm.Command, 'create').mockResolvedValue({
         id: 1,
         name: 'new-name',
         hash: 'fa15dcda61725e1a07c0afc636beca67',
+      })
+      commandQuery.firstOrThrow.mockResolvedValue({
+        id: 1,
+        name: 'new-name',
+        hash: 'fa15dcda61725e1a07c0afc636beca67',
+        actions: [],
       })
 
       const actual = await commandsService.createCommand({ name: 'new-name', actions: [] })
@@ -69,36 +91,31 @@ describe('CommandsService', () => {
         id: 1,
         name: 'new-name',
         hash: 'fa15dcda61725e1a07c0afc636beca67',
+        actions: [],
       })
       expect(createSpy).toHaveBeenCalledWith({
-        data: {
-          name: 'new-name',
-          hash: 'fa15dcda61725e1a07c0afc636beca67',
-          actions: {
-            createMany: { data: [] },
-          },
-        },
-        include: {
-          actions: true,
-        },
+        name: 'new-name',
+        hash: 'fa15dcda61725e1a07c0afc636beca67',
       })
+      expect(commandActionCollection.createAll).not.toHaveBeenCalled()
     })
   })
 
   describe('getCommands', () => {
     it('should return a list of commands', async () => {
-      const findManySpy = vi.spyOn(prismaService.command, 'findMany').mockResolvedValue([])
+      vi.spyOn(prismaService.orm.Command, 'all').mockResolvedValue([])
 
       const actual = await commandsService.getCommands()
 
       expect(actual).toEqual({ commands: [] })
-      expect(findManySpy).toHaveBeenCalledWith({ include: { actions: true } })
+      expect(commandQuery.include).toHaveBeenCalledWith('actions')
     })
   })
 
   describe('getCommand', () => {
     it('should return a list of commands', async () => {
-      const findUniqueSpy = vi.spyOn(prismaService.command, 'findUniqueOrThrow').mockResolvedValue({
+      const findUniqueSpy = vi.spyOn(prismaService.orm.Command, 'where')
+      vi.spyOn(commandQuery, 'firstOrThrow').mockResolvedValue({
         id: 1,
         name: 'my-test-command',
         hash: 'md5-hash-of-name',
@@ -107,16 +124,22 @@ describe('CommandsService', () => {
       const actual = await commandsService.getCommand(1)
 
       expect(actual).toEqual({ hash: 'md5-hash-of-name', id: 1, name: 'my-test-command' })
-      expect(findUniqueSpy).toHaveBeenCalledWith({ where: { id: 1 }, include: { actions: true } })
+      expect(findUniqueSpy).toHaveBeenCalledWith({ id: 1 })
     })
   })
 
   describe('updateCommand', () => {
     it('should update a given command', async () => {
-      const updateSpy = vi.spyOn(prismaService.command, 'update').mockResolvedValue({
+      const updateSpy = vi.spyOn(prismaService.orm.Command, 'updateFirst').mockResolvedValue({
         id: 1,
         name: 'new-name',
         hash: 'fa15dcda61725e1a07c0afc636beca67',
+      })
+      commandQuery.firstOrThrow.mockResolvedValue({
+        id: 1,
+        name: 'new-name',
+        hash: 'fa15dcda61725e1a07c0afc636beca67',
+        actions: [],
       })
 
       const actual = await commandsService.updateCommand(1, { name: 'new-name', actions: [] })
@@ -125,41 +148,35 @@ describe('CommandsService', () => {
         id: 1,
         name: 'new-name',
         hash: 'fa15dcda61725e1a07c0afc636beca67',
+        actions: [],
       })
+      expect(prismaService.orm.Command.where).toHaveBeenCalledWith({ id: 1 })
       expect(updateSpy).toHaveBeenCalledWith({
-        where: { id: 1 },
-        data: {
-          name: 'new-name',
-          hash: 'fa15dcda61725e1a07c0afc636beca67',
-          actions: {
-            deleteMany: { commandId: 1 },
-            createMany: { data: [] },
-          },
-        },
-        include: {
-          actions: true,
-        },
+        name: 'new-name',
+        hash: 'fa15dcda61725e1a07c0afc636beca67',
       })
+      expect(commandActionCollection.where).toHaveBeenCalledWith({ commandId: 1 })
+      expect(commandActionQuery.deleteAll).toHaveBeenCalledOnce()
     })
   })
 
   describe('deleteCommand', () => {
     it('should delete a command with the given id', async () => {
-      const deleteSpy = vi.spyOn(prismaService.command, 'delete')
+      const deleteSpy = vi.spyOn(commandQuery, 'deleteFirst')
 
       await commandsService.deleteCommand(1)
 
-      expect(deleteSpy).toHaveBeenCalledWith({ where: { id: 1 } })
+      expect(prismaService.orm.Command.where).toHaveBeenCalledWith({ id: 1 })
+      expect(deleteSpy).toHaveBeenCalledOnce()
     })
   })
 
   describe('executeCommand', () => {
     it('should turn on devices when powerOnly is true', async () => {
-      vi.spyOn(prismaService.command, 'findUniqueOrThrow').mockResolvedValue({
+      vi.spyOn(commandQuery, 'firstOrThrow').mockResolvedValue({
         id: 1,
         name: 'my-test-command',
         hash: 'md5-hash-of-name',
-        // @ts-expect-error actions are a relation and not included in the inferred type
         actions: [
           {
             macAddress: 'de:vi:ce',
@@ -181,12 +198,11 @@ describe('CommandsService', () => {
     })
 
     it('should turn on devices when hue/brightness/saturation are null', async () => {
-      vi.spyOn(prismaService.command, 'findUniqueOrThrow').mockResolvedValue({
+      vi.spyOn(commandQuery, 'firstOrThrow').mockResolvedValue({
         id: 1,
         name: 'my-test-command',
         hash: 'md5-hash-of-name',
         // fail-safe, this should not happen as it is checked on input
-        // @ts-expect-error actions are a relation and not included in the inferred type
         actions: [
           {
             macAddress: 'de:vi:ce',
@@ -208,11 +224,10 @@ describe('CommandsService', () => {
     })
 
     it('should turn transition to color when hue/brightness/saturation are set', async () => {
-      vi.spyOn(prismaService.command, 'findUniqueOrThrow').mockResolvedValue({
+      vi.spyOn(commandQuery, 'firstOrThrow').mockResolvedValue({
         id: 1,
         name: 'my-test-command',
         hash: 'md5-hash-of-name',
-        // @ts-expect-error actions are a relation and not included in the inferred type
         actions: [
           {
             macAddress: 'de:vi:ce',
@@ -234,11 +249,10 @@ describe('CommandsService', () => {
     })
 
     it('should hande each device individually', async () => {
-      vi.spyOn(prismaService.command, 'findUniqueOrThrow').mockResolvedValue({
+      vi.spyOn(commandQuery, 'firstOrThrow').mockResolvedValue({
         id: 1,
         name: 'my-test-command',
         hash: 'md5-hash-of-name',
-        // @ts-expect-error actions are a relation and not included in the inferred type
         actions: [
           {
             macAddress: 'de:vi:c1',

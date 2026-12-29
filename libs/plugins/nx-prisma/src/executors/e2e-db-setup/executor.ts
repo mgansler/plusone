@@ -8,10 +8,12 @@ import {
   createSourceFile,
   isAsExpression,
   isCallExpression,
+  isElementAccessExpression,
   isIdentifier,
   isNoSubstitutionTemplateLiteral,
   isParenthesizedExpression,
   isPropertyAssignment,
+  isPropertyAccessExpression,
   isStringLiteral,
   isVariableDeclaration,
   NodeFlags,
@@ -55,11 +57,38 @@ function getDatabaseUrlEnv(config: string): string | undefined {
 
   collectConstants(sourceFile)
 
+  function findProcessEnv(node: Node): string | undefined {
+    if (
+      isElementAccessExpression(node) &&
+      isPropertyAccessExpression(node.expression) &&
+      isIdentifier(node.expression.expression) &&
+      node.expression.expression.text === 'process' &&
+      node.expression.name.text === 'env' &&
+      node.argumentExpression
+    ) {
+      const envName = getStringValue(node.argumentExpression)
+      if (envName !== undefined) {
+        return envName
+      }
+    }
+
+    let result: string | undefined
+    node.forEachChild((child) => {
+      result ??= findProcessEnv(child)
+    })
+    return result
+  }
+
+  const processEnvName = findProcessEnv(sourceFile)
+  if (processEnvName) {
+    return processEnvName
+  }
+
   function findDatabaseUrlEnv(node: Node): string | undefined {
     if (
       isPropertyAssignment(node) &&
-      ((isIdentifier(node.name) && node.name.text === 'url') ||
-        (isStringLiteral(node.name) && node.name.text === 'url')) &&
+      ((isIdentifier(node.name) && (node.name.text === 'url' || node.name.text === 'connection')) ||
+        (isStringLiteral(node.name) && (node.name.text === 'url' || node.name.text === 'connection'))) &&
       isCallExpression(node.initializer) &&
       isIdentifier(node.initializer.expression) &&
       node.initializer.expression.text === 'env'
@@ -173,11 +202,11 @@ export default async function runExecutor(
     return { success: false }
   }
 
-  const databaseUrl = relative(dirname(configPath), databasePath).split(sep).join('/')
+  // Absolute, because Prisma 8 resolves a relative SQLite URL against the working directory, not against the config.
   const env = {
     ...process.env,
     ...options.env,
-    [databaseUrlEnv]: `file:./${databaseUrl}`,
+    [databaseUrlEnv]: `file:${databasePath}`,
   }
   if (seedTsConfigPath) {
     env.TS_NODE_PROJECT = seedTsConfigPath
@@ -190,11 +219,13 @@ export default async function runExecutor(
     return { success: false }
   }
 
-  if (!(await runCommand(['prisma', '--config', configPath, 'generate'], workspaceRoot, env))) {
+  if (!(await runCommand(['prisma', 'contract', 'emit', '--config', configPath], workspaceRoot, env))) {
     return { success: false }
   }
 
-  if (!(await runCommand(['prisma', '--config', configPath, 'migrate', 'deploy'], workspaceRoot, env))) {
+  if (
+    !(await runCommand(['prisma', 'db', 'migrate', '--no-advance-ref', '--config', configPath], workspaceRoot, env))
+  ) {
     return { success: false }
   }
 

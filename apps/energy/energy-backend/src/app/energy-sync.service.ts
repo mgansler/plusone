@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, Inject, Injectable } from '@nestjs/common'
 
-import { PrismaService, type Prisma } from '@plusone/energy-persistence'
+import { PrismaService } from '@plusone/energy-persistence'
+import type { GasBillingPeriod, Meter, MeterReading } from '@plusone/energy-persistence'
 
 import type {
   EnergyMeterDto,
@@ -25,12 +26,14 @@ type ApplyResult = {
   serverRecord: EnergySyncRecord | null
 }
 
+type EnergyTransaction = { orm: PrismaService['orm'] }
+
 @Injectable()
 export class EnergySyncService {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
   async sync(request: EnergySyncRequestDto): Promise<EnergySyncResponseDto> {
-    return this.prisma.$transaction(async (transaction) => {
+    return this.prisma.db.transaction(async (transaction) => {
       const accepted: EnergySyncResponseDto['accepted'] = { meters: [], readings: [], gasBillingPeriods: [] }
       const conflicts: Array<EnergySyncConflictDto> = []
 
@@ -40,14 +43,15 @@ export class EnergySyncService {
       }
 
       for (const change of request.readings) {
-        const meter = await transaction.meter.findUnique({ where: { id: change.record.meterId } })
+        const meter = await transaction.orm.Meter.where({ id: change.record.meterId }).first()
         if (!meter) {
           throw new BadRequestException('Ein Zählerstand verweist auf einen nicht vorhandenen Zähler.')
         }
 
-        const duplicate = await transaction.meterReading.findUnique({
-          where: { meterId_readingDate: { meterId: change.record.meterId, readingDate: change.record.readingDate } },
-        })
+        const duplicate = await transaction.orm.MeterReading.where({
+          meterId: change.record.meterId,
+          readingDate: change.record.readingDate,
+        }).first()
         if (duplicate && duplicate.id !== change.record.id) {
           conflicts.push({
             entityType: 'reading',
@@ -67,9 +71,9 @@ export class EnergySyncService {
       }
 
       const [meters, readings, gasBillingPeriods] = await Promise.all([
-        transaction.meter.findMany({ orderBy: { createdAt: 'asc' } }),
-        transaction.meterReading.findMany({ orderBy: { readingDate: 'asc' } }),
-        transaction.gasBillingPeriod.findMany({ orderBy: { periodEnd: 'asc' } }),
+        transaction.orm.Meter.orderBy((meter) => meter.createdAt.asc()).all(),
+        transaction.orm.MeterReading.orderBy((reading) => reading.readingDate.asc()).all(),
+        transaction.orm.GasBillingPeriod.orderBy((period) => period.periodEnd.asc()).all(),
       ])
 
       return {
@@ -85,7 +89,7 @@ export class EnergySyncService {
   }
 
   private async applyMeterChange(
-    transaction: Prisma.TransactionClient,
+    transaction: EnergyTransaction,
     change: EnergySyncChange<Omit<EnergyMeterDto, 'version'>>,
   ): Promise<ApplyResult> {
     const record = change.record
@@ -95,99 +99,84 @@ export class EnergySyncService {
 
     return this.applyChange(
       change,
-      () => transaction.meter.findUnique({ where: { id: record.id } }),
+      () => transaction.orm.Meter.where({ id: record.id }).first(),
       (version) =>
-        transaction.meter.create({
-          data: {
-            id: record.id,
-            label: record.label.trim(),
-            energyType: record.energyType,
-            unit: record.unit,
-            archivedAt: record.archivedAt ? new Date(record.archivedAt) : null,
-            createdAt: new Date(record.createdAt),
-            updatedAt: new Date(),
-            version,
-            lastChangeId: change.changeId,
-          },
+        transaction.orm.Meter.create({
+          id: record.id,
+          label: record.label.trim(),
+          energyType: record.energyType,
+          unit: record.unit,
+          archivedAt: record.archivedAt ? new Date(record.archivedAt) : null,
+          createdAt: new Date(record.createdAt),
+          updatedAt: new Date(),
+          version,
+          lastChangeId: change.changeId,
         }),
-      (version) =>
-        transaction.meter.update({
-          where: { id: record.id },
-          data: {
-            label: record.label.trim(),
-            energyType: record.energyType,
-            unit: record.unit,
-            archivedAt: record.archivedAt ? new Date(record.archivedAt) : null,
-            updatedAt: new Date(),
-            version,
-            lastChangeId: change.changeId,
-          },
-        }),
+      async (version) => {
+        const updated = await transaction.orm.Meter.where({ id: record.id }).updateFirst({
+          label: record.label.trim(),
+          energyType: record.energyType,
+          unit: record.unit,
+          archivedAt: record.archivedAt ? new Date(record.archivedAt) : null,
+          updatedAt: new Date(),
+          version,
+          lastChangeId: change.changeId,
+        })
+        if (!updated) throw new Error(`Meter ${record.id} was not found`)
+        return updated
+      },
       (serverRecord) => this.toMeterDto(serverRecord),
     )
   }
 
   private async applyReadingChange(
-    transaction: Prisma.TransactionClient,
+    transaction: EnergyTransaction,
     change: EnergySyncChange<Omit<EnergyReadingDto, 'version'>>,
   ): Promise<ApplyResult> {
     const record = change.record
     return this.applyChange(
       change,
-      () => transaction.meterReading.findUnique({ where: { id: record.id } }),
+      () => transaction.orm.MeterReading.where({ id: record.id }).first(),
       (version) =>
-        transaction.meterReading.create({
-          data: {
-            id: record.id,
-            meterId: record.meterId,
-            readingDate: record.readingDate,
-            readingValue: record.readingValue,
-            note: record.note,
-            updatedAt: new Date(),
-            version,
-            lastChangeId: change.changeId,
-          },
+        transaction.orm.MeterReading.create({
+          id: record.id,
+          meterId: record.meterId,
+          readingDate: record.readingDate,
+          readingValue: record.readingValue,
+          note: record.note,
+          updatedAt: new Date(),
+          version,
+          lastChangeId: change.changeId,
         }),
-      (version) =>
-        transaction.meterReading.update({
-          where: { id: record.id },
-          data: {
-            meterId: record.meterId,
-            readingDate: record.readingDate,
-            readingValue: record.readingValue,
-            note: record.note,
-            updatedAt: new Date(),
-            version,
-            lastChangeId: change.changeId,
-          },
-        }),
+      async (version) => {
+        const updated = await transaction.orm.MeterReading.where({ id: record.id }).updateFirst({
+          meterId: record.meterId,
+          readingDate: record.readingDate,
+          readingValue: record.readingValue,
+          note: record.note,
+          updatedAt: new Date(),
+          version,
+          lastChangeId: change.changeId,
+        })
+        if (!updated) throw new Error(`Meter reading ${record.id} was not found`)
+        return updated
+      },
       (serverRecord) => this.toReadingDto(serverRecord),
       async () => this.validateReadingOrder(transaction, record),
     )
   }
 
   private async validateReadingOrder(
-    transaction: Prisma.TransactionClient,
+    transaction: EnergyTransaction,
     record: Omit<EnergyReadingDto, 'version'>,
   ): Promise<void> {
-    const [previous, next] = await Promise.all([
-      transaction.meterReading.findFirst({
-        where: {
-          meterId: record.meterId,
-          readingDate: { lt: record.readingDate },
-          id: { not: record.id },
-        },
-        orderBy: { readingDate: 'desc' },
-      }),
-      transaction.meterReading.findFirst({
-        where: {
-          meterId: record.meterId,
-          readingDate: { gt: record.readingDate },
-          id: { not: record.id },
-        },
-        orderBy: { readingDate: 'asc' },
-      }),
-    ])
+    const readings = await transaction.orm.MeterReading.where({ meterId: record.meterId }).all()
+    const previous = readings
+      .filter((reading) => reading.id !== record.id && reading.readingDate < record.readingDate)
+      .sort((a, b) => b.readingDate.localeCompare(a.readingDate))[0]
+    const next = readings
+      .filter((reading) => reading.id !== record.id && reading.readingDate > record.readingDate)
+      .sort((a, b) => a.readingDate.localeCompare(b.readingDate))[0]
 
     if (
       (previous && previous.readingValue > record.readingValue) ||
@@ -204,7 +193,7 @@ export class EnergySyncService {
   }
 
   private async applyBillingChange(
-    transaction: Prisma.TransactionClient,
+    transaction: EnergyTransaction,
     change: EnergySyncChange<Omit<GasBillingPeriodDto, 'version'>>,
   ): Promise<ApplyResult> {
     const record = change.record
@@ -214,33 +203,31 @@ export class EnergySyncService {
 
     return this.applyChange(
       change,
-      () => transaction.gasBillingPeriod.findUnique({ where: { id: record.id } }),
+      () => transaction.orm.GasBillingPeriod.where({ id: record.id }).first(),
       (version) =>
-        transaction.gasBillingPeriod.create({
-          data: {
-            id: record.id,
-            periodStart: record.periodStart,
-            periodEnd: record.periodEnd,
-            consumptionKwh: record.consumptionKwh,
-            note: record.note,
-            updatedAt: new Date(),
-            version,
-            lastChangeId: change.changeId,
-          },
+        transaction.orm.GasBillingPeriod.create({
+          id: record.id,
+          periodStart: record.periodStart,
+          periodEnd: record.periodEnd,
+          consumptionKwh: record.consumptionKwh,
+          note: record.note,
+          updatedAt: new Date(),
+          version,
+          lastChangeId: change.changeId,
         }),
-      (version) =>
-        transaction.gasBillingPeriod.update({
-          where: { id: record.id },
-          data: {
-            periodStart: record.periodStart,
-            periodEnd: record.periodEnd,
-            consumptionKwh: record.consumptionKwh,
-            note: record.note,
-            updatedAt: new Date(),
-            version,
-            lastChangeId: change.changeId,
-          },
-        }),
+      async (version) => {
+        const updated = await transaction.orm.GasBillingPeriod.where({ id: record.id }).updateFirst({
+          periodStart: record.periodStart,
+          periodEnd: record.periodEnd,
+          consumptionKwh: record.consumptionKwh,
+          note: record.note,
+          updatedAt: new Date(),
+          version,
+          lastChangeId: change.changeId,
+        })
+        if (!updated) throw new Error(`Gas billing period ${record.id} was not found`)
+        return updated
+      },
       (serverRecord) => this.toBillingDto(serverRecord),
     )
   }
@@ -283,7 +270,7 @@ export class EnergySyncService {
     conflicts.push({ entityType, recordId, serverRecord: result.serverRecord })
   }
 
-  private toMeterDto(record: Prisma.MeterModel): EnergyMeterDto {
+  private toMeterDto(record: Meter): EnergyMeterDto {
     return {
       id: record.id,
       label: record.label,
@@ -296,7 +283,7 @@ export class EnergySyncService {
     }
   }
 
-  private toReadingDto(record: Prisma.MeterReadingModel): EnergyReadingDto {
+  private toReadingDto(record: MeterReading): EnergyReadingDto {
     return {
       id: record.id,
       meterId: record.meterId,
@@ -308,7 +295,7 @@ export class EnergySyncService {
     }
   }
 
-  private toBillingDto(record: Prisma.GasBillingPeriodModel): GasBillingPeriodDto {
+  private toBillingDto(record: GasBillingPeriod): GasBillingPeriodDto {
     return {
       id: record.id,
       periodStart: record.periodStart,

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 
 import { Injectable, Logger } from '@nestjs/common'
 
-import { Prisma, PrismaService } from '@plusone/elgato-persistence'
+import { PrismaService } from '@plusone/elgato-persistence'
 
 import { DeviceService } from '../device/device.service'
 import { TransitionToColorRequestDto } from '../device/dto/transition-to-color-request.dto'
@@ -22,80 +22,60 @@ export class CommandsService {
   ) {}
 
   async createCommand(request: CommandRequestDto): Promise<CommandResponseDto> {
-    return this.prismaService.command.create({
-      data: {
+    return this.prismaService.db.transaction(async (tx) => {
+      const command = await tx.orm.Command.create({
         name: request.name,
         hash: createHash('md5').update(request.name).digest('hex'),
-        actions: {
-          createMany: {
-            data: request.actions.map(this.actionToPrismaInput),
-          },
-        },
-      },
-      include: {
-        actions: true,
-      },
+      })
+      if (request.actions.length > 0) {
+        await tx.orm.CommandAction.createAll(
+          request.actions.map((action) => ({ ...this.actionToInput(action), commandId: command.id })),
+        )
+      }
+      return tx.orm.Command.where({ id: command.id }).include('actions').firstOrThrow()
     })
   }
 
   async getCommands(): Promise<CommandsListResponseDto> {
     return {
-      commands: await this.prismaService.command.findMany({
-        include: {
-          actions: true,
-        },
-      }),
+      commands: await this.prismaService.orm.Command.include('actions').all(),
     }
   }
 
   async getCommand(commandId: number): Promise<CommandResponseDto> {
-    return this.prismaService.command.findUniqueOrThrow({
-      where: { id: commandId },
-      include: { actions: true },
-    })
+    return this.prismaService.orm.Command.where({ id: commandId }).include('actions').firstOrThrow()
   }
 
   async updateCommand(commandId: number, commandRequest: CommandRequestDto): Promise<CommandResponseDto> {
-    return this.prismaService.command.update({
-      where: { id: commandId },
-      data: {
+    return this.prismaService.db.transaction(async (tx) => {
+      const command = await tx.orm.Command.where({ id: commandId }).updateFirst({
         name: commandRequest.name,
         hash: createHash('md5').update(commandRequest.name).digest('hex'),
-        actions: {
-          deleteMany: {
-            commandId,
-          },
-          createMany: {
-            data: commandRequest.actions.map(this.actionToPrismaInput),
-          },
-        },
-      },
-      include: {
-        actions: true,
-      },
+      })
+      if (!command) {
+        throw new Error(`Command ${commandId} was not found`)
+      }
+
+      await tx.orm.CommandAction.where({ commandId }).deleteAll()
+      if (commandRequest.actions.length > 0) {
+        await tx.orm.CommandAction.createAll(
+          commandRequest.actions.map((action) => ({ ...this.actionToInput(action), commandId })),
+        )
+      }
+      return tx.orm.Command.where({ id: commandId }).include('actions').firstOrThrow()
     })
   }
 
   async deleteCommand(commandId: number) {
-    await this.prismaService.command.delete({ where: { id: commandId } })
+    await this.prismaService.orm.Command.where({ id: commandId }).deleteFirst()
   }
 
   async executeCommand(hash: string) {
-    const command = await this.prismaService.command.findUniqueOrThrow({
-      where: { hash },
-      include: {
-        actions: {
-          select: {
-            macAddress: true,
-            on: true,
-            powerOnly: true,
-            hue: true,
-            brightness: true,
-            saturation: true,
-          },
-        },
-      },
-    })
+    const command = await this.prismaService.orm.Command.where({ hash })
+      .include('actions', (actions) =>
+        actions.select('macAddress', 'on', 'powerOnly', 'hue', 'brightness', 'saturation'),
+      )
+      .firstOrThrow()
 
     this.logger.log(`Command ${command.name} has been triggered.`)
 
@@ -113,7 +93,7 @@ export class CommandsService {
     }
   }
 
-  private actionToPrismaInput(action: ActionRequestDto): Prisma.CommandActionCreateWithoutCommandInput {
+  private actionToInput(action: ActionRequestDto) {
     return {
       on: action.on,
       powerOnly: action.powerOnly,

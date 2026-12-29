@@ -2,13 +2,11 @@ import { HttpException, HttpStatus, Injectable, Logger, OnModuleInit } from '@ne
 import { Cron, CronExpression } from '@nestjs/schedule'
 import Bonjour, { Browser, Service } from 'bonjour-service'
 
-import { DiscoveredDevice, Prisma, PrismaService } from '@plusone/elgato-persistence'
+import { DiscoveredDevice, PrismaService } from '@plusone/elgato-persistence'
 
 import { mapProductNameToDeviceType } from '../../shared/map-product-name-to-device-type'
 import { DeviceType } from '../device/enum/device-type'
 import { ElgatoService } from '../elgato/elgato.service'
-
-import DiscoveredDeviceCreateInput = Prisma.DiscoveredDeviceCreateInput
 
 @Injectable()
 export class DeviceDiscoveryService implements OnModuleInit {
@@ -31,13 +29,14 @@ export class DeviceDiscoveryService implements OnModuleInit {
   }
 
   async getDiscoveredDevices(): Promise<Array<DiscoveredDevice>> {
-    return this.prismaService.discoveredDevice.findMany()
+    return this.prismaService.orm.DiscoveredDevice.all()
   }
 
   async addDiscoveredDevice(id: string) {
-    const discoveredDevice = await this.prismaService.discoveredDevice.findUniqueOrThrow({
-      where: { id, isControlled: false },
-    })
+    const discoveredDevice = await this.prismaService.orm.DiscoveredDevice.where({
+      id,
+      isControlled: false,
+    }).firstOrThrow()
 
     if (discoveredDevice.ipv4 === null) {
       throw new Error(
@@ -56,8 +55,7 @@ export class DeviceDiscoveryService implements OnModuleInit {
       throw new HttpException('Could not reach device.', HttpStatus.NOT_FOUND)
     }
 
-    await this.prismaService.device.upsert({
-      where: { macAddress: discoveredDevice.macAddress },
+    await this.prismaService.orm.Device.upsert({
       create: {
         macAddress: discoveredDevice.macAddress,
         displayName: discoveredDevice.displayName,
@@ -67,9 +65,10 @@ export class DeviceDiscoveryService implements OnModuleInit {
         port: discoveredDevice.port,
       },
       update: { lastSeen: new Date() },
+      conflictOn: ['macAddress'],
     })
 
-    await this.prismaService.discoveredDevice.update({ where: { id }, data: { isControlled: true } })
+    await this.prismaService.orm.DiscoveredDevice.where({ id }).updateFirst({ isControlled: true })
   }
 
   async addManualDevice(address: string) {
@@ -80,8 +79,7 @@ export class DeviceDiscoveryService implements OnModuleInit {
       type: DeviceType.Unknown,
     })
 
-    await this.prismaService.device.upsert({
-      where: { macAddress: accessoryInfo.macAddress },
+    await this.prismaService.orm.Device.upsert({
       create: {
         macAddress: accessoryInfo.macAddress,
         address,
@@ -96,6 +94,7 @@ export class DeviceDiscoveryService implements OnModuleInit {
         displayName: accessoryInfo.displayName,
         lastSeen: new Date(),
       },
+      conflictOn: ['macAddress'],
     })
   }
 
@@ -104,11 +103,13 @@ export class DeviceDiscoveryService implements OnModuleInit {
     this.#browser.update()
 
     for (const service of this.#browser.services) {
-      if (await this.prismaService.discoveredDevice.findUnique({ where: { id: service.txt.id } })) {
+      if (await this.prismaService.orm.DiscoveredDevice.where({ id: service.txt.id }).first()) {
         // We already know this device, skipping
         continue
       }
-      const currentDeviceCount = await this.prismaService.discoveredDevice.count()
+      const currentDeviceCount = await this.prismaService.orm.DiscoveredDevice.aggregate((aggregate) => ({
+        count: aggregate.count(),
+      }))
 
       try {
         // We need the mac address because it will become our id for controlled devices
@@ -120,9 +121,9 @@ export class DeviceDiscoveryService implements OnModuleInit {
 
         // Check if the device is already controlled by our application
         const isControlled =
-          (await this.prismaService.device.findUnique({ where: { macAddress: accessoryInfo.macAddress } })) !== null
+          (await this.prismaService.orm.Device.where({ macAddress: accessoryInfo.macAddress }).first()) !== null
 
-        const input: Omit<DiscoveredDeviceCreateInput, 'id'> = {
+        const input: Omit<DiscoveredDevice, 'id'> = {
           macAddress: accessoryInfo.macAddress,
           name: service.name,
           host: service.host,
@@ -134,14 +135,16 @@ export class DeviceDiscoveryService implements OnModuleInit {
           isControlled,
         }
 
-        await this.prismaService.discoveredDevice.upsert({
-          where: { id: service.txt.id },
+        await this.prismaService.orm.DiscoveredDevice.upsert({
           create: { id: service.txt.id, ...input },
           update: input,
+          conflictOn: ['id'],
         })
 
-        const updatedDeviceCount = await this.prismaService.discoveredDevice.count()
-        if (currentDeviceCount !== updatedDeviceCount) {
+        const updatedDeviceCount = await this.prismaService.orm.DiscoveredDevice.aggregate((aggregate) => ({
+          count: aggregate.count(),
+        }))
+        if (currentDeviceCount.count !== updatedDeviceCount.count) {
           this.logger.log(`Discovered a new device: ${accessoryInfo.displayName}.`)
         }
         // eslint-disable-next-line @typescript-eslint/no-unused-vars

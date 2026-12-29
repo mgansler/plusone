@@ -1,10 +1,11 @@
 import { mkdir, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
+import { DatabaseSync } from 'node:sqlite'
 
 import { ConfigService } from '@nestjs/config'
 import { Test, TestingModule } from '@nestjs/testing'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { PrismaService } from '@plusone/trailcare-persistence'
 
@@ -20,15 +21,11 @@ function createMockConfigService(backupDir: string | undefined, maxBackups = 3) 
   } as ConfigService
 }
 
-function createMockPrisma() {
-  return {
-    $executeRawUnsafe: vi.fn().mockImplementation(async (sql: string) => {
-      const match = sql.toString().match(/VACUUM INTO '(.+)'/)
-      if (match) {
-        await writeFile(match[1], 'backup-data')
-      }
-    }),
-  }
+function createMockPrisma(databasePath: string) {
+  const database = new DatabaseSync(databasePath)
+  database.exec('CREATE TABLE IF NOT EXISTS backup_test (id INTEGER PRIMARY KEY)')
+  database.close()
+  return { databasePath }
 }
 
 describe('BackupService', () => {
@@ -39,7 +36,7 @@ describe('BackupService', () => {
     backupDir = join(tmpdir(), `backup-test-${Date.now()}`)
     await mkdir(backupDir, { recursive: true })
 
-    const mockPrisma = createMockPrisma()
+    const mockPrisma = createMockPrisma(join(backupDir, 'source.db'))
     const mockConfig = createMockConfigService(backupDir)
 
     const module: TestingModule = await Test.createTestingModule({
@@ -70,7 +67,7 @@ describe('BackupService', () => {
       const module: TestingModule = await Test.createTestingModule({
         providers: [
           BackupService,
-          { provide: PrismaService, useValue: createMockPrisma() },
+          { provide: PrismaService, useValue: createMockPrisma(join(backupDir, 'init-source.db')) },
           { provide: ConfigService, useValue: createMockConfigService(newDir) },
         ],
       }).compile()
@@ -179,7 +176,7 @@ describe('BackupService', () => {
       const module: TestingModule = await Test.createTestingModule({
         providers: [
           BackupService,
-          { provide: PrismaService, useValue: createMockPrisma() },
+          { provide: PrismaService, useValue: createMockPrisma(join(backupDir, 'disabled-source.db')) },
           { provide: ConfigService, useValue: createMockConfigService(undefined) },
         ],
       }).compile()
@@ -192,7 +189,7 @@ describe('BackupService', () => {
       const module: TestingModule = await Test.createTestingModule({
         providers: [
           BackupService,
-          { provide: PrismaService, useValue: createMockPrisma() },
+          { provide: PrismaService, useValue: createMockPrisma(join(backupDir, 'disabled-list-source.db')) },
           { provide: ConfigService, useValue: createMockConfigService(undefined) },
         ],
       }).compile()

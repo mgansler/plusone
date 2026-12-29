@@ -14,22 +14,22 @@ export class LocationService {
   ) {}
 
   async updateLocation({ name, longitude, latitude }: LocationUpdateRequestDto) {
-    await this.prisma.$transaction(async (tx) => {
-      const current = await tx.location.findFirst()
+    await this.prisma.db.transaction(async (tx) => {
+      const current = await tx.orm.Location.first()
       if (current) {
-        await tx.location.update({ where: { name: current.name }, data: { name, latitude, longitude } })
+        await tx.orm.Location.where({ name: current.name }).updateFirst({ name, latitude, longitude })
       } else {
-        await tx.location.create({ data: { name, longitude, latitude } })
+        await tx.orm.Location.create({ name, longitude, latitude })
       }
     })
   }
 
   async getLocation() {
-    return this.prisma.location.findFirstOrThrow()
+    return this.prisma.orm.Location.firstOrThrow()
   }
 
   async getLocationData(): Promise<LocationDataResponseDto> {
-    const location = await this.prisma.location.findFirstOrThrow()
+    const location = await this.prisma.orm.Location.firstOrThrow()
     return {
       ...location,
       ...(await this.sunriseSunsetApi.getLocationData(location))[0],

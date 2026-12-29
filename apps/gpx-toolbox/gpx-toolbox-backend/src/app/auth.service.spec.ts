@@ -13,8 +13,16 @@ describe('AuthService', () => {
   let service: AuthService
   let jwtService: JwtService
   let prisma: {
-    identity: { findUnique: ReturnType<typeof vi.fn> }
-    user: { create: ReturnType<typeof vi.fn>; update: ReturnType<typeof vi.fn> }
+    orm: {
+      Identity: {
+        where: ReturnType<typeof vi.fn>
+        include: ReturnType<typeof vi.fn>
+        first: ReturnType<typeof vi.fn>
+        create: ReturnType<typeof vi.fn>
+      }
+      User: { where: ReturnType<typeof vi.fn>; create: ReturnType<typeof vi.fn>; updateFirst: ReturnType<typeof vi.fn> }
+    }
+    db: { transaction: ReturnType<typeof vi.fn> }
   }
   let oidcService: { buildAuthorization: ReturnType<typeof vi.fn>; authenticate: ReturnType<typeof vi.fn> }
 
@@ -28,10 +36,19 @@ describe('AuthService', () => {
       GOOGLE_CLIENT_SECRET: 'google-secret',
     }
 
-    prisma = {
-      identity: { findUnique: vi.fn() },
-      user: { create: vi.fn(), update: vi.fn() },
+    const identityQuery = { include: vi.fn(), first: vi.fn(), create: vi.fn() }
+    identityQuery.include.mockReturnValue(identityQuery)
+    const userQuery = { updateFirst: vi.fn() }
+    const orm = {
+      Identity: {
+        where: vi.fn().mockReturnValue(identityQuery),
+        include: vi.fn(),
+        first: identityQuery.first,
+        create: vi.fn(),
+      },
+      User: { where: vi.fn().mockReturnValue(userQuery), create: vi.fn(), updateFirst: userQuery.updateFirst },
     }
+    prisma = { orm, db: { transaction: vi.fn((callback) => callback({ orm })) } }
     oidcService = { buildAuthorization: vi.fn(), authenticate: vi.fn() }
 
     const module: TestingModule = await Test.createTestingModule({
@@ -96,8 +113,8 @@ describe('AuthService', () => {
     })
 
     it('verifies the identity with the values remembered at the start of the login', async () => {
-      prisma.identity.findUnique.mockResolvedValue(null)
-      prisma.user.create.mockResolvedValue({ id: 'user-1' })
+      prisma.orm.Identity.first.mockResolvedValue(null)
+      prisma.orm.User.create.mockResolvedValue({ id: 'user-1' })
 
       await service.loginWithGoogle('the-code', 'verifier', 'nonce')
 
@@ -110,55 +127,54 @@ describe('AuthService', () => {
     })
 
     it('creates the user with its identity on the first login and issues a JWT', async () => {
-      prisma.identity.findUnique.mockResolvedValue(null)
-      prisma.user.create.mockResolvedValue({ id: 'user-1' })
+      prisma.orm.Identity.first.mockResolvedValue(null)
+      prisma.orm.User.create.mockResolvedValue({ id: 'user-1' })
 
       const result = await service.loginWithGoogle('the-code', 'verifier', 'nonce')
 
-      expect(prisma.identity.findUnique).toHaveBeenCalledWith(
-        expect.objectContaining({ where: { provider_subject: { provider: 'google', subject: 'google-sub-1' } } }),
-      )
-      expect(prisma.user.create).toHaveBeenCalledWith({
-        data: {
-          name: 'Test User',
-          email: 'test@example.com',
-          avatarUrl: 'https://example.com/avatar.jpg',
-          identities: { create: { provider: 'google', subject: 'google-sub-1', email: 'test@example.com' } },
-        },
+      expect(prisma.orm.Identity.where).toHaveBeenCalledWith({ provider: 'google', subject: 'google-sub-1' })
+      expect(prisma.orm.User.create).toHaveBeenCalledWith({
+        name: 'Test User',
+        email: 'test@example.com',
+        avatarUrl: 'https://example.com/avatar.jpg',
+      })
+      expect(prisma.orm.Identity.create).toHaveBeenCalledWith({
+        provider: 'google',
+        subject: 'google-sub-1',
+        email: 'test@example.com',
+        userId: 'user-1',
       })
       expect(result.userId).toBe('user-1')
       expect(jwtService.verify(result.jwtToken)).toMatchObject({ sub: 'user-1' })
-      expect(prisma.user.update).not.toHaveBeenCalled()
+      expect(prisma.orm.User.updateFirst).not.toHaveBeenCalled()
     })
 
     it('does not store an email address Google has not verified', async () => {
       oidcService.authenticate.mockResolvedValue({ ...claims, emailVerified: false })
-      prisma.identity.findUnique.mockResolvedValue(null)
-      prisma.user.create.mockResolvedValue({ id: 'user-1' })
+      prisma.orm.Identity.first.mockResolvedValue(null)
+      prisma.orm.User.create.mockResolvedValue({ id: 'user-1' })
 
       await service.loginWithGoogle('the-code', 'verifier', 'nonce')
 
-      expect(prisma.user.create).toHaveBeenCalledWith({
-        data: expect.objectContaining({
-          email: null,
-          identities: { create: expect.objectContaining({ email: null }) },
-        }),
-      })
+      expect(prisma.orm.User.create).toHaveBeenCalledWith(expect.objectContaining({ email: null }))
+      expect(prisma.orm.Identity.create).toHaveBeenCalledWith(expect.objectContaining({ email: null }))
     })
 
     it('logs in the existing user and refreshes the profile', async () => {
-      prisma.identity.findUnique.mockResolvedValue({
+      prisma.orm.Identity.first.mockResolvedValue({
         userId: 'user-1',
         user: { id: 'user-1', name: 'Old Name', email: 'old@example.com', avatarUrl: null },
       })
-      prisma.user.update.mockResolvedValue({ id: 'user-1' })
+      prisma.orm.User.updateFirst.mockResolvedValue({ id: 'user-1' })
 
       const result = await service.loginWithGoogle('the-code', 'verifier', 'nonce')
 
-      expect(prisma.user.create).not.toHaveBeenCalled()
-      expect(prisma.user.update).toHaveBeenCalledWith({
-        where: { id: 'user-1' },
-        data: { name: 'Test User', email: 'test@example.com', avatarUrl: 'https://example.com/avatar.jpg' },
+      expect(prisma.orm.User.create).not.toHaveBeenCalled()
+      expect(prisma.orm.User.where).toHaveBeenCalledWith({ id: 'user-1' })
+      expect(prisma.orm.User.updateFirst).toHaveBeenCalledWith({
+        name: 'Test User',
+        email: 'test@example.com',
+        avatarUrl: 'https://example.com/avatar.jpg',
       })
       expect(jwtService.verify(result.jwtToken)).toMatchObject({ sub: 'user-1' })
     })
@@ -171,17 +187,18 @@ describe('AuthService', () => {
         name: null,
         picture: null,
       })
-      prisma.identity.findUnique.mockResolvedValue({
+      prisma.orm.Identity.first.mockResolvedValue({
         userId: 'user-1',
         user: { id: 'user-1', name: 'Old Name', email: 'old@example.com', avatarUrl: 'https://example.com/old.jpg' },
       })
-      prisma.user.update.mockResolvedValue({ id: 'user-1' })
+      prisma.orm.User.updateFirst.mockResolvedValue({ id: 'user-1' })
 
       await service.loginWithGoogle('the-code', 'verifier', 'nonce')
 
-      expect(prisma.user.update).toHaveBeenCalledWith({
-        where: { id: 'user-1' },
-        data: { name: 'Old Name', email: 'old@example.com', avatarUrl: 'https://example.com/old.jpg' },
+      expect(prisma.orm.User.updateFirst).toHaveBeenCalledWith({
+        name: 'Old Name',
+        email: 'old@example.com',
+        avatarUrl: 'https://example.com/old.jpg',
       })
     })
 
@@ -190,7 +207,7 @@ describe('AuthService', () => {
 
       await expect(service.loginWithGoogle('bad', 'verifier', 'nonce')).rejects.toBeInstanceOf(UnauthorizedException)
 
-      expect(prisma.user.create).not.toHaveBeenCalled()
+      expect(prisma.orm.User.create).not.toHaveBeenCalled()
     })
   })
 

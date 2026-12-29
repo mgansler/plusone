@@ -53,7 +53,9 @@
       "{workspaceRoot}/nx.json",
       "{workspaceRoot}/.github/workflows/verify.yml",
       "{workspaceRoot}/.gitlab-ci.yml",
-      "{workspaceRoot}/babel.config.json"
+      "{workspaceRoot}/babel.config.json",
+      "{workspaceRoot}/tools/prisma/*.ts",
+      "{workspaceRoot}/tools/prisma/package.json"
     ],
     "production": [
       "default",
@@ -156,10 +158,10 @@
         "default",
         "{projectRoot}/schema.prisma",
         {
-          "externalDependencies": ["@prisma/client", "prisma"]
+          "externalDependencies": ["@prisma/orm-postgres", "@prisma/orm-sqlite", "prisma"]
         }
       ],
-      "outputs": ["{projectRoot}/src/lib/client/**"],
+      "outputs": ["{projectRoot}/src/lib/contract/**"],
       "cache": true
     },
     "@nx/js:tsc": {
@@ -222,6 +224,7 @@
         "libs/github-hooks/**/*",
         "libs/hooks/**/*",
         "libs/nestjs-services/**/*",
+        "libs/prisma-orm-testing/**/*",
         "libs/packages/cypress-graphql/**/*",
         "libs/plugins/nx-prisma/**/*",
         "libs/gpx-toolbox/api-client/**/*",

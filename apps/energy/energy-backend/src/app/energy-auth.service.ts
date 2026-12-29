@@ -24,7 +24,7 @@ import type {
 } from '@simplewebauthn/server'
 import type { Request, Response } from 'express'
 
-import { PrismaService, type Prisma } from '@plusone/energy-persistence'
+import { PrismaService } from '@plusone/energy-persistence'
 
 import {
   ENERGY_BOOTSTRAP_CODE,
@@ -79,7 +79,7 @@ export class EnergyAuthService {
   ) {}
 
   async getStatus(request: Request): Promise<EnergyAuthStatusDto> {
-    const state = await this.prisma.energyAuthState.findUnique({ where: { id: OWNER_ID } })
+    const state = await this.prisma.orm.EnergyAuthState.where({ id: OWNER_ID }).first()
 
     return {
       configured:
@@ -91,7 +91,7 @@ export class EnergyAuthService {
 
   async startBootstrap(request: Request, response: Response, bootstrapCode: string) {
     const config = this.assertSameOrigin(request)
-    const state = await this.prisma.energyAuthState.findUnique({ where: { id: OWNER_ID } })
+    const state = await this.prisma.orm.EnergyAuthState.where({ id: OWNER_ID }).first()
     if (state) {
       throw new ConflictException('Die Ersteinrichtung wurde bereits abgeschlossen.')
     }
@@ -110,15 +110,13 @@ export class EnergyAuthService {
     const registrationInfo = await this.verifyRegistration(credential, flow.challenge, config)
     const recoveryCode = createRecoveryCode()
 
-    const sessionToken = await this.prisma.$transaction(async (transaction) => {
-      await transaction.energyAuthState.create({
-        data: {
-          id: OWNER_ID,
-          userHandle: flow.userHandle,
-          recoveryCodeHash: hashSecret(recoveryCode),
-        },
+    const sessionToken = await this.prisma.db.transaction(async (transaction) => {
+      await transaction.orm.EnergyAuthState.create({
+        id: OWNER_ID,
+        userHandle: flow.userHandle,
+        recoveryCodeHash: hashSecret(recoveryCode),
       })
-      await transaction.energyPasskey.create({ data: toPasskeyData(registrationInfo) })
+      await transaction.orm.EnergyPasskey.create(toPasskeyData(registrationInfo))
       return this.createSessionRecord(transaction)
     })
 
@@ -128,7 +126,7 @@ export class EnergyAuthService {
 
   async startRecovery(request: Request, response: Response, recoveryCode: string) {
     const config = this.assertSameOrigin(request)
-    const state = await this.prisma.energyAuthState.findUnique({ where: { id: OWNER_ID } })
+    const state = await this.prisma.orm.EnergyAuthState.where({ id: OWNER_ID }).first()
     if (!state || !secureHashEquals(state.recoveryCodeHash, hashSecret(recoveryCode))) {
       throw new UnauthorizedException('Der Wiederherstellungscode ist ungültig.')
     }
@@ -142,19 +140,18 @@ export class EnergyAuthService {
     const registrationInfo = await this.verifyRegistration(credential, flow.challenge, config)
     const recoveryCode = createRecoveryCode()
 
-    const sessionToken = await this.prisma.$transaction(async (transaction) => {
-      const currentState = await transaction.energyAuthState.findUnique({ where: { id: OWNER_ID } })
+    const sessionToken = await this.prisma.db.transaction(async (transaction) => {
+      const currentState = await transaction.orm.EnergyAuthState.where({ id: OWNER_ID }).first()
       if (!currentState || !secureHashEquals(currentState.recoveryCodeHash, flow.recoveryCodeHash ?? '')) {
         throw new UnauthorizedException('Der Wiederherstellungscode wurde zwischenzeitlich ersetzt.')
       }
 
-      await transaction.energyPasskey.deleteMany()
-      await transaction.energySession.deleteMany()
-      await transaction.energyAuthState.update({
-        where: { id: OWNER_ID },
-        data: { recoveryCodeHash: hashSecret(recoveryCode) },
+      await transaction.orm.EnergyPasskey.where({}).deleteAll()
+      await transaction.orm.EnergySession.where({}).deleteAll()
+      await transaction.orm.EnergyAuthState.where({ id: OWNER_ID }).updateFirst({
+        recoveryCodeHash: hashSecret(recoveryCode),
       })
-      await transaction.energyPasskey.create({ data: toPasskeyData(registrationInfo) })
+      await transaction.orm.EnergyPasskey.create(toPasskeyData(registrationInfo))
       return this.createSessionRecord(transaction)
     })
 
@@ -165,8 +162,8 @@ export class EnergyAuthService {
   async startLogin(request: Request, response: Response) {
     const config = this.assertSameOrigin(request)
     const [state, passkeys] = await Promise.all([
-      this.prisma.energyAuthState.findUnique({ where: { id: OWNER_ID } }),
-      this.prisma.energyPasskey.findMany(),
+      this.prisma.orm.EnergyAuthState.where({ id: OWNER_ID }).first(),
+      this.prisma.orm.EnergyPasskey.all(),
     ])
     if (!state || passkeys.length === 0) {
       this.logLoginRejected(!state ? 'auth_not_initialized' : 'passkey_not_registered')
@@ -194,7 +191,7 @@ export class EnergyAuthService {
   async finishLogin(request: Request, response: Response, credential: AuthenticationResponseJSON) {
     const config = this.assertSameOrigin(request)
     const flow = this.consumeFlow(request, response, 'login')
-    const passkey = await this.prisma.energyPasskey.findUnique({ where: { credentialId: credential.id } })
+    const passkey = await this.prisma.orm.EnergyPasskey.where({ credentialId: credential.id }).first()
     if (!passkey) {
       this.logLoginRejected('credential_not_found')
       throw new UnauthorizedException('Der Passkey konnte nicht verifiziert werden.')
@@ -235,10 +232,10 @@ export class EnergyAuthService {
       throw new UnauthorizedException('Der Passkey konnte nicht verifiziert werden.')
     }
 
-    const sessionToken = await this.prisma.$transaction(async (transaction) => {
-      await transaction.energyPasskey.update({
-        where: { credentialId: passkey.credentialId },
-        data: { counter: verification.authenticationInfo.newCounter, lastUsedAt: new Date() },
+    const sessionToken = await this.prisma.db.transaction(async (transaction) => {
+      await transaction.orm.EnergyPasskey.where({ credentialId: passkey.credentialId }).updateFirst({
+        counter: verification.authenticationInfo.newCounter,
+        lastUsedAt: new Date(),
       })
       return this.createSessionRecord(transaction)
     })
@@ -252,7 +249,7 @@ export class EnergyAuthService {
     const config = this.assertSameOrigin(request)
     const sessionToken = readCookie(request, SESSION_COOKIE)
     if (sessionToken) {
-      await this.prisma.energySession.deleteMany({ where: { tokenHash: hashSecret(sessionToken) } })
+      await this.prisma.orm.EnergySession.where({ tokenHash: hashSecret(sessionToken) }).deleteAll()
     }
     response.clearCookie(SESSION_COOKIE, cookieOptions(config, '/'))
     return { authenticated: false as const }
@@ -265,13 +262,13 @@ export class EnergyAuthService {
     }
 
     const tokenHash = hashSecret(sessionToken)
-    const session = await this.prisma.energySession.findUnique({ where: { tokenHash } })
+    const session = await this.prisma.orm.EnergySession.where({ tokenHash }).first()
     if (!session) {
       return false
     }
 
     if (new Date(session.expiresAt).getTime() <= Date.now()) {
-      await this.prisma.energySession.deleteMany({ where: { tokenHash } })
+      await this.prisma.orm.EnergySession.where({ tokenHash }).deleteAll()
       return false
     }
 
@@ -376,13 +373,11 @@ export class EnergyAuthService {
     this.logger.warn(JSON.stringify({ event: 'auth.login.rejected', reason }))
   }
 
-  private async createSessionRecord(transaction: Prisma.TransactionClient): Promise<string> {
+  private async createSessionRecord(transaction: { orm: PrismaService['orm'] }): Promise<string> {
     const sessionToken = randomBytes(32).toString('base64url')
-    await transaction.energySession.create({
-      data: {
-        tokenHash: hashSecret(sessionToken),
-        expiresAt: new Date(Date.now() + SESSION_LIFETIME_MS),
-      },
+    await transaction.orm.EnergySession.create({
+      tokenHash: hashSecret(sessionToken),
+      expiresAt: new Date(Date.now() + SESSION_LIFETIME_MS),
     })
     return sessionToken
   }

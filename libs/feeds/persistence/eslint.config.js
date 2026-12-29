@@ -16,5 +16,5 @@ module.exports = [
     // Override or add rules here
     rules: {},
   },
-  { ignores: ['**/src/lib/client/**'] },
+  { ignores: ['**/src/lib/client/**', '**/src/lib/contract/**'] },
 ]

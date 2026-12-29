@@ -7,8 +7,10 @@ services:
     environment:
       TZ: 'Europe/Berlin'
       ELGATO_DATABASE_URL: 'file:/usr/elgato/sqlite/elgato.db'
+      PRISMA_UPGRADE_BACKUP_DIR: /usr/elgato/prisma-upgrade-backups
     volumes:
       - sqlite:/usr/elgato/sqlite/
+      - prisma-upgrade-backups:/usr/elgato/prisma-upgrade-backups
     labels:
       - 'traefik.enable=true'
       - 'traefik.http.services.elgato-app.loadbalancer.server.port=3101'
@@ -23,4 +25,6 @@ services:
 
 volumes:
   sqlite:
+    driver: local
+  prisma-upgrade-backups:
     driver: local

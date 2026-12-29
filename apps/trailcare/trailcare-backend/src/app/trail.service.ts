@@ -1,6 +1,16 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common'
 
-import { CareType, Prisma, PrismaService, TrailCondition } from '@plusone/trailcare-persistence'
+import {
+  CareEntry,
+  CareNeed,
+  CareNeedCategory,
+  CareType,
+  isUniqueConstraintError,
+  PrismaService,
+  Trail,
+  TrailArea,
+  TrailCondition,
+} from '@plusone/trailcare-persistence'
 
 import { isCareTeamOrAdmin } from './auth/auth.decorators'
 import { ActiveSession } from './auth/session.service'
@@ -8,7 +18,6 @@ import { toCareEntryDto } from './care-entry.mapper'
 import { toCareNeedDto } from './care-need.mapper'
 import { SweepSettingsDto } from './dto/sweep-settings.dto'
 import { CreateTrailDto, TrailAreaDto, TrailAreaInputDto, TrailDto, UpdateTrailDto } from './dto/trail.dto'
-import { rethrowPrismaError } from './prisma-errors'
 import {
   computeTrailStatus,
   DEFAULT_SWEEP_THRESHOLDS,
@@ -27,14 +36,12 @@ const ISSUE_STATUS_TYPES = [
   CareType.BRANCH_IN_TRAIL,
 ]
 
-const trailInclude = {
-  trailArea: { select: { name: true } },
-  aliases: { orderBy: { name: 'asc' } },
-  careEntries: { where: { reportId: null }, orderBy: { id: 'desc' }, take: 1 },
-  careNeeds: { orderBy: { createdAt: 'asc' }, include: { category: true } },
-} satisfies Prisma.TrailInclude
-
-type TrailWithRelations = Prisma.TrailGetPayload<{ include: typeof trailInclude }>
+type TrailWithRelations = Trail & {
+  trailArea: Pick<TrailArea, 'name'> | null
+  aliases: Array<{ name: string }>
+  careEntries: Array<CareEntry>
+  careNeeds: Array<CareNeed & { category: CareNeedCategory }>
+}
 type LatestIssueStatus = {
   status: Exclude<SweepStatus, typeof SweepStatus.GREEN> | undefined
   authoritative: boolean
@@ -54,10 +61,23 @@ export class TrailService {
 
   async listTrailAreas(session?: ActiveSession): Promise<Array<TrailAreaDto>> {
     const [areas, lastSweeps, statusResets, issueStatuses, configuration] = await Promise.all([
-      this.prisma.trailArea.findMany({
-        orderBy: { name: 'asc' },
-        include: { trails: { orderBy: { name: 'asc' }, include: trailInclude } },
-      }),
+      this.prisma.orm.TrailArea.orderBy((area) => area.name.asc())
+        .include('trails', (trails) =>
+          trails
+            .include('trailArea', (trailArea) => trailArea.select('name'))
+            .include('aliases', (aliases) => aliases.orderBy((alias) => alias.name.asc()))
+            .include('careEntries', (entries) =>
+              entries
+                .where({ reportId: null })
+                .orderBy((entry) => entry.id.desc())
+                .limit(1),
+            )
+            .include('careNeeds', (careNeeds) =>
+              careNeeds.include('category').orderBy((careNeed) => careNeed.createdAt.asc()),
+            )
+            .orderBy((trail) => trail.name.asc()),
+        )
+        .all(),
       this.lastSweptAtByTrail(),
       this.lastStatusResetAtByTrail(),
       this.latestIssueStatusByTrail(),
@@ -81,7 +101,19 @@ export class TrailService {
   }
 
   async getTrail(trailId: number, session?: ActiveSession): Promise<TrailDto> {
-    const trail = await this.prisma.trail.findUnique({ where: { id: trailId }, include: trailInclude })
+    const trail = await this.prisma.orm.Trail.where({ id: trailId })
+      .include('trailArea', (trailArea) => trailArea.select('name'))
+      .include('aliases', (aliases) => aliases.orderBy((alias) => alias.name.asc()))
+      .include('careEntries', (entries) =>
+        entries
+          .where({ reportId: null })
+          .orderBy((entry) => entry.id.desc())
+          .limit(1),
+      )
+      .include('careNeeds', (careNeeds) =>
+        careNeeds.include('category').orderBy((careNeed) => careNeed.createdAt.asc()),
+      )
+      .first()
     if (!trail) {
       throw new NotFoundException()
     }
@@ -110,37 +142,56 @@ export class TrailService {
     validateThresholds(input.sweepGreenMaxDays, input.sweepYellowMaxDays)
     const now = new Date()
     const data = { sweepGreenMaxDays: input.sweepGreenMaxDays, sweepYellowMaxDays: input.sweepYellowMaxDays }
-    const settings = await this.prisma.$transaction(async (tx) => {
-      const openPause = await tx.sweepPause.findFirst({ where: { endedAt: null }, orderBy: { startedAt: 'desc' } })
+    const settings = await this.prisma.db.transaction(async (tx) => {
+      const openPause = await tx.orm.SweepPause.where({ endedAt: null })
+        .orderBy((pause) => pause.startedAt.desc())
+        .first()
       if (input.automaticDeteriorationEnabled && openPause) {
-        await tx.sweepPause.update({ where: { id: openPause.id }, data: { endedAt: now } })
+        await tx.orm.SweepPause.where({ id: openPause.id }).updateFirst({ endedAt: now })
       } else if (!input.automaticDeteriorationEnabled && !openPause) {
-        await tx.sweepPause.create({ data: { startedAt: now } })
+        await tx.orm.SweepPause.create({ startedAt: now })
       }
 
-      return tx.sweepSettings.upsert({
-        where: { id: SWEEP_SETTINGS_ID },
+      return tx.orm.SweepSettings.upsert({
         create: { id: SWEEP_SETTINGS_ID, ...data },
         update: data,
+        conflictOn: ['id'],
       })
     })
     return toSweepSettingsDto(settings, input.automaticDeteriorationEnabled)
   }
 
   async createTrailArea(input: TrailAreaInputDto) {
-    return this.prisma.trailArea
-      .create({ data: { name: input.name } })
-      .catch((error) => rethrowPrismaError(error, 'Ein Trailgebiet mit diesem Namen existiert bereits'))
+    try {
+      return await this.prisma.orm.TrailArea.create({ name: input.name })
+    } catch (error) {
+      if (isUniqueConstraintError(error)) {
+        throw new ConflictException('Ein Trailgebiet mit diesem Namen existiert bereits')
+      }
+      throw error
+    }
   }
 
   async updateTrailArea(trailAreaId: number, input: TrailAreaInputDto) {
-    return this.prisma.trailArea
-      .update({ where: { id: trailAreaId }, data: { name: input.name } })
-      .catch((error) => rethrowPrismaError(error, 'Ein Trailgebiet mit diesem Namen existiert bereits'))
+    try {
+      const updated = await this.prisma.orm.TrailArea.where({ id: trailAreaId }).updateFirst({ name: input.name })
+      if (!updated) {
+        throw new NotFoundException()
+      }
+      return updated
+    } catch (error) {
+      if (isUniqueConstraintError(error)) {
+        throw new ConflictException('Ein Trailgebiet mit diesem Namen existiert bereits')
+      }
+      throw error
+    }
   }
 
   async deleteTrailArea(trailAreaId: number) {
-    await this.prisma.trailArea.delete({ where: { id: trailAreaId } }).catch((error) => rethrowPrismaError(error, ''))
+    const deleted = await this.prisma.orm.TrailArea.where({ id: trailAreaId }).deleteFirst()
+    if (!deleted) {
+      throw new NotFoundException()
+    }
   }
 
   async createTrail(trailAreaId: number, input: CreateTrailDto): Promise<TrailDto> {
@@ -149,24 +200,45 @@ export class TrailService {
       input.sweepYellowMaxDays,
     )
 
-    const trail = await this.prisma.trail
-      .create({
-        data: {
+    let trail: TrailWithRelations
+    try {
+      trail = await this.prisma.db.transaction(async (tx) => {
+        const created = await tx.orm.Trail.create({
           name: input.name,
           trailAreaId,
           sweepGreenMaxDays,
           sweepYellowMaxDays,
-          aliases: { create: uniqueAliases(input.aliases, input.name).map((name) => ({ name })) },
-        },
-        include: trailInclude,
+        })
+        const aliases = uniqueAliases(input.aliases, input.name)
+        if (aliases.length > 0) {
+          await tx.orm.TrailAlias.createAll(aliases.map((name) => ({ trailId: created.id, name })))
+        }
+        return tx.orm.Trail.where({ id: created.id })
+          .include('trailArea', (trailArea) => trailArea.select('name'))
+          .include('aliases', (aliases) => aliases.orderBy((alias) => alias.name.asc()))
+          .include('careEntries', (entries) =>
+            entries
+              .where({ reportId: null })
+              .orderBy((entry) => entry.id.desc())
+              .limit(1),
+          )
+          .include('careNeeds', (careNeeds) =>
+            careNeeds.include('category').orderBy((careNeed) => careNeed.createdAt.asc()),
+          )
+          .firstOrThrow()
       })
-      .catch((error) => rethrowPrismaError(error, 'Ein Trail mit diesem Namen existiert in diesem Gebiet bereits'))
+    } catch (error) {
+      if (isUniqueConstraintError(error)) {
+        throw new ConflictException('Ein Trail mit diesem Namen existiert in diesem Gebiet bereits')
+      }
+      throw error
+    }
 
     return toTrailDto(trail, undefined, undefined, undefined, await this.getSweepConfiguration())
   }
 
   async updateTrail(trailId: number, input: UpdateTrailDto): Promise<TrailDto> {
-    const existing = await this.prisma.trail.findUnique({ where: { id: trailId } })
+    const existing = await this.prisma.orm.Trail.where({ id: trailId }).first()
     if (!existing) {
       throw new NotFoundException()
     }
@@ -176,57 +248,75 @@ export class TrailService {
       input.sweepYellowMaxDays === undefined ? existing.sweepYellowMaxDays : input.sweepYellowMaxDays,
     )
 
-    await this.prisma.trail
-      .update({
-        where: { id: trailId },
-        data: {
+    try {
+      await this.prisma.db.transaction(async (tx) => {
+        const updated = await tx.orm.Trail.where({ id: trailId }).updateFirst({
           name: input.name,
           trailAreaId: input.trailAreaId,
           sweepGreenMaxDays,
           sweepYellowMaxDays,
-          aliases: input.aliases && {
-            deleteMany: {},
-            create: uniqueAliases(input.aliases, input.name ?? existing.name).map((name) => ({ name })),
-          },
-        },
+        })
+        if (!updated) {
+          throw new NotFoundException()
+        }
+        if (input.aliases !== undefined) {
+          await tx.orm.TrailAlias.where({ trailId }).deleteAll()
+          const aliases = uniqueAliases(input.aliases, input.name ?? existing.name)
+          if (aliases.length > 0) {
+            await tx.orm.TrailAlias.createAll(aliases.map((name) => ({ trailId, name })))
+          }
+        }
       })
-      .catch((error) => rethrowPrismaError(error, 'Ein Trail mit diesem Namen existiert in diesem Gebiet bereits'))
+    } catch (error) {
+      if (isUniqueConstraintError(error)) {
+        throw new ConflictException('Ein Trail mit diesem Namen existiert in diesem Gebiet bereits')
+      }
+      throw error
+    }
 
     return this.getTrail(trailId)
   }
 
   async deleteTrail(trailId: number) {
-    await this.prisma.trail.delete({ where: { id: trailId } }).catch((error) => rethrowPrismaError(error, ''))
+    const deleted = await this.prisma.orm.Trail.where({ id: trailId }).deleteFirst()
+    if (!deleted) {
+      throw new NotFoundException()
+    }
   }
 
   /** The most recently entered sweep counts, so a correction ("yesterday" after "today") replaces the earlier entry */
   private async lastSweptAtByTrail(trailId?: number): Promise<Map<number, Date>> {
-    const sweeps = await this.prisma.careEntry.findMany({
-      where: { type: CareType.SWEPT, trailId },
-      orderBy: { id: 'desc' },
-      distinct: ['trailId'],
-      select: { trailId: true, performedAt: true },
-    })
-    return new Map(sweeps.map((sweep) => [sweep.trailId, sweep.performedAt]))
+    const sweeps = await this.prisma.orm.CareEntry.where({ type: CareType.SWEPT })
+      .with((query) => typeof trailId === 'number' && query.where({ trailId }))
+      .select('trailId', 'performedAt')
+      .orderBy((entry) => entry.id.desc())
+      .all()
+    const result = new Map<number, Date>()
+    for (const sweep of sweeps) {
+      if (!result.has(sweep.trailId)) result.set(sweep.trailId, sweep.performedAt)
+    }
+    return result
   }
 
   private async lastStatusResetAtByTrail(trailId?: number): Promise<Map<number, Date>> {
     const [entries, reports] = await Promise.all([
-      this.prisma.careEntry.findMany({
-        where: { type: { in: STATUS_RESET_TYPES }, trailId },
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        distinct: ['trailId'],
-        select: { trailId: true, performedAt: true, createdAt: true },
-      }),
-      this.prisma.trailReport.findMany({
-        where: { condition: TrailCondition.CLEAR, trailId },
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        distinct: ['trailId'],
-        select: { trailId: true, performedAt: true, createdAt: true },
-      }),
+      this.prisma.orm.CareEntry.where((entry) => entry.type.in(STATUS_RESET_TYPES))
+        .with((query) => typeof trailId === 'number' && query.where({ trailId }))
+        .select('trailId', 'performedAt', 'createdAt')
+        .orderBy((entry) => entry.createdAt.desc())
+        .orderBy((entry) => entry.id.desc())
+        .all(),
+      this.prisma.orm.TrailReport.where({ condition: TrailCondition.CLEAR })
+        .with((query) => typeof trailId === 'number' && query.where({ trailId }))
+        .select('trailId', 'performedAt', 'createdAt')
+        .orderBy((report) => report.createdAt.desc())
+        .orderBy((report) => report.id.desc())
+        .all(),
     ])
-    const entryByTrail = new Map(entries.map((entry) => [entry.trailId, entry]))
-    const reportByTrail = new Map(reports.map((report) => [report.trailId, report]))
+    const entryByTrail = new Map<number, (typeof entries)[number]>()
+    for (const entry of entries) if (!entryByTrail.has(entry.trailId)) entryByTrail.set(entry.trailId, entry)
+    const reportByTrail = new Map<number, (typeof reports)[number]>()
+    for (const report of reports) if (!reportByTrail.has(report.trailId)) reportByTrail.set(report.trailId, report)
     const trailIds = new Set([...entryByTrail.keys(), ...reportByTrail.keys()])
     const result = new Map<number, Date>()
 
@@ -245,21 +335,23 @@ export class TrailService {
 
   private async latestIssueStatusByTrail(trailId?: number): Promise<Map<number, LatestIssueStatus>> {
     const [entries, reports] = await Promise.all([
-      this.prisma.careEntry.findMany({
-        where: { type: { in: ISSUE_STATUS_TYPES }, reportId: null, trailId },
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        distinct: ['trailId'],
-        select: { trailId: true, type: true, createdAt: true },
-      }),
-      this.prisma.trailReport.findMany({
-        where: { trailId },
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        distinct: ['trailId'],
-        select: { trailId: true, condition: true, performedAt: true, createdAt: true, comment: true },
-      }),
+      this.prisma.orm.CareEntry.where({ reportId: null })
+        .where((entry) => entry.type.in(ISSUE_STATUS_TYPES))
+        .with((query) => typeof trailId === 'number' && query.where({ trailId }))
+        .select('trailId', 'type', 'createdAt')
+        .orderBy((entry) => entry.createdAt.desc())
+        .orderBy((entry) => entry.id.desc())
+        .all(),
+      this.prisma.orm.TrailReport.with((query) => typeof trailId === 'number' && query.where({ trailId }))
+        .select('trailId', 'condition', 'performedAt', 'createdAt', 'comment')
+        .orderBy((report) => report.createdAt.desc())
+        .orderBy((report) => report.id.desc())
+        .all(),
     ])
-    const entryByTrail = new Map(entries.map((entry) => [entry.trailId, entry]))
-    const reportByTrail = new Map(reports.map((report) => [report.trailId, report]))
+    const entryByTrail = new Map<number, (typeof entries)[number]>()
+    for (const entry of entries) if (!entryByTrail.has(entry.trailId)) entryByTrail.set(entry.trailId, entry)
+    const reportByTrail = new Map<number, (typeof reports)[number]>()
+    for (const report of reports) if (!reportByTrail.has(report.trailId)) reportByTrail.set(report.trailId, report)
     const trailIds = new Set([...entryByTrail.keys(), ...reportByTrail.keys()])
     const result = new Map<number, LatestIssueStatus>()
 
@@ -285,8 +377,8 @@ export class TrailService {
 
   private async getSweepConfiguration(): Promise<SweepConfiguration> {
     const [settings, pauses] = await Promise.all([
-      this.prisma.sweepSettings.findUnique({ where: { id: SWEEP_SETTINGS_ID } }),
-      this.prisma.sweepPause.findMany({ orderBy: { startedAt: 'asc' } }),
+      this.prisma.orm.SweepSettings.where({ id: SWEEP_SETTINGS_ID }).first(),
+      this.prisma.orm.SweepPause.orderBy((pause) => pause.startedAt.asc()).all(),
     ])
     return {
       thresholds: settings ?? DEFAULT_SWEEP_THRESHOLDS,
@@ -338,7 +430,7 @@ function toTrailDto(
     id: trail.id,
     name: trail.name,
     trailAreaId: trail.trailAreaId,
-    trailAreaName: trail.trailArea.name,
+    trailAreaName: trail.trailArea?.name ?? '',
     aliases: trail.aliases.map((alias) => alias.name),
     ...thresholds,
     hasCustomSweepThresholds: trail.sweepGreenMaxDays !== null,

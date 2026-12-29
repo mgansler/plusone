@@ -8,7 +8,7 @@ const configValues = {
     assets: ['./src/assets'],
     compiler: 'tsc',
     generatePackageJson: true,
-    runtimeDependencies: ['@prisma/client', 'prisma'],
+    runtimeDependencies: ['@prisma/orm-sqlite', 'prisma'],
     main: './src/main.ts',
     target: 'node',
     tsConfig: join(__dirname, 'tsconfig.app.json'),
@@ -37,6 +37,22 @@ const configValues = {
         input: 'libs/elgato/persistence/',
         glob: 'migrations',
         output: 'migrations',
+      },
+      {
+        input: 'libs/elgato/persistence/src/lib/contract',
+        glob: '**/*',
+        output: 'src/lib/contract',
+      },
+      {
+        input: 'tools/prisma',
+        glob: '*.ts',
+        ignore: ['**/*.test.ts'],
+        output: 'tools/prisma',
+      },
+      {
+        input: 'tools/prisma',
+        glob: 'package.json',
+        output: 'tools/prisma',
       },
       {
         input: 'dist/apps/elgato/elgato-web',

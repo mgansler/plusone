@@ -3,7 +3,7 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/energy/energy-backend/src",
   "projectType": "application",
-  "implicitDependencies": ["energy-persistence", "energy-web"],
+  "implicitDependencies": ["energy-persistence", "energy-web", "prisma-tools"],
   "tags": [],
   "targets": {
     "build": {

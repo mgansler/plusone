@@ -7,12 +7,14 @@ services:
       TZ: Europe/Berlin
       PORT: 3105
       ENERGY_DATABASE_URL: file:/usr/energy/data/energy.db
+      PRISMA_UPGRADE_BACKUP_DIR: /usr/energy/prisma-upgrade-backups
       ENERGY_WEBAUTHN_ORIGIN: https://${ENERGY_HOST:-energie.martingansler.de}
       ENERGY_BACKUP_DIR: /usr/energy/data/backups
       ENERGY_BACKUP_MAX: 7
       ENERGY_BOOTSTRAP_CODE: ${ENERGY_BOOTSTRAP_CODE:-}
     volumes:
       - energy-data:/usr/energy/data
+      - energy-prisma-upgrade-backups:/usr/energy/prisma-upgrade-backups
     labels:
       - 'traefik.enable=true'
       - 'traefik.http.services.energy-app.loadbalancer.server.port=3105'
@@ -28,4 +30,6 @@ services:
 
 volumes:
   energy-data:
+    driver: local
+  energy-prisma-upgrade-backups:
     driver: local

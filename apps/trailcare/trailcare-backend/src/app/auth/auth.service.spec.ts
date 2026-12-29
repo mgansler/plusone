@@ -9,9 +9,17 @@ import { AuthService } from './auth.service'
 import { hashPassword } from './password-hash'
 
 describe('AuthService', () => {
-  const prisma = {
-    accessPassword: { count: vi.fn(), create: vi.fn(), findMany: vi.fn(), update: vi.fn() },
+  const accessPasswordQuery = {
+    select: vi.fn(),
+    aggregate: vi.fn(),
+    all: vi.fn(),
+    where: vi.fn(),
+    create: vi.fn(),
+    updateFirst: vi.fn(),
   }
+  accessPasswordQuery.select.mockReturnValue(accessPasswordQuery)
+  accessPasswordQuery.where.mockReturnValue(accessPasswordQuery)
+  const prisma = { orm: { AccessPassword: accessPasswordQuery } }
   let config: Map<string, string | undefined>
 
   async function createService() {
@@ -33,6 +41,10 @@ describe('AuthService', () => {
 
   beforeEach(() => {
     vi.resetAllMocks()
+    accessPasswordQuery.select.mockReturnValue(accessPasswordQuery)
+    accessPasswordQuery.where.mockReturnValue(accessPasswordQuery)
+    accessPasswordQuery.aggregate.mockResolvedValue({ count: 0 })
+    accessPasswordQuery.all.mockResolvedValue([])
     config = new Map()
   })
 
@@ -53,29 +65,30 @@ describe('AuthService', () => {
       config.set(TRAILCARE_INITIAL_ACCESS_PASSWORD, 'crew')
       const service = await createService()
 
-      prisma.accessPassword.count.mockResolvedValue(0)
+      accessPasswordQuery.aggregate.mockResolvedValue({ count: 0 })
       await service.onModuleInit()
-      expect(prisma.accessPassword.create).toHaveBeenCalledWith({
-        data: { label: 'Initial', passwordHash: expect.stringMatching(/^scrypt:/) },
+      expect(accessPasswordQuery.create).toHaveBeenCalledWith({
+        label: 'Initial',
+        passwordHash: expect.stringMatching(/^scrypt:/),
       })
 
-      prisma.accessPassword.create.mockClear()
-      prisma.accessPassword.count.mockResolvedValue(1)
+      accessPasswordQuery.create.mockClear()
+      accessPasswordQuery.aggregate.mockResolvedValue({ count: 1 })
       await service.onModuleInit()
-      expect(prisma.accessPassword.create).not.toHaveBeenCalled()
+      expect(accessPasswordQuery.create).not.toHaveBeenCalled()
     })
 
     it('does not seed without an initial password', async () => {
-      prisma.accessPassword.count.mockResolvedValue(0)
+      accessPasswordQuery.aggregate.mockResolvedValue({ count: 0 })
       await (await createService()).onModuleInit()
-      expect(prisma.accessPassword.create).not.toHaveBeenCalled()
+      expect(accessPasswordQuery.create).not.toHaveBeenCalled()
     })
   })
 
   describe('login', () => {
     beforeEach(async () => {
       config.set(TRAILCARE_ADMIN_PASSWORD, 'admin-secret')
-      prisma.accessPassword.findMany.mockResolvedValue([
+      accessPasswordQuery.all.mockResolvedValue([
         { id: 1, passwordHash: await hashPassword('crew-a') },
         { id: 2, passwordHash: await hashPassword('crew-b') },
       ])
@@ -83,20 +96,18 @@ describe('AuthService', () => {
 
     it('grants admin access with the admin password without touching access passwords', async () => {
       expect(await (await createService()).login('admin-secret')).toEqual({ role: Role.ADMIN })
-      expect(prisma.accessPassword.findMany).not.toHaveBeenCalled()
+      expect(accessPasswordQuery.all).not.toHaveBeenCalled()
     })
 
     it('grants user access with any access password and records its use', async () => {
       expect(await (await createService()).login('crew-b')).toEqual({ role: Role.USER, accessPasswordId: 2 })
-      expect(prisma.accessPassword.update).toHaveBeenCalledWith({
-        where: { id: 2 },
-        data: { lastUsedAt: expect.any(Date) },
-      })
+      expect(accessPasswordQuery.where).toHaveBeenCalledWith({ id: 2 })
+      expect(accessPasswordQuery.updateFirst).toHaveBeenCalledWith({ lastUsedAt: expect.any(Date) })
     })
 
     it('rejects unknown passwords', async () => {
       expect(await (await createService()).login('crew-c')).toBeNull()
-      expect(prisma.accessPassword.update).not.toHaveBeenCalled()
+      expect(accessPasswordQuery.updateFirst).not.toHaveBeenCalled()
     })
   })
 })

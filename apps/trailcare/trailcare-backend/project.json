@@ -4,7 +4,7 @@
   "sourceRoot": "apps/trailcare/trailcare-backend/src",
   "projectType": "application",
   "tags": [],
-  "implicitDependencies": ["trailcare-web"],
+  "implicitDependencies": ["trailcare-web", "prisma-tools"],
   "targets": {
     "build": {
       "defaultConfiguration": "production",

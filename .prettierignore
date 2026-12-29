@@ -8,6 +8,9 @@ build/
 .yarn/releases/
 
 **/migration.sql
+**/src/lib/contract/**
+**/migrations/app/**
+**/migrations/snapshots/**
 
 # Do not format generated API specs
 apps/elgato/elgato-backend/elgato-public.json

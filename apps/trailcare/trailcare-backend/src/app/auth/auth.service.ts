@@ -26,9 +26,13 @@ export class AuthService implements OnModuleInit {
     }
 
     const initialPassword = this.config.get(TRAILCARE_INITIAL_ACCESS_PASSWORD)
-    if (initialPassword !== undefined && (await this.prisma.accessPassword.count()) === 0) {
-      await this.prisma.accessPassword.create({
-        data: { label: 'Initial', passwordHash: await hashPassword(initialPassword) },
+    const accessPasswords = await this.prisma.orm.AccessPassword.aggregate((aggregate) => ({
+      count: aggregate.count(),
+    }))
+    if (initialPassword !== undefined && accessPasswords.count === 0) {
+      await this.prisma.orm.AccessPassword.create({
+        label: 'Initial',
+        passwordHash: await hashPassword(initialPassword),
       })
       this.logger.log('Created initial access password')
     }
@@ -40,15 +44,10 @@ export class AuthService implements OnModuleInit {
       return { role: Role.ADMIN }
     }
 
-    const accessPasswords = await this.prisma.accessPassword.findMany({
-      select: { id: true, passwordHash: true, isCareTeam: true },
-    })
+    const accessPasswords = await this.prisma.orm.AccessPassword.select('id', 'passwordHash', 'isCareTeam').all()
     for (const accessPassword of accessPasswords) {
       if (await verifyPassword(password, accessPassword.passwordHash)) {
-        await this.prisma.accessPassword.update({
-          where: { id: accessPassword.id },
-          data: { lastUsedAt: new Date() },
-        })
+        await this.prisma.orm.AccessPassword.where({ id: accessPassword.id }).updateFirst({ lastUsedAt: new Date() })
         const role = accessPassword.isCareTeam ? Role.CARE_TEAM : Role.USER
         return { role, accessPasswordId: accessPassword.id }
       }

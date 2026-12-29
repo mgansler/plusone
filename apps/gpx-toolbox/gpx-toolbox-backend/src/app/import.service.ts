@@ -100,10 +100,7 @@ export class ImportService {
       const match = await this.findBestMatch(points, userId, stats.distance)
       if (match) {
         // Link activity to existing route and mark it as ridden. The link is the activity's routeId.
-        await this.prisma.route.update({
-          where: { id: match.routeId },
-          data: { status: RouteStatus.ridden },
-        })
+        await this.prisma.orm.Route.where({ id: match.routeId }).updateFirst({ status: RouteStatus.ridden })
         this.logger.log(`Auto-matched activity "${activity.name}" to route "${match.routeName}"`)
         routeId = match.routeId
         matched = 1
@@ -112,20 +109,18 @@ export class ImportService {
 
     // Create new route if no match
     if (!routeId) {
-      const route = await this.prisma.route.create({
-        data: {
-          name: activity.name,
-          description: `${(stats.distance / 1000).toFixed(1)} km`,
-          gpxContent,
-          polyline: { points: JSON.stringify(polyline) },
-          ...routeFilterColumns(polyline, stats),
-          stats,
-          source: activity.source,
-          activityType: activity.activityType,
-          userId,
-          status: RouteStatus.ridden,
-          ratingTags: [],
-        },
+      const route = await this.prisma.orm.Route.create({
+        name: activity.name,
+        description: `${(stats.distance / 1000).toFixed(1)} km`,
+        gpxContent,
+        polyline: { points: JSON.stringify(polyline) },
+        ...routeFilterColumns(polyline, stats),
+        stats,
+        source: activity.source,
+        activityType: activity.activityType,
+        userId,
+        status: RouteStatus.ridden,
+        ratingTags: [],
       })
       routeId = route.id
       newRoutes = 1
@@ -144,17 +139,16 @@ export class ImportService {
       maxHr: activity.maxHr,
     }
     const existingActivity = activity.stravaActivityId
-      ? await this.prisma.activity.findFirst({
-          where: { userId, stravaActivityId: activity.stravaActivityId },
-          select: { id: true },
-        })
+      ? await this.prisma.orm.Activity.where({ userId, stravaActivityId: activity.stravaActivityId })
+          .select('id')
+          .first()
       : null
 
     if (existingActivity) {
-      await this.prisma.activity.update({ where: { id: existingActivity.id }, data: activityData })
+      await this.prisma.orm.Activity.where({ id: existingActivity.id }).updateFirst(activityData)
       this.logger.log(`Updated activity "${activity.name}" from uploaded GPX`)
     } else {
-      await this.prisma.activity.create({ data: activityData })
+      await this.prisma.orm.Activity.create(activityData)
       this.logger.log(`Created activity "${activity.name}" from uploaded GPX`)
     }
 
@@ -178,22 +172,16 @@ export class ImportService {
     if (!activityBox || points.length < 2) return null
 
     const searchBox = expandBoundingBox(activityBox, MATCH_THRESHOLD_METER)
-    const candidates = await this.prisma.route.findMany({
-      where: {
-        userId,
-        source: 'manualImport',
-        // Bounding boxes overlap (activity box grown by the match threshold)
-        minLat: { lte: searchBox.maxLat },
-        maxLat: { gte: searchBox.minLat },
-        minLng: { lte: searchBox.maxLng },
-        maxLng: { gte: searchBox.minLng },
-        distance: {
-          gte: distance * (1 - MATCH_DISTANCE_TOLERANCE),
-          lte: distance * (1 + MATCH_DISTANCE_TOLERANCE),
-        },
-      },
-      select: { id: true, name: true, polyline: true },
-    })
+    const candidates = await this.prisma.orm.Route.where({ userId, source: 'manualImport' })
+      // Bounding boxes overlap (activity box grown by the match threshold)
+      .where((route) => route.minLat.lte(searchBox.maxLat))
+      .where((route) => route.maxLat.gte(searchBox.minLat))
+      .where((route) => route.minLng.lte(searchBox.maxLng))
+      .where((route) => route.maxLng.gte(searchBox.minLng))
+      .where((route) => route.distance.gte(distance * (1 - MATCH_DISTANCE_TOLERANCE)))
+      .where((route) => route.distance.lte(distance * (1 + MATCH_DISTANCE_TOLERANCE)))
+      .select('id', 'name', 'polyline')
+      .all()
 
     let bestMatch: { routeId: string; routeName: string; distance: number } | null = null
 

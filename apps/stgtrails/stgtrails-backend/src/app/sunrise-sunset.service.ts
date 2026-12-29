@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common'
 import { Cron, CronExpression } from '@nestjs/schedule'
 
 import { SunriseSunsetApiService } from '@plusone/nestjs-services'
-import { Prisma, PrismaService, TrailArea } from '@plusone/stgtrails-persistence'
+import { PrismaService, TrailArea } from '@plusone/stgtrails-persistence'
 
 @Injectable()
 export class SunriseSunsetService {
@@ -14,20 +14,17 @@ export class SunriseSunsetService {
   ) {}
 
   public async getSunriseSunsetForTrailArea(trailAreaId: number, days: number) {
-    return this.prisma.sunriseSunset.findMany({
-      select: { date: true, sunrise: true, sunset: true },
-      where: { trailAreaId },
-      take: days + 1, // timezones are weird, make sure to create an overlap
-      orderBy: {
-        date: Prisma.SortOrder.desc,
-      },
-    })
+    return this.prisma.orm.SunriseSunset.where({ trailAreaId })
+      .select('date', 'sunrise', 'sunset')
+      .orderBy((sunriseSunset) => sunriseSunset.date.desc())
+      .limit(days + 1) // timezones are weird, make sure to create an overlap
+      .all()
   }
 
   @Cron(CronExpression.EVERY_DAY_AT_4AM)
   public async updateSunriseSunsetData(trailAreas: Array<TrailArea> = []) {
     if (trailAreas.length === 0) {
-      trailAreas = await this.prisma.trailArea.findMany()
+      trailAreas = await this.prisma.orm.TrailArea.all()
     }
     this.logger.log(`Updating sunrise and sunset data for ${trailAreas.length} trail areas.`)
 
@@ -41,13 +38,15 @@ export class SunriseSunsetService {
         dateEnd: new Date(today.getTime() + 3 * MS_PER_DAY),
       })
 
-      await this.prisma.$transaction(
-        locationDataList.map(({ date, sunrise, sunset }) =>
-          this.prisma.sunriseSunset.upsert({
-            where: { trailAreaId_date: { trailAreaId: trailArea.id, date } },
-            update: { sunrise, sunset },
-            create: { trailAreaId: trailArea.id, date, sunrise, sunset },
-          }),
+      await this.prisma.db.transaction((tx) =>
+        Promise.all(
+          locationDataList.map(({ date, sunrise, sunset }) =>
+            tx.orm.SunriseSunset.upsert({
+              create: { trailAreaId: trailArea.id, date, sunrise, sunset },
+              update: { sunrise, sunset },
+              conflictOn: ['trailAreaId', 'date'],
+            }),
+          ),
         ),
       )
     }

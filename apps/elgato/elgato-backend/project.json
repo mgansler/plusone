@@ -4,7 +4,7 @@
   "sourceRoot": "apps/elgato/elgato-backend/src",
   "projectType": "application",
   "tags": [],
-  "implicitDependencies": ["elgato-web"],
+  "implicitDependencies": ["elgato-web", "prisma-tools"],
   "targets": {
     "build": {
       "defaultConfiguration": "production",

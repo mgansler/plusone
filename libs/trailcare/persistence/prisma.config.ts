@@ -1,13 +1,27 @@
-import { defineConfig, env } from 'prisma/config'
+import 'dotenv/config'
 
-import type { PrismaEnv } from './src'
+import { isAbsolute, resolve } from 'node:path'
 
-export default defineConfig({
-  schema: './schema.prisma',
-  migrations: {
-    path: './migrations',
-  },
-  datasource: {
-    url: env<PrismaEnv>('TRAILCARE_DATABASE_URL'),
-  },
+import { definePrismaConfig } from 'prisma/config'
+import { defineConfig as ormConfig } from '@prisma/orm-sqlite/config'
+
+export default definePrismaConfig({
+  orm: ormConfig({
+    contract: './schema.prisma',
+    output: './src/lib/contract',
+    migrations: { dir: './migrations' },
+    db: { connection: resolveSqliteUrl(process.env['TRAILCARE_DATABASE_URL']) },
+  }),
 })
+
+/**
+ * Resolves a relative SQLite URL against this directory, as Prisma 7 did and the runtime falls back to. Prisma 8
+ * resolves it against the working directory, which would put the database wherever a command runs.
+ */
+function resolveSqliteUrl(url: string | undefined): string | undefined {
+  if (!url?.startsWith('file:')) {
+    return url
+  }
+  const path = url.slice('file:'.length)
+  return isAbsolute(path) ? url : `file:${resolve(__dirname, path)}`
+}

@@ -1,4 +1,11 @@
-import { Activity, ActivityType, Route } from '@plusone/gpx-toolbox-persistence'
+import { Activity, ActivityType } from '@plusone/gpx-toolbox-persistence'
+
+type RouteSummary = {
+  id: string
+  name: string
+  status: string
+  stats: unknown
+}
 
 /** Daily weather summary from Open-Meteo, stored as JSON string in `Activity.weather` */
 export type WeatherSummary = {
@@ -25,7 +32,7 @@ export type ActivityResponse = {
 
 export type ActivityWithRouteResponse = ActivityResponse & {
   routeName?: string
-  route?: Pick<Route, 'id' | 'name' | 'status' | 'stats'>
+  route?: RouteSummary
 }
 
 export type PaginatedResponse<T> = {
@@ -54,7 +61,9 @@ export function formatActivity(activity: Activity): ActivityResponse {
 }
 
 /** Like `formatActivity`, plus name, status and stats of the parent route */
-export function formatActivityWithRoute(activity: Activity & { route?: Route | null }): ActivityWithRouteResponse {
+export function formatActivityWithRoute(
+  activity: Activity & { route?: RouteSummary | null },
+): ActivityWithRouteResponse {
   const { route } = activity
   return {
     ...formatActivity(activity),

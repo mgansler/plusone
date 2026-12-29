@@ -4,7 +4,7 @@
   "sourceRoot": "apps/gpx-toolbox/gpx-toolbox-backend/src",
   "projectType": "application",
   "tags": [],
-  "implicitDependencies": ["gpx-toolbox-web"],
+  "implicitDependencies": ["gpx-toolbox-web", "prisma-tools"],
   "targets": {
     "build": {
       "defaultConfiguration": "production",

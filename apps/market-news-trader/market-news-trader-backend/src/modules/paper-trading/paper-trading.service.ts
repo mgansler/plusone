@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 
-import { PrismaService } from '@plusone/market-news-trader-persistence'
+import { isUniqueConstraintError, PrismaService } from '@plusone/market-news-trader-persistence'
 
 import { MAX_QUOTE_AGE_MS, MarketDataService } from '../market-data/market-data.service'
 
@@ -11,10 +11,6 @@ type RecommendationForPaperTrade = {
   id: string
   action: 'BUY' | 'SELL'
   signal: { symbol: string }
-}
-
-function errorCode(error: unknown): string | undefined {
-  return typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : undefined
 }
 
 function roundToCents(value: number) {
@@ -44,15 +40,16 @@ export class PaperTradingService {
   ) {}
 
   async executeRecommendation(recommendation: RecommendationForPaperTrade) {
-    const existingTrade = await this.prisma.paperTrade.findUnique({ where: { recommendationId: recommendation.id } })
+    const existingTrade = await this.prisma.orm.PaperTrade.where({ recommendationId: recommendation.id }).first()
     if (existingTrade) {
       return existingTrade
     }
 
     const portfolio = await this.ensurePortfolio()
-    const existingPosition = await this.prisma.paperPosition.findUnique({
-      where: { portfolioId_symbol: { portfolioId: portfolio.id, symbol: recommendation.signal.symbol } },
-    })
+    const existingPosition = await this.prisma.orm.PaperPosition.where({
+      portfolioId: portfolio.id,
+      symbol: recommendation.signal.symbol,
+    }).first()
     if (recommendation.action === 'SELL' && (!existingPosition || Number(existingPosition.quantity) <= 0)) {
       return null
     }
@@ -64,90 +61,82 @@ export class PaperTradingService {
     }
 
     try {
-      const trade = await this.prisma.$transaction(
-        async (transaction) => {
-          const recordedTrade = await transaction.paperTrade.findUnique({
-            where: { recommendationId: recommendation.id },
-          })
-          if (recordedTrade) {
-            return recordedTrade
-          }
+      const trade = await this.prisma.db.transaction(async (transaction) => {
+        const recordedTrade = await transaction.orm.PaperTrade.where({ recommendationId: recommendation.id }).first()
+        if (recordedTrade) {
+          return recordedTrade
+        }
 
-          const currentPortfolio = await transaction.paperPortfolio.findUnique({ where: { id: portfolio.id } })
-          if (!currentPortfolio) {
+        const currentPortfolio = await transaction.orm.PaperPortfolio.where({ id: portfolio.id }).first()
+        if (!currentPortfolio) {
+          return null
+        }
+
+        const currentPosition = await transaction.orm.PaperPosition.where({
+          portfolioId: portfolio.id,
+          symbol: recommendation.signal.symbol,
+        }).first()
+        let quantity: number
+        let total: number
+        let nextCash: number
+
+        if (recommendation.action === 'BUY') {
+          const cash = Number(currentPortfolio.cash)
+          const orderPercent = this.config.get<number>('PAPER_ORDER_PERCENT', 5)
+          const maxPositionPercent = this.config.get<number>('PAPER_MAX_POSITION_PERCENT', 20)
+          const maxPositionValue = (Number(currentPortfolio.initialBalance) * maxPositionPercent) / 100
+          const currentPositionValue = Number(currentPosition?.quantity ?? 0) * quote.price
+          const remainingPositionBudget = Math.max(0, maxPositionValue - currentPositionValue)
+          const budget = Math.min((cash * orderPercent) / 100, remainingPositionBudget)
+          quantity = roundQuantity(budget / quote.price)
+          total = roundToCents(quantity * quote.price)
+          if (quantity <= 0 || total <= 0 || total > cash || total > remainingPositionBudget) {
             return null
           }
+          nextCash = roundToCents(cash - total)
 
-          const currentPosition = await transaction.paperPosition.findUnique({
-            where: { portfolioId_symbol: { portfolioId: portfolio.id, symbol: recommendation.signal.symbol } },
-          })
-          let quantity: number
-          let total: number
-          let nextCash: number
-
-          if (recommendation.action === 'BUY') {
-            const cash = Number(currentPortfolio.cash)
-            const orderPercent = this.config.get<number>('PAPER_ORDER_PERCENT', 5)
-            const maxPositionPercent = this.config.get<number>('PAPER_MAX_POSITION_PERCENT', 20)
-            const maxPositionValue = (Number(currentPortfolio.initialBalance) * maxPositionPercent) / 100
-            const currentPositionValue = Number(currentPosition?.quantity ?? 0) * quote.price
-            const remainingPositionBudget = Math.max(0, maxPositionValue - currentPositionValue)
-            const budget = Math.min((cash * orderPercent) / 100, remainingPositionBudget)
-            quantity = roundQuantity(budget / quote.price)
-            total = roundToCents(quantity * quote.price)
-            if (quantity <= 0 || total <= 0 || total > cash || total > remainingPositionBudget) {
-              return null
-            }
-            nextCash = roundToCents(cash - total)
-
-            if (currentPosition) {
-              const oldQuantity = Number(currentPosition.quantity)
-              const newQuantity = oldQuantity + quantity
-              const averagePrice =
-                (oldQuantity * Number(currentPosition.averagePrice) + quantity * quote.price) / newQuantity
-              await transaction.paperPosition.update({
-                where: { id: currentPosition.id },
-                data: { quantity: newQuantity, averagePrice },
-              })
-            } else {
-              await transaction.paperPosition.create({
-                data: {
-                  portfolioId: portfolio.id,
-                  symbol: recommendation.signal.symbol,
-                  quantity,
-                  averagePrice: quote.price,
-                },
-              })
-            }
+          if (currentPosition) {
+            const oldQuantity = Number(currentPosition.quantity)
+            const newQuantity = oldQuantity + quantity
+            const averagePrice =
+              (oldQuantity * Number(currentPosition.averagePrice) + quantity * quote.price) / newQuantity
+            await transaction.orm.PaperPosition.where({ id: currentPosition.id }).updateFirst({
+              quantity: String(newQuantity),
+              averagePrice: String(averagePrice),
+            })
           } else {
-            if (!currentPosition || Number(currentPosition.quantity) <= 0) {
-              return null
-            }
-            quantity = Number(currentPosition.quantity)
-            total = roundToCents(quantity * quote.price)
-            nextCash = roundToCents(Number(currentPortfolio.cash) + total)
-            await transaction.paperPosition.update({
-              where: { id: currentPosition.id },
-              data: { quantity: 0, averagePrice: 0 },
+            await transaction.orm.PaperPosition.create({
+              portfolioId: portfolio.id,
+              symbol: recommendation.signal.symbol,
+              quantity: String(quantity),
+              averagePrice: String(quote.price),
             })
           }
-
-          await transaction.paperPortfolio.update({ where: { id: portfolio.id }, data: { cash: nextCash } })
-          return transaction.paperTrade.create({
-            data: {
-              portfolioId: portfolio.id,
-              recommendationId: recommendation.id,
-              symbol: recommendation.signal.symbol,
-              side: recommendation.action,
-              quantity,
-              unitPrice: quote.price,
-              total,
-              currency: quote.currency,
-            },
+        } else {
+          if (!currentPosition || Number(currentPosition.quantity) <= 0) {
+            return null
+          }
+          quantity = Number(currentPosition.quantity)
+          total = roundToCents(quantity * quote.price)
+          nextCash = roundToCents(Number(currentPortfolio.cash) + total)
+          await transaction.orm.PaperPosition.where({ id: currentPosition.id }).updateFirst({
+            quantity: '0',
+            averagePrice: '0',
           })
-        },
-        { isolationLevel: 'Serializable' },
-      )
+        }
+
+        await transaction.orm.PaperPortfolio.where({ id: portfolio.id }).updateFirst({ cash: String(nextCash) })
+        return transaction.orm.PaperTrade.create({
+          portfolioId: portfolio.id,
+          recommendationId: recommendation.id,
+          symbol: recommendation.signal.symbol,
+          side: recommendation.action,
+          quantity: String(quantity),
+          unitPrice: String(quote.price),
+          total: String(total),
+          currency: quote.currency,
+        })
+      })
       if (trade) {
         await this.captureSnapshotSafely()
         const message =
@@ -158,8 +147,8 @@ export class PaperTradingService {
       }
       return trade
     } catch (error) {
-      if (errorCode(error) === 'P2002') {
-        return this.prisma.paperTrade.findUnique({ where: { recommendationId: recommendation.id } })
+      if (isUniqueConstraintError(error)) {
+        return this.prisma.orm.PaperTrade.where({ recommendationId: recommendation.id }).first()
       }
       throw error
     }
@@ -168,18 +157,16 @@ export class PaperTradingService {
   async getPortfolio() {
     const portfolio = await this.ensurePortfolio()
     const [positions, trades] = await Promise.all([
-      this.prisma.paperPosition.findMany({
-        where: { portfolioId: portfolio.id },
-        orderBy: { symbol: 'asc' },
-      }),
-      this.prisma.paperTrade.findMany({
-        where: { portfolioId: portfolio.id },
-        orderBy: [{ tradedAt: 'asc' }, { id: 'asc' }],
-      }),
+      this.prisma.orm.PaperPosition.where({ portfolioId: portfolio.id })
+        .orderBy((position) => position.symbol.asc())
+        .all(),
+      this.prisma.orm.PaperTrade.where({ portfolioId: portfolio.id })
+        .orderBy((trade) => trade.tradedAt.asc())
+        .orderBy((trade) => trade.id.asc())
+        .all(),
     ])
-    const quotes = await this.prisma.marketQuote.findMany({
-      where: { symbol: { in: positions.filter(({ quantity }) => Number(quantity) > 0).map(({ symbol }) => symbol) } },
-    })
+    const positionSymbols = positions.filter(({ quantity }) => Number(quantity) > 0).map(({ symbol }) => symbol)
+    const quotes = await this.prisma.orm.MarketQuote.where((quote) => quote.symbol.in(positionSymbols)).all()
     const quoteBySymbol = new Map(quotes.map((quote) => [quote.symbol, quote]))
     const performanceBySymbol = calculateTradePerformance(
       trades.map((trade) => ({
@@ -250,15 +237,14 @@ export class PaperTradingService {
   async getHistory() {
     const portfolio = await this.ensurePortfolio()
     const [snapshots, trades] = await Promise.all([
-      this.prisma.paperPortfolioSnapshot.findMany({
-        where: { portfolioId: portfolio.id },
-        include: { positions: true },
-        orderBy: { capturedAt: 'asc' },
-      }),
-      this.prisma.paperTrade.findMany({
-        where: { portfolioId: portfolio.id },
-        orderBy: [{ tradedAt: 'asc' }, { id: 'asc' }],
-      }),
+      this.prisma.orm.PaperPortfolioSnapshot.where({ portfolioId: portfolio.id })
+        .include('positions')
+        .orderBy((snapshot) => snapshot.capturedAt.asc())
+        .all(),
+      this.prisma.orm.PaperTrade.where({ portfolioId: portfolio.id })
+        .orderBy((trade) => trade.tradedAt.asc())
+        .orderBy((trade) => trade.id.asc())
+        .all(),
     ])
 
     return {
@@ -306,17 +292,16 @@ export class PaperTradingService {
       return { checked: 0, updated: 0 }
     }
 
-    const positions = await this.prisma.paperPosition.findMany({
-      where: { quantity: { gt: 0 } },
-      select: { symbol: true },
-    })
+    const positions = (await this.prisma.orm.PaperPosition.select('symbol', 'quantity').all()).filter(
+      ({ quantity }) => Number(quantity) > 0,
+    )
     let updated = 0
     for (const position of positions) {
       try {
         await this.marketData.getQuote(position.symbol)
         updated++
       } catch (error) {
-        this.logger.warn(`Could not refresh the quote for ${position.symbol}: ${errorCode(error) ?? 'provider error'}`)
+        this.logger.warn(`Could not refresh the quote for ${position.symbol}: ${this.errorMessage(error)}`)
       }
     }
     await this.captureSnapshotSafely()
@@ -334,17 +319,17 @@ export class PaperTradingService {
 
   private async captureSnapshot() {
     const portfolio = await this.ensurePortfolio()
-    const [positions, trades] = await Promise.all([
-      this.prisma.paperPosition.findMany({ where: { portfolioId: portfolio.id, quantity: { gt: 0 } } }),
-      this.prisma.paperTrade.findMany({
-        where: { portfolioId: portfolio.id },
-        orderBy: [{ tradedAt: 'asc' }, { id: 'asc' }],
-      }),
+    const [allPositions, trades] = await Promise.all([
+      this.prisma.orm.PaperPosition.where({ portfolioId: portfolio.id }).all(),
+      this.prisma.orm.PaperTrade.where({ portfolioId: portfolio.id })
+        .orderBy((trade) => trade.tradedAt.asc())
+        .orderBy((trade) => trade.id.asc())
+        .all(),
     ])
+    const positions = allPositions.filter(({ quantity }) => Number(quantity) > 0)
     const symbols = new Set([...positions.map(({ symbol }) => symbol), ...trades.map(({ symbol }) => symbol)])
-    const quotes = await this.prisma.marketQuote.findMany({
-      where: { symbol: { in: positions.map(({ symbol }) => symbol) } },
-    })
+    const positionSymbols = positions.map(({ symbol }) => symbol)
+    const quotes = await this.prisma.orm.MarketQuote.where((quote) => quote.symbol.in(positionSymbols)).all()
     const quoteBySymbol = new Map(quotes.map((quote) => [quote.symbol, quote]))
     const now = Date.now()
     if (
@@ -377,32 +362,37 @@ export class PaperTradingService {
 
       return {
         symbol,
-        quantity,
-        marketValue,
-        profitLoss: roundToCents(realizedGain + marketValue - quantity * averagePrice),
+        quantity: String(quantity),
+        marketValue: String(marketValue),
+        profitLoss: String(roundToCents(realizedGain + marketValue - quantity * averagePrice)),
       }
     })
     const cash = Number(portfolio.cash)
-    const totalValue = roundToCents(cash + snapshotPositions.reduce((sum, position) => sum + position.marketValue, 0))
+    const totalValue = roundToCents(
+      cash + snapshotPositions.reduce((sum, position) => sum + Number(position.marketValue), 0),
+    )
 
-    await this.prisma.paperPortfolioSnapshot.create({
-      data: {
+    await this.prisma.db.transaction(async (tx) => {
+      const snapshot = await tx.orm.PaperPortfolioSnapshot.create({
         portfolioId: portfolio.id,
         capturedAt: new Date(),
-        cash,
-        totalValue,
-        positions: { create: snapshotPositions },
-      },
+        cash: String(cash),
+        totalValue: String(totalValue),
+      })
+      if (snapshotPositions.length > 0) {
+        await tx.orm.PaperPositionSnapshot.createAll(
+          snapshotPositions.map((position) => ({ ...position, snapshotId: snapshot.id })),
+        )
+      }
     })
   }
 
   async getTrades() {
     const portfolio = await this.ensurePortfolio()
-    const trades = await this.prisma.paperTrade.findMany({
-      where: { portfolioId: portfolio.id },
-      orderBy: { tradedAt: 'desc' },
-      take: 200,
-    })
+    const trades = await this.prisma.orm.PaperTrade.where({ portfolioId: portfolio.id })
+      .orderBy((trade) => trade.tradedAt.desc())
+      .limit(200)
+      .all()
     return trades.map((trade) => ({
       ...trade,
       quantity: Number(trade.quantity),
@@ -413,10 +403,19 @@ export class PaperTradingService {
 
   private ensurePortfolio() {
     const startingCash = this.config.get<number>('PAPER_STARTING_CASH', 10_000)
-    return this.prisma.paperPortfolio.upsert({
-      where: { id: 'paper' },
-      create: { id: 'paper', currency: 'USD', initialBalance: startingCash, cash: startingCash },
+    return this.prisma.orm.PaperPortfolio.upsert({
+      create: {
+        id: 'paper',
+        currency: 'USD',
+        initialBalance: String(startingCash),
+        cash: String(startingCash),
+      },
       update: {},
+      conflictOn: ['id'],
     })
+  }
+
+  private errorMessage(error: unknown) {
+    return error instanceof Error ? error.message : String(error)
   }
 }

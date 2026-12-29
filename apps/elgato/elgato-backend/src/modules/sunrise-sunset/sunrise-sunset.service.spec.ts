@@ -14,7 +14,6 @@ import { SunriseSunsetService } from './sunrise-sunset.service'
 describe('SunriseSunsetService', () => {
   let sunriseSunsetService: SunriseSunsetService
   let schedulerRegistry: SchedulerRegistry
-  let prismaService: PrismaService
 
   let setLightStripScene: Mock
   let setDevicePowerState: Mock
@@ -24,6 +23,7 @@ describe('SunriseSunsetService', () => {
     macAddress: 'ma:ca:dd:re:ss',
     displayName: 'Elgato Fake Light',
   }
+  const deviceQuery = { all: vi.fn().mockResolvedValue([device]) }
 
   const sunriseSequenceTotalDuration = getTotalDurationInMs(sunrise)
 
@@ -55,8 +55,9 @@ describe('SunriseSunsetService', () => {
         {
           provide: PrismaService,
           useValue: {
-            device: {
-              findMany: vi.fn().mockResolvedValue([device]),
+            orm: {
+              Location: { first: vi.fn().mockResolvedValue({ id: 1 }) },
+              Device: { where: vi.fn().mockReturnValue(deviceQuery) },
             },
           },
         },
@@ -74,7 +75,6 @@ describe('SunriseSunsetService', () => {
 
     sunriseSunsetService = moduleRef.get<SunriseSunsetService, SunriseSunsetService>(SunriseSunsetService)
     schedulerRegistry = moduleRef.get<SchedulerRegistry, SchedulerRegistry>(SchedulerRegistry)
-    prismaService = moduleRef.get<PrismaService, PrismaService>(PrismaService)
 
     addCronJobSpy = vi.spyOn(schedulerRegistry, 'addCronJob')
   })
@@ -151,7 +151,7 @@ describe('SunriseSunsetService', () => {
     })
 
     it('should not add cronjobs if no devices are configured', async () => {
-      vi.spyOn(prismaService.device, 'findMany').mockResolvedValue([])
+      deviceQuery.all.mockResolvedValue([])
 
       await sunriseSunsetService.setSunriseTimings()
 

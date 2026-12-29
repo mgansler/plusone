@@ -4,7 +4,7 @@ import { HttpStatus, INestApplication, ValidationPipe } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 import request from 'supertest'
 
-import { Prisma, PrismaService } from '@plusone/stgtrails-persistence'
+import { PrismaService } from '@plusone/stgtrails-persistence'
 
 import { AppModule } from './app.module'
 import { AppService } from './app.service'
@@ -28,27 +28,38 @@ describe('TrailAreaController', () => {
       }
     },
   }
-  const prismaServiceMock = {
-    trailArea: {
-      create: (input: Prisma.TrailAreaCreateArgs) =>
-        Promise.resolve({
-          trailAreaId: 1,
-          name: input.data.name,
-          longitude: input.data.longitude,
-          latitude: input.data.latitude,
-          threshold: 0.35,
-        }),
-      update: (input: Prisma.TrailAreaUpdateArgs) =>
-        Promise.resolve({
-          trailAreaId: input.where.id,
-          name: input.data.name,
-          longitude: input.data.longitude,
-          latitude: input.data.latitude,
-          threshold: input.data.threshold,
-        }),
-      findMany: () => Promise.resolve([]),
-    },
+  const trailAreaResult = {
+    id: 1,
+    name: 'TestTrailArea',
+    latitude: 48,
+    longitude: 9,
+    threshold: 0.33,
+    country: 'unknown',
+    state: 'unknown',
   }
+  const trailAreaQuery = {
+    all: vi.fn().mockResolvedValue([]),
+    updateFirst: vi.fn(),
+  }
+  const trailAreaCollection = {
+    where: vi.fn((filter: Record<string, unknown>) => {
+      trailAreaQuery.updateFirst.mockImplementation((input: Record<string, unknown>) =>
+        Promise.resolve({ ...trailAreaResult, ...input, id: filter['id'] ?? trailAreaResult.id }),
+      )
+      return trailAreaQuery
+    }),
+    select: vi.fn().mockReturnValue(trailAreaQuery),
+    create: vi.fn((input: Record<string, unknown>) =>
+      Promise.resolve({
+        id: 1,
+        ...input,
+        country: 'unknown',
+        state: 'unknown',
+        threshold: typeof input['threshold'] === 'number' ? input['threshold'] : 0.33,
+      }),
+    ),
+  }
+  const prismaServiceMock = { orm: { TrailArea: trailAreaCollection } }
 
   // We have a test that checks username and password are really defined
   const username = process.env[ADMIN_USERNAME] as string
@@ -80,7 +91,7 @@ describe('TrailAreaController', () => {
   })
 
   afterEach(() => {
-    vi.resetAllMocks()
+    vi.clearAllMocks()
   })
 
   it('should have set a username and password', () => {
@@ -164,11 +175,13 @@ describe('TrailAreaController', () => {
           })
         expect(res.status).toBe(201)
         expect(res.body).toEqual({
-          trailAreaId: 1,
+          id: 1,
           name: 'TestTrailArea',
           latitude: 48,
           longitude: 9,
-          threshold: 0.35,
+          threshold: 0.33,
+          country: 'unknown',
+          state: 'unknown',
         })
         expect(appServiceMock.fetchDataForNewArea).toHaveBeenCalled()
       })
@@ -199,11 +212,13 @@ describe('TrailAreaController', () => {
         })
         expect(res.status).toBe(201)
         expect(res.body).toEqual({
-          trailAreaId: 1,
+          id: 1,
           name: 'Whistler',
           latitude: 50.113334,
           longitude: -122.954281,
-          threshold: 0.35,
+          threshold: 0.33,
+          country: 'unknown',
+          state: 'unknown',
         })
         expect(appServiceMock.fetchDataForNewArea).toHaveBeenCalled()
       })
@@ -243,11 +258,13 @@ describe('TrailAreaController', () => {
 
       expect(res.status).toBe(200)
       expect(res.body).toEqual({
-        trailAreaId: 2,
+        id: 2,
         name: 'UpdatedTrailArea',
         latitude: 49,
         longitude: 10,
         threshold: 0.5,
+        country: 'unknown',
+        state: 'unknown',
       })
       expect(appServiceMock.fetchDataForNewArea).toHaveBeenCalled()
     })

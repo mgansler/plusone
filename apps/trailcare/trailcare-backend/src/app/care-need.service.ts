@@ -12,52 +12,48 @@ export class CareNeedService {
   constructor(private readonly prisma: PrismaService) {}
 
   async getCareNeeds(trailId: number): Promise<Array<CareNeedDto>> {
-    const trail = await this.prisma.trail.findUnique({ where: { id: trailId } })
+    const trail = await this.prisma.orm.Trail.where({ id: trailId }).first()
     if (!trail) {
       throw new NotFoundException('Trail nicht gefunden')
     }
 
-    const careNeeds = await this.prisma.careNeed.findMany({
-      where: { trailId },
-      include: { category: true },
-      orderBy: { createdAt: 'asc' },
-    })
+    const careNeeds = await this.prisma.orm.CareNeed.where({ trailId })
+      .include('category')
+      .orderBy((careNeed) => careNeed.createdAt.asc())
+      .all()
     return careNeeds.map(toCareNeedDto)
   }
 
   async createCareNeed(trailId: number, input: CreateCareNeedDto): Promise<CareNeedDto> {
-    const trail = await this.prisma.trail.findUnique({ where: { id: trailId } })
+    const trail = await this.prisma.orm.Trail.where({ id: trailId }).first()
     if (!trail) {
       throw new NotFoundException('Trail nicht gefunden')
     }
 
     // Verify category exists and is not soft-deleted
-    const category = await this.prisma.careNeedCategory.findUnique({ where: { id: input.categoryId } })
+    const category = await this.prisma.orm.CareNeedCategory.where({ id: input.categoryId }).first()
     if (!category || category.deletedAt) {
       throw new BadRequestException('Kategorie nicht verfügbar')
     }
 
-    const careNeed = await this.prisma.careNeed.create({
-      data: {
-        trailId,
-        categoryId: input.categoryId,
-        description: input.description || null,
-      },
-      include: { category: true },
+    const careNeed = await this.prisma.orm.CareNeed.include('category').create({
+      trailId,
+      categoryId: input.categoryId,
+      description: input.description || null,
     })
     return toCareNeedDto(careNeed)
   }
 
   async updateCareNeed(id: number, input: UpdateCareNeedDto): Promise<CareNeedDto> {
-    const existing = await this.prisma.careNeed.findUnique({ where: { id } })
+    const existing = await this.prisma.orm.CareNeed.where({ id }).first()
     if (!existing) {
       throw new NotFoundException('Pflegebedarf nicht gefunden')
     }
 
-    const data: any = {}
+    const data: { categoryId?: number; description?: string | null; isDone?: boolean; doneAt?: Date | null } = {}
     if (input.categoryId !== undefined) {
       // Verify category exists and is not soft-deleted
-      const category = await this.prisma.careNeedCategory.findUnique({ where: { id: input.categoryId } })
+      const category = await this.prisma.orm.CareNeedCategory.where({ id: input.categoryId }).first()
       if (!category || category.deletedAt) {
         throw new BadRequestException('Kategorie nicht verfügbar')
       }
@@ -75,37 +71,37 @@ export class CareNeedService {
       }
     }
 
-    const careNeed = await this.prisma.careNeed.update({
-      where: { id },
-      data,
-      include: { category: true },
-    })
+    const careNeed = await this.prisma.orm.CareNeed.where({ id }).include('category').updateFirst(data)
+    if (!careNeed) {
+      throw new NotFoundException('Pflegebedarf nicht gefunden')
+    }
     return toCareNeedDto(careNeed)
   }
 
   async deleteCareNeed(id: number) {
-    const existing = await this.prisma.careNeed.findUnique({ where: { id } })
+    const existing = await this.prisma.orm.CareNeed.where({ id }).first()
     if (!existing) {
       throw new NotFoundException('Pflegebedarf nicht gefunden')
     }
-    await this.prisma.careNeed.delete({ where: { id } })
+    await this.prisma.orm.CareNeed.where({ id }).deleteFirst()
   }
 
   async toggleCareNeedDone(id: number): Promise<CareNeedDto> {
-    const existing = await this.prisma.careNeed.findUnique({ where: { id } })
+    const existing = await this.prisma.orm.CareNeed.where({ id }).first()
     if (!existing) {
       throw new NotFoundException('Pflegebedarf nicht gefunden')
     }
 
     const isDone = !existing.isDone
-    const careNeed = await this.prisma.careNeed.update({
-      where: { id },
-      data: {
+    const careNeed = await this.prisma.orm.CareNeed.where({ id })
+      .include('category')
+      .updateFirst({
         isDone,
         doneAt: isDone ? new Date() : null,
-      },
-      include: { category: true },
-    })
+      })
+    if (!careNeed) {
+      throw new NotFoundException('Pflegebedarf nicht gefunden')
+    }
     return toCareNeedDto(careNeed)
   }
 

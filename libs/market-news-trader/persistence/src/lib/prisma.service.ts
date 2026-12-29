@@ -1,19 +1,19 @@
 import type { OnModuleDestroy } from '@nestjs/common'
 import { Injectable } from '@nestjs/common'
 
-import { PrismaClient } from './client/client'
-import { createAdapter } from './create-adapter'
+import { createDb } from './db'
 
 @Injectable()
-export class PrismaService extends PrismaClient implements OnModuleDestroy {
+export class PrismaService implements OnModuleDestroy {
+  readonly db: ReturnType<typeof createDb>
+  readonly orm: ReturnType<typeof createDb>['orm']
+
   constructor() {
-    super({
-      adapter: createAdapter(),
-      log: process.env.PRINT_PRISMA_QUERIES === 'y' ? ['query'] : [],
-    })
+    this.db = createDb(process.env['MARKET_NEWS_TRADER_DATABASE_URL'] ?? '')
+    this.orm = this.db.orm
   }
 
   async onModuleDestroy() {
-    await this.$disconnect()
+    await this.db.close()
   }
 }

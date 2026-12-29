@@ -8,10 +8,12 @@ services:
       TRAILCARE_ADMIN_PASSWORD: ${TRAILCARE_ADMIN_PASSWORD}
       # Only used on the very first start, change it in the admin area afterwards
       TRAILCARE_INITIAL_ACCESS_PASSWORD: ${TRAILCARE_INITIAL_ACCESS_PASSWORD}
+      PRISMA_UPGRADE_BACKUP_DIR: /usr/trailcare/prisma-upgrade-backups
       TRAILCARE_BACKUP_DIR: '/usr/trailcare/sqlite/backups'
       TRAILCARE_BACKUP_MAX: 7
     volumes:
       - sqlite:/usr/trailcare/sqlite/
+      - prisma-upgrade-backups:/usr/trailcare/prisma-upgrade-backups
     labels:
       - 'traefik.enable=true'
       - 'traefik.http.services.trailcare-app.loadbalancer.server.port=3105'
@@ -27,4 +29,6 @@ services:
 
 volumes:
   sqlite:
+    driver: local
+  prisma-upgrade-backups:
     driver: local

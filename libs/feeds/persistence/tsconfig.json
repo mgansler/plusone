@@ -1,6 +1,10 @@
 {
   "extends": "../../../tsconfig.base.json",
-  "compilerOptions": { "module": "commonjs" },
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "resolveJsonModule": true
+  },
   "files": [],
   "include": [],
   "references": [{ "path": "./tsconfig.lib.json" }]

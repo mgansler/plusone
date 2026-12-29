@@ -1,22 +1,18 @@
-datasource db {
-  provider = "sqlite"
-}
-
-generator client {
-  provider   = "prisma-client"
-  output     = "src/lib/client"
-  engineType = "client"
+// use prisma-8
+capabilities {
+  +sqlite3_38
+  +sqliteDriver
 }
 
 model TrailArea {
-  id        Int    @id @default(autoincrement())
-  name      String @unique
-  latitude  Float
-  longitude Float
-  threshold Float  @default(0.33)
+  id            Int             @id @default(autoincrement())
+  name          String          @unique
+  latitude      Float
+  longitude     Float
+  threshold     Float           @default(0.33)
 
-  country String @default("unknown")
-  state   String @default("unknown")
+  country       String          @default("unknown")
+  state         String          @default("unknown")
 
   trails        Trail[]
   weather       WeatherData[]
@@ -24,10 +20,10 @@ model TrailArea {
 }
 
 model SunriseSunset {
-  id      Int      @id @default(autoincrement())
-  date    String
-  sunrise DateTime
-  sunset  DateTime
+  id          Int       @id @default(autoincrement())
+  date        String
+  sunrise     DateTime
+  sunset      DateTime
 
   trailArea   TrailArea @relation(fields: [trailAreaId], references: [id])
   trailAreaId Int
@@ -40,20 +36,20 @@ model Trail {
   name             String
   alternativeNames TrailName[]
 
-  trailArea   TrailArea @relation(fields: [trailAreaId], references: [id])
-  trailAreaId Int
+  trailArea        TrailArea   @relation(fields: [trailAreaId], references: [id])
+  trailAreaId      Int
 }
 
 model TrailName {
-  id   Int    @id @default(autoincrement())
-  name String
+  id      Int    @id @default(autoincrement())
+  name    String
 
-  trail   Trail @relation(fields: [trailId], references: [id])
+  trail   Trail  @relation(fields: [trailId], references: [id])
   trailId Int
 }
 
 model WeatherData {
-  id                  Int      @id @default(autoincrement())
+  id                  Int       @id @default(autoincrement())
   time                DateTime
   temperature2m       Float
   rain                Float
@@ -64,13 +60,13 @@ model WeatherData {
   soilMoisture3To9cm  Float
   soilMoisture9To27cm Float
 
-  soilTemperature0cm Float
-  soilTemperature6cm Float
+  soilTemperature0cm  Float
+  soilTemperature6cm  Float
 
-  windGusts10m Float
+  windGusts10m        Float
 
-  trailArea   TrailArea @relation(fields: [trailAreaId], references: [id])
-  trailAreaId Int
+  trailArea           TrailArea @relation(fields: [trailAreaId], references: [id])
+  trailAreaId         Int
 
   @@unique([trailAreaId, time])
 }

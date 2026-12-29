@@ -13,28 +13,25 @@ export class ArticlesService {
     }
 
     const [articles, watchlist] = await Promise.all([
-      this.prisma.article.findMany({
-        take: Math.min(limit, 200),
-        orderBy: [{ publishedAt: 'desc' }, { fetchedAt: 'desc' }],
-        include: {
-          feedSource: { select: { name: true } },
-          analysis: {
-            include: {
-              signals: {
-                include: { recommendation: { select: { action: true } } },
-                orderBy: { symbol: 'asc' },
-              },
-            },
-          },
-        },
-      }),
-      this.prisma.watchlistItem.findMany({ select: { symbol: true, companyName: true } }),
+      this.prisma.orm.Article.include('feedSource', (source) => source.select('name'))
+        .include('analysis', (analysis) =>
+          analysis.include('signals', (signals) =>
+            signals
+              .include('recommendation', (recommendation) => recommendation.select('action'))
+              .orderBy((signal) => signal.symbol.asc()),
+          ),
+        )
+        .orderBy((article) => article.publishedAt.desc())
+        .orderBy((article) => article.fetchedAt.desc())
+        .limit(Math.min(limit, 200))
+        .all(),
+      this.prisma.orm.WatchlistItem.select('symbol', 'companyName').all(),
     ])
     const companyNames = new Map(watchlist.map(({ symbol, companyName }) => [symbol, companyName]))
 
     return articles.map(({ feedSource, analysis, ...article }) => ({
       ...article,
-      sourceName: feedSource.name,
+      sourceName: feedSource?.name ?? null,
       analysis: analysis
         ? {
             status: analysis.status,

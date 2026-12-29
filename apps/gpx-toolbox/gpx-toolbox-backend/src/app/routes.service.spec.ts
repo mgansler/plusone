@@ -21,6 +21,55 @@ const userId = 'user-1'
 
 type MockPrisma = {
   route: Record<'create' | 'findUnique' | 'findFirst' | 'findMany' | 'update' | 'delete' | 'deleteMany', Mock>
+  orm: {
+    Route: {
+      where: (filter: Record<string, unknown>) => ReturnType<typeof createRouteQuery>
+      create: (data: unknown) => unknown
+    }
+  }
+}
+
+function createRouteQuery(
+  route: MockPrisma['route'],
+  filter: Record<string, unknown> = {},
+  include: Record<string, unknown> = {},
+  select?: Record<string, boolean>,
+) {
+  const query = {
+    where: (next: Record<string, unknown>) => createRouteQuery(route, { ...filter, ...next }, include, select),
+    include: (relation: string, callback?: (builder: { orderBy: () => unknown }) => unknown) => {
+      callback?.({ orderBy: () => undefined })
+      return createRouteQuery(route, filter, { ...include, [relation]: true }, select)
+    },
+    select: (...fields: Array<string>) =>
+      createRouteQuery(route, filter, include, Object.fromEntries(fields.map((field) => [field, true]))),
+    orderBy: () => createRouteQuery(route, filter, include, select),
+    all: () =>
+      route.findMany({ where: filter, ...(Object.keys(include).length > 0 && { include }), ...(select && { select }) }),
+    first: () =>
+      filter['id'] !== undefined
+        ? route.findUnique({
+            where: filter,
+            ...(Object.keys(include).length > 0 && { include }),
+            ...(select && { select }),
+          })
+        : route.findFirst({ where: filter, ...(select && { select }) }),
+    updateFirst: (data: unknown) =>
+      route.update({ where: filter, data, ...(Object.keys(include).length > 0 && { include }) }),
+    deleteFirst: () => route.delete({ where: filter }),
+    deleteAll: async () => {
+      const { count } = await route.deleteMany({ where: filter })
+      return Array.from({ length: count }, () => ({}))
+    },
+  }
+  return query
+}
+
+function createRouteCollection(route: MockPrisma['route']) {
+  return {
+    where: (filter: Record<string, unknown>) => createRouteQuery(route, filter),
+    create: (data: unknown) => route.create({ data }),
+  }
 }
 
 /**
@@ -52,7 +101,7 @@ describe('RoutesService', () => {
       delete: vi.fn(),
       deleteMany: vi.fn(),
     }
-    mockPrisma = { route: routeMock }
+    mockPrisma = { route: routeMock, orm: { Route: createRouteCollection(routeMock) } }
     const module: TestingModule = await buildModule(mockPrisma)
     service = module.get<RoutesService>(RoutesService)
   })

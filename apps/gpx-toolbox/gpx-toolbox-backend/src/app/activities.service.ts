@@ -3,7 +3,7 @@ import { Injectable, Logger, NotFoundException } from '@nestjs/common'
 import { PrismaService } from '@plusone/gpx-toolbox-persistence'
 
 import { QueryActivityDto, UpdateActivityDto } from './dto/activity.dto'
-import { buildActivityListQuery } from './activity-list-query.util'
+import { filterAndSortActivities } from './activity-list-query.util'
 import { ActivityWithRouteResponse, formatActivityWithRoute, PaginatedResponse } from './activity-response.util'
 
 @Injectable()
@@ -18,13 +18,7 @@ export class ActivitiesService {
   async findAll(query: QueryActivityDto, userId: string): Promise<PaginatedResponse<ActivityWithRouteResponse>> {
     const { page = 1, limit = 50 } = query
 
-    const { where, orderBy } = buildActivityListQuery(query, { userId })
-
-    const all = await this.prisma.activity.findMany({
-      where,
-      include: { route: true },
-      orderBy,
-    })
+    const all = filterAndSortActivities(await this.prisma.orm.Activity.where({ userId }).include('route').all(), query)
 
     const total = all.length
     const paginated = all.slice((page - 1) * limit, page * limit)
@@ -42,10 +36,7 @@ export class ActivitiesService {
    * Get a single activity by ID, including route info.
    */
   async findOne(id: string, userId: string): Promise<ActivityWithRouteResponse> {
-    const activity = await this.prisma.activity.findUnique({
-      where: { id, userId },
-      include: { route: true },
-    })
+    const activity = await this.prisma.orm.Activity.where({ id, userId }).include('route').first()
 
     if (!activity) {
       throw new NotFoundException(`Activity with ID ${id} not found`)
@@ -58,16 +49,17 @@ export class ActivitiesService {
    * Update an activity.
    */
   async update(id: string, dto: UpdateActivityDto, userId: string): Promise<ActivityWithRouteResponse> {
-    const existing = await this.prisma.activity.findUnique({ where: { id, userId }, select: { id: true } })
+    const existing = await this.prisma.orm.Activity.where({ id, userId }).select('id').first()
     if (!existing) {
       throw new NotFoundException(`Activity with ID ${id} not found`)
     }
 
-    const activity = await this.prisma.activity.update({
-      where: { id, userId },
-      data: dto,
-      include: { route: true },
-    })
+    const activity = await this.prisma.orm.Activity.where({ id, userId })
+      .include('route')
+      .updateFirst({ ...dto, riddenAt: dto.riddenAt ? new Date(dto.riddenAt) : undefined })
+    if (!activity) {
+      throw new NotFoundException(`Activity with ID ${id} not found`)
+    }
 
     this.logger.log(`Updated activity #${id}`)
     return formatActivityWithRoute(activity)
@@ -77,19 +69,19 @@ export class ActivitiesService {
    * Delete an activity.
    */
   async remove(id: string, userId: string): Promise<void> {
-    const existing = await this.prisma.activity.findUnique({ where: { id, userId } })
+    const existing = await this.prisma.orm.Activity.where({ id, userId }).first()
     if (!existing) {
       throw new NotFoundException(`Activity with ID ${id} not found`)
     }
 
-    await this.prisma.activity.delete({ where: { id, userId } })
+    await this.prisma.orm.Activity.where({ id, userId }).deleteFirst()
     this.logger.log(`Deleted activity #${id}`)
   }
 
   /** Delete all activities owned by a user, leaving their routes intact. */
   async removeAll(userId: string): Promise<number> {
-    const { count } = await this.prisma.activity.deleteMany({ where: { userId } })
-    this.logger.log(`Deleted ${count} activities for user ${userId}`)
-    return count
+    const deleted = await this.prisma.orm.Activity.where({ userId }).deleteAll()
+    this.logger.log(`Deleted ${deleted.length} activities for user ${userId}`)
+    return deleted.length
   }
 }

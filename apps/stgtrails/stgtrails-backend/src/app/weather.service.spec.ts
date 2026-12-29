@@ -7,24 +7,41 @@ import { WeatherService } from './weather.service'
 
 describe('WeatherService', () => {
   let weatherService: WeatherService
-  let prismaService: PrismaService
   let weatherApiService: WeatherApiService
+  let weatherDataQuery: {
+    select: ReturnType<typeof vi.fn>
+    orderBy: ReturnType<typeof vi.fn>
+    offset: ReturnType<typeof vi.fn>
+    limit: ReturnType<typeof vi.fn>
+    all: ReturnType<typeof vi.fn>
+  }
+  let weatherDataUpsert: ReturnType<typeof vi.fn>
 
   beforeEach(async () => {
+    weatherDataQuery = {
+      select: vi.fn(),
+      orderBy: vi.fn(),
+      offset: vi.fn(),
+      limit: vi.fn(),
+      all: vi.fn(),
+    }
+    weatherDataQuery.select.mockReturnValue(weatherDataQuery)
+    weatherDataQuery.orderBy.mockReturnValue(weatherDataQuery)
+    weatherDataQuery.offset.mockReturnValue(weatherDataQuery)
+    weatherDataQuery.limit.mockReturnValue(weatherDataQuery)
+    weatherDataUpsert = vi.fn()
+    const orm = {
+      TrailArea: { all: vi.fn().mockResolvedValue([{ id: 1, name: 'TrailAreaOne', latitude: 1, longitude: 2 }]) },
+      WeatherData: { where: vi.fn().mockReturnValue(weatherDataQuery), upsert: weatherDataUpsert },
+    }
     const moduleRef = await Test.createTestingModule({
       providers: [
         WeatherService,
         {
           provide: PrismaService,
           useValue: {
-            trailArea: {
-              findMany: vi.fn().mockResolvedValue([{ id: 1, name: 'TrailAreaOne', latitude: 1, longitude: 2 }]),
-            },
-            weatherData: {
-              findMany: vi.fn(),
-              upsert: vi.fn(),
-            },
-            $transaction: vi.fn(),
+            orm,
+            db: { transaction: (callback) => callback({ orm }) },
           },
         },
         {
@@ -50,7 +67,6 @@ describe('WeatherService', () => {
     }).compile()
 
     weatherService = moduleRef.get<WeatherService, WeatherService>(WeatherService)
-    prismaService = moduleRef.get<PrismaService, PrismaService>(PrismaService)
     weatherApiService = moduleRef.get<WeatherApiService, WeatherApiService>(WeatherApiService)
   })
 
@@ -71,11 +87,21 @@ describe('WeatherService', () => {
           windGusts10m: 30,
         },
       ]
-      vi.mocked(prismaService.weatherData.findMany).mockResolvedValue(weatherData as never)
+      weatherDataQuery.all.mockResolvedValue(weatherData)
 
       await expect(weatherService.getWeatherDataForTrailArea(1, 24, 0)).resolves.toEqual(weatherData)
-      expect(prismaService.weatherData.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({ select: expect.objectContaining({ snowfall: true }) }),
+      expect(weatherDataQuery.select).toHaveBeenCalledWith(
+        'time',
+        'rain',
+        'snowfall',
+        'temperature2m',
+        'soilMoisture0To1cm',
+        'soilMoisture1To3cm',
+        'soilMoisture3To9cm',
+        'soilMoisture9To27cm',
+        'soilTemperature0cm',
+        'soilTemperature6cm',
+        'windGusts10m',
       )
     })
   })
@@ -85,14 +111,14 @@ describe('WeatherService', () => {
       await weatherService.updateWeatherForecast()
 
       expect(weatherApiService.fetchWeatherData).toHaveBeenCalledWith({ latitude: 1, longitude: 2 }, 2)
-      expect(prismaService.weatherData.upsert).toHaveBeenCalledTimes(3)
+      expect(weatherDataUpsert).toHaveBeenCalledTimes(3)
     })
 
     it('should update weather data for new trail area', async () => {
       await weatherService.updateWeatherForecast([], true)
 
       expect(weatherApiService.fetchWeatherData).toHaveBeenCalledWith({ latitude: 1, longitude: 2 }, 7)
-      expect(prismaService.weatherData.upsert).toHaveBeenCalledTimes(3)
+      expect(weatherDataUpsert).toHaveBeenCalledTimes(3)
     })
   })
 })
