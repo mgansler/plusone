@@ -3,7 +3,7 @@ import { timingSafeEqual } from 'node:crypto'
 import { Injectable, Logger } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
 
-import { IdentityProvider, PrismaService } from '@plusone/gpx-toolbox-persistence'
+import { IdentityProvider, PrismaService } from '@gpx-toolbox/persistence'
 
 import { googleProvider, OidcAuthorization, OidcClaims, OidcService } from './oidc.service'
 

@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form'
 
-import { useAddManualDevice } from '@plusone/elgato-api-client'
+import { useAddManualDevice } from '@elgato/api-client'
 
 type Fields = {
   address: string

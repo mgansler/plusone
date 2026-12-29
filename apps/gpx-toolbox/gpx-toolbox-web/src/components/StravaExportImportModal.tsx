@@ -4,7 +4,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { type QueryKey, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 
-import { ActivityType, importGpx, importGpxActivity, ImportRouteUploadDtoSource } from '@plusone/gpx-toolbox-api-client'
+import { ActivityType, importGpx, importGpxActivity, ImportRouteUploadDtoSource } from '@gpx-toolbox/api-client'
 
 import {
   filterActivitiesWithTrack,

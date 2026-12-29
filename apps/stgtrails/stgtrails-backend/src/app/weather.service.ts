@@ -1,8 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common'
 import { Cron, CronExpression } from '@nestjs/schedule'
 
-import { FetchWeatherDataParams, WeatherApiService } from '@plusone/nestjs-services'
-import { PrismaService, TrailArea } from '@plusone/stgtrails-persistence'
+import { FetchWeatherDataParams, WeatherApiService } from '@shared/nestjs-services'
+import { PrismaService, TrailArea } from '@stgtrails/persistence'
 
 import { WeatherDataResponseDto } from './dto/weather-data-response.dto'
 

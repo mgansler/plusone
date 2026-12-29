@@ -3,7 +3,7 @@ import type { ConfigService } from '@nestjs/config'
 import { SchedulerRegistry } from '@nestjs/schedule'
 import type { Item } from 'rss-parser'
 
-import type { RssReader } from '@plusone/rss'
+import type { RssReader } from '@shared/rss'
 
 import { createPrismaMock } from '../../test/prisma-mock'
 import type { AnalysisService } from '../analysis/analysis.service'

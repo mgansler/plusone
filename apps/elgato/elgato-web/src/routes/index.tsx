@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet } from '@tanstack/react-router'
 
-import { useValidatedDeviceList } from '@plusone/elgato-api-client'
+import { useValidatedDeviceList } from '@elgato/api-client'
 
 import { DeviceListItem } from '../app/devices/device-list-item'
 

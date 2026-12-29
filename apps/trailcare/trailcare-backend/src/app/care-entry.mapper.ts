@@ -1,4 +1,4 @@
-import { CareEntry } from '@plusone/trailcare-persistence'
+import { CareEntry } from '@trailcare/persistence'
 
 import { ActiveSession } from './auth/session.service'
 import { CareEntryDto } from './dto/care-entry.dto'

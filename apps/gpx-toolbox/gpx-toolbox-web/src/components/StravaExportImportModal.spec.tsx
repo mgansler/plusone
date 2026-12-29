@@ -3,11 +3,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { importGpx, importGpxActivity } from '@plusone/gpx-toolbox-api-client'
+import { importGpx, importGpxActivity } from '@gpx-toolbox/api-client'
 
 import { StravaExportImportModal } from './StravaExportImportModal'
 
-vi.mock('@plusone/gpx-toolbox-api-client', () => ({
+vi.mock('@gpx-toolbox/api-client', () => ({
   ActivityType: { EBikeRide: 'EBikeRide', Run: 'Run', RockClimbing: 'RockClimbing', VirtualRide: 'VirtualRide' },
   importGpx: vi.fn(),
   importGpxActivity: vi.fn(),

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-import type { TrackPoint } from '@plusone/gpx-toolbox-utils'
+import type { TrackPoint } from '@gpx-toolbox/utils'
 
 import { CompareElevationProfile, type ProfileTrack } from './CompareElevationProfile'
 

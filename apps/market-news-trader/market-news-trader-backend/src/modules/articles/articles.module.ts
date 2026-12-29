@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
 
-import { PrismaModule } from '@plusone/market-news-trader-persistence'
+import { PrismaModule } from '@market-news-trader/persistence'
 
 import { ArticlesController } from './articles.controller'
 import { ArticlesService } from './articles.service'

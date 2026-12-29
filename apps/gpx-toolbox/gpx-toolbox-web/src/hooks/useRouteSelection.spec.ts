@@ -13,7 +13,7 @@ const gpx = (withElevation: boolean) => `<?xml version="1.0"?>
 let exported: string | undefined
 const enabledFor: Array<string> = []
 
-vi.mock('@plusone/gpx-toolbox-api-client', () => ({
+vi.mock('@gpx-toolbox/api-client', () => ({
   useGetRoute: () => ({ data: undefined }),
   useExportRoute: (id: string, options: { query: { enabled: boolean } }) => {
     if (options.query.enabled) enabledFor.push(id)

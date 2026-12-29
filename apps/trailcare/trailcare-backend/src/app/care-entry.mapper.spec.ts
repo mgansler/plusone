@@ -1,4 +1,4 @@
-import { CareEntry, CareType, Role } from '@plusone/trailcare-persistence'
+import { CareEntry, CareType, Role } from '@trailcare/persistence'
 
 import { toCareEntryDto, UNDO_WINDOW_MS, undoableUntil } from './care-entry.mapper'
 

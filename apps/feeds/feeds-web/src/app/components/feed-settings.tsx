@@ -3,12 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { useParams } from 'react-router-dom'
 
-import {
-  getGetUserFeedsQueryKey,
-  Sort,
-  useUpdateFeedSettings,
-  useValidatedGetFeedSettings,
-} from '@plusone/feeds/api-client'
+import { getGetUserFeedsQueryKey, Sort, useUpdateFeedSettings, useValidatedGetFeedSettings } from '@feeds/api-client'
 
 type FeedSettingsFormFields = {
   expandContent: boolean

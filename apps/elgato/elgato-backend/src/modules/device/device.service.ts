@@ -1,7 +1,7 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common'
 import { Cron, CronExpression } from '@nestjs/schedule'
 
-import { PrismaService } from '@plusone/elgato-persistence'
+import { PrismaService } from '@elgato/persistence'
 
 import { mapProductNameToDeviceType } from '../../shared/map-product-name-to-device-type'
 import { LightStateWithColor } from '../elgato/dto/elgato-device-state.dto'

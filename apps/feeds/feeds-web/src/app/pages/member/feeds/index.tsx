@@ -16,8 +16,8 @@ import {
 import { useMemo, useState } from 'react'
 import { Link, Outlet, useMatch, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 
-import type { UserFeedResponseDto } from '@plusone/feeds/api-client'
-import { Sort, useValidatedGetUserFeeds } from '@plusone/feeds/api-client'
+import type { UserFeedResponseDto } from '@feeds/api-client'
+import { Sort, useValidatedGetUserFeeds } from '@feeds/api-client'
 
 import { useFeedSettingsContext } from '../../../context/feed-settings'
 

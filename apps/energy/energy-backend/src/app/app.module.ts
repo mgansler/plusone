@@ -5,7 +5,7 @@ import { ConfigModule } from '@nestjs/config'
 import { ServeStaticModule } from '@nestjs/serve-static'
 import { ThrottlerModule } from '@nestjs/throttler'
 
-import { PrismaModule } from '@plusone/energy-persistence'
+import { PrismaModule } from '@energy/persistence'
 
 import { configSchema } from './config'
 import { EnergyAuthController } from './energy-auth.controller'

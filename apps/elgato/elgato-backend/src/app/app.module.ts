@@ -6,7 +6,7 @@ import { ScheduleModule } from '@nestjs/schedule'
 import { ServeStaticModule } from '@nestjs/serve-static'
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler'
 
-import { RequestLoggerMiddleware } from '@plusone/nestjs-services'
+import { RequestLoggerMiddleware } from '@shared/nestjs-services'
 
 import { DeviceDiscoveryModule } from '../modules/device-discovery/device-discovery.module'
 import { DeviceModule } from '../modules/device/device.module'

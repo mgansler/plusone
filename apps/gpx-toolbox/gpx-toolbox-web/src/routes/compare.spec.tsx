@@ -19,7 +19,7 @@ vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: ReactNode }) => <a href="/">{children}</a>,
 }))
 
-vi.mock('@plusone/gpx-toolbox-api-client', () => ({
+vi.mock('@gpx-toolbox/api-client', () => ({
   getGetRouteQueryOptions: (id: string) => ({ kind: 'route', id }),
   getExportRouteQueryOptions: (id: string) => ({ kind: 'gpx', id }),
 }))

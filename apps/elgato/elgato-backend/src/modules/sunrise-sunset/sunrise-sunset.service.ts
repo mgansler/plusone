@@ -2,7 +2,7 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common'
 import { Cron, CronExpression, SchedulerRegistry } from '@nestjs/schedule'
 import { CronJob } from 'cron'
 
-import { PrismaService } from '@plusone/elgato-persistence'
+import { PrismaService } from '@elgato/persistence'
 
 import { DevicePowerState } from '../device/enum/device-power-state'
 import { ElgatoService } from '../elgato/elgato.service'

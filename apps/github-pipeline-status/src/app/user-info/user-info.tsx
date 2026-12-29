@@ -2,8 +2,8 @@ import { Avatar, Button, Typography } from '@mui/material'
 import { useQuery } from '@tanstack/react-query'
 import React from 'react'
 
-import type { UserQuery } from '@plusone/github-schema'
-import { UserDocument } from '@plusone/github-schema'
+import type { UserQuery } from '@github-pipeline-status/schema'
+import { UserDocument } from '@github-pipeline-status/schema'
 
 import { useLogout, useOctokit } from '../octokit-provider/octokit-provider'
 

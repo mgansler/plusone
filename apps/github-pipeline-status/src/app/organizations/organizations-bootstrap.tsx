@@ -3,9 +3,9 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import { useGitHubPagination } from '@plusone/github-hooks'
-import type { OrganizationsQuery } from '@plusone/github-schema'
-import { OrganizationsDocument } from '@plusone/github-schema'
+import { useGitHubPagination } from '@github-pipeline-status/hooks'
+import type { OrganizationsQuery } from '@github-pipeline-status/schema'
+import { OrganizationsDocument } from '@github-pipeline-status/schema'
 
 import { useOctokit } from '../octokit-provider/octokit-provider'
 

@@ -3,7 +3,7 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/elgato/elgato-backend/src",
   "projectType": "application",
-  "tags": [],
+  "tags": ["runtime:node"],
   "implicitDependencies": ["elgato-web", "prisma-tools"],
   "targets": {
     "build": {

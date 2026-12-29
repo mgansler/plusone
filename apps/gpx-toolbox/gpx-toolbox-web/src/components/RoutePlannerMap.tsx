@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 
-import { getRoutes } from '@plusone/gpx-toolbox-api-client'
-import { parseGpx } from '@plusone/gpx-toolbox-utils'
+import { getRoutes } from '@gpx-toolbox/api-client'
+import { parseGpx } from '@gpx-toolbox/utils'
 
 import { mapEndMarker, mapStartMarker, routeStyle } from '../utils/routeColors'
 

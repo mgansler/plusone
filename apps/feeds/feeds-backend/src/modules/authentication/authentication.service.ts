@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config'
 import { JwtService } from '@nestjs/jwt'
 import { compare, hash } from 'bcrypt'
 
-import { isUniqueConstraintError, PrismaService, User } from '@plusone/feeds-persistence'
+import { isUniqueConstraintError, PrismaService, User } from '@feeds/persistence'
 
 import { Config } from '../../app/config'
 

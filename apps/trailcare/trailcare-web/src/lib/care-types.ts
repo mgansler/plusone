@@ -1,4 +1,4 @@
-import { CareType, CreateTrailReportDtoWorkTypesItem, TrailCondition } from '@plusone/trailcare-api-client'
+import { CareType, CreateTrailReportDtoWorkTypesItem, TrailCondition } from '@trailcare/api-client'
 
 export const TRAIL_CONDITION_LABEL: Record<TrailCondition, string> = {
   [TrailCondition.CLEAR]: 'Frei',

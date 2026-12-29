@@ -1,4 +1,4 @@
-import { SweepStatus } from '@plusone/trailcare-api-client'
+import { SweepStatus } from '@trailcare/api-client'
 
 const STATUS_LABEL: Record<SweepStatus, string> = {
   [SweepStatus.GREEN]: 'frisch gefegt',

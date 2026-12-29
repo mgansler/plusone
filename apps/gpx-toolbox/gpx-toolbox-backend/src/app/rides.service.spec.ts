@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing'
 import { HttpService } from '@nestjs/axios'
 import { of } from 'rxjs'
 
-import { PrismaService } from '@plusone/gpx-toolbox-persistence'
+import { PrismaService } from '@gpx-toolbox/persistence'
 
 import { RidesService } from './rides.service'
 

@@ -1,6 +1,6 @@
 import { Link, Outlet } from 'react-router-dom'
 
-import { useValidatedGetAdminStats } from '@plusone/feeds/api-client'
+import { useValidatedGetAdminStats } from '@feeds/api-client'
 
 import { Health } from '../../components/health'
 

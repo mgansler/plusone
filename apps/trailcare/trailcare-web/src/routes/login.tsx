@@ -4,7 +4,7 @@ import { isAxiosError } from 'axios'
 import type { FormEvent } from 'react'
 import { useState } from 'react'
 
-import { getGetSessionQueryKey, useLogin } from '@plusone/trailcare-api-client'
+import { getGetSessionQueryKey, useLogin } from '@trailcare/api-client'
 
 import { Blaze } from '../components/blaze'
 import { errorMessage } from '../lib/api-error'

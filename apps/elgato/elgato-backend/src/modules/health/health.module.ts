@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common'
 import { TerminusModule } from '@nestjs/terminus'
 
-import { PrismaService } from '@plusone/elgato-persistence'
+import { PrismaService } from '@elgato/persistence'
 
 import { HealthController } from './health.controller'
 

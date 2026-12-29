@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { WeatherDataResponseDto } from '@plusone/stgtrails-api-client'
+import type { WeatherDataResponseDto } from '@stgtrails/api-client'
 
 import { useIsDesktop } from '../use-is-desktop'
 

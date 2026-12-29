@@ -3,7 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/github-pipeline-status-e2e/src",
   "projectType": "application",
-  "tags": [],
+  "tags": ["runtime:browser"],
   "implicitDependencies": ["github-pipeline-status"],
   "targets": {
     "e2e": {

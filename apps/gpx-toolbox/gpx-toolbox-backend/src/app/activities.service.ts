@@ -1,6 +1,6 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common'
 
-import { PrismaService } from '@plusone/gpx-toolbox-persistence'
+import { PrismaService } from '@gpx-toolbox/persistence'
 
 import { QueryActivityDto, UpdateActivityDto } from './dto/activity.dto'
 import { filterAndSortActivities } from './activity-list-query.util'

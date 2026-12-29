@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router'
 
-import { useGetCareEntries, useGetTrail, useGetTrailReports } from '@plusone/trailcare-api-client'
+import { useGetCareEntries, useGetTrail, useGetTrailReports } from '@trailcare/api-client'
 
 import { AppHeader } from '../../components/app-header'
 import { Blaze } from '../../components/blaze'

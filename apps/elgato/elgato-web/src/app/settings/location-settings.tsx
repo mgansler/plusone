@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
-import { useUpdateLocation, useValidatedCurrentLocation } from '@plusone/elgato-api-client'
+import { useUpdateLocation, useValidatedCurrentLocation } from '@elgato/api-client'
 
 type LocationFormFields = {
   name: string

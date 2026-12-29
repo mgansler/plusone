@@ -2,13 +2,8 @@ import { Link } from '@tanstack/react-router'
 import type { FormEvent } from 'react'
 import { useState } from 'react'
 
-import type { TrailAreaDto, TrailDto } from '@plusone/trailcare-api-client'
-import {
-  useCreateTrail,
-  useCreateTrailArea,
-  useDeleteTrailArea,
-  useUpdateTrailArea,
-} from '@plusone/trailcare-api-client'
+import type { TrailAreaDto, TrailDto } from '@trailcare/api-client'
+import { useCreateTrail, useCreateTrailArea, useDeleteTrailArea, useUpdateTrailArea } from '@trailcare/api-client'
 
 import { AreaToggle } from '../components/area-toggle'
 import { Blaze } from '../components/blaze'

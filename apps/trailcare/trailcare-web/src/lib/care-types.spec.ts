@@ -1,4 +1,4 @@
-import { CareType } from '@plusone/trailcare-api-client'
+import { CareType } from '@trailcare/api-client'
 
 import { CARE_TYPE_DESCRIPTION, CARE_TYPE_DONE, CARE_TYPE_LABEL, CARE_TYPES } from './care-types'
 

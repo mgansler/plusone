@@ -2,7 +2,7 @@ import { UnauthorizedException } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
 import { Test, TestingModule } from '@nestjs/testing'
 
-import { PrismaService } from '@plusone/gpx-toolbox-persistence'
+import { PrismaService } from '@gpx-toolbox/persistence'
 
 import { AuthService } from './auth.service'
 import { OidcService } from './oidc.service'

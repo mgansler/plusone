@@ -3,7 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/fritzbox-client/src",
   "projectType": "library",
-  "tags": [],
+  "tags": ["runtime:node"],
   "targets": {
     "test": {
       "outputs": ["{workspaceRoot}/coverage/libs/fritzbox-client"],

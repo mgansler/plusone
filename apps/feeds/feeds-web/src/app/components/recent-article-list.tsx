@@ -1,7 +1,7 @@
 import { Stack } from '@mui/material'
 import { useEffect, useRef, useState } from 'react'
 
-import type { ArticleResponseDto } from '@plusone/feeds/api-client'
+import type { ArticleResponseDto } from '@feeds/api-client'
 
 import { isKeyCombo } from '../utils/keyboard'
 

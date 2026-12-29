@@ -10,7 +10,7 @@ import {
   renderSvg,
   serializeGpx,
   type TrackPoint,
-} from '@plusone/gpx-toolbox-utils'
+} from '@gpx-toolbox/utils'
 
 import { formatDistance, formatDuration } from '../utils/format'
 import { downloadFile, slicePointsByDistance } from '../utils/track'

@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { createMeter, createMeterReading, EnergyDatabase } from '@plusone/energy-local-store'
+import { createMeter, createMeterReading, EnergyDatabase } from '@energy/local-store'
 
 import { getSyncErrorMessage, resolveEnergySyncConflict, synchronizeEnergyData } from './energy-sync'
 

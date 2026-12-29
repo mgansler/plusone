@@ -1,7 +1,7 @@
 import { Controller, Delete, Get, Param, UseGuards } from '@nestjs/common'
 import { ApiBearerAuth, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger'
 
-import { User } from '@plusone/feeds-persistence'
+import { User } from '@feeds/persistence'
 
 import { UserResponseDto } from '../authentication/authentication.dto'
 import { JwtAccessTokenGuard } from '../authentication/jwt.strategy'

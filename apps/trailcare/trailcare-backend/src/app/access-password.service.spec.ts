@@ -1,8 +1,8 @@
 import { NotFoundException } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 
-import { PrismaService } from '@plusone/trailcare-persistence'
-import { createPrismaOrmMock } from '@plusone/prisma-orm-testing'
+import { PrismaService } from '@trailcare/persistence'
+import { createPrismaOrmMock } from '@shared/prisma-orm-testing'
 
 import { AccessPasswordService } from './access-password.service'
 import { verifyPassword } from './auth/password-hash'

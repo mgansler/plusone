@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 
-import type { SunriseSunsetResponseDto, WeatherDataResponseDto } from '@plusone/stgtrails-api-client'
+import type { SunriseSunsetResponseDto, WeatherDataResponseDto } from '@stgtrails/api-client'
 
 // @ts-expect-error global var
 export const getChartWidth = (isDesktop: boolean) => (isDesktop ? 980 : window.__stgtrails.svgWidth)

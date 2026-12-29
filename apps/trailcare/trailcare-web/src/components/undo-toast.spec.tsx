@@ -1,8 +1,8 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 
-import { TrailCondition } from '@plusone/trailcare-api-client'
-import type { TrailReportDto } from '@plusone/trailcare-api-client'
+import { TrailCondition } from '@trailcare/api-client'
+import type { TrailReportDto } from '@trailcare/api-client'
 
 import { createQueryClient } from '../lib/query-client'
 import { fakeApi, httpError } from '../test/fake-api'

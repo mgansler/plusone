@@ -2,6 +2,7 @@
   "name": "eslint-rules",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "tools/eslint-rules",
+  "tags": ["runtime:node"],
   "targets": {
     "test": {
       "outputs": ["{workspaceRoot}/coverage/tools/eslint-rules"],

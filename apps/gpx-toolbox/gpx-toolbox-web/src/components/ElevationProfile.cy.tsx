@@ -1,6 +1,6 @@
 import { mount } from 'cypress/react'
 
-import type { TrackPoint } from '@plusone/gpx-toolbox-utils'
+import type { TrackPoint } from '@gpx-toolbox/utils'
 
 import { ElevationProfile } from './ElevationProfile'
 

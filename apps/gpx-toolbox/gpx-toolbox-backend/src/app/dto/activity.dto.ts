@@ -2,7 +2,7 @@ import { IsDateString, IsEnum, IsIn, IsInt, IsNumber, IsOptional, IsString, Max,
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
 import { Transform } from 'class-transformer'
 
-import { ActivityType } from '@plusone/gpx-toolbox-persistence'
+import { ActivityType } from '@gpx-toolbox/persistence'
 
 export class CreateActivityDto {
   @ApiProperty({ description: 'Date and time of the ride (ISO 8601)' })

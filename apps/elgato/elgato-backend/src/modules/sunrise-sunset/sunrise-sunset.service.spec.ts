@@ -2,7 +2,7 @@ import { SchedulerRegistry } from '@nestjs/schedule'
 import { Test } from '@nestjs/testing'
 import { Mock } from 'vitest'
 
-import { PrismaService } from '@plusone/elgato-persistence'
+import { PrismaService } from '@elgato/persistence'
 
 import { ElgatoService } from '../elgato/elgato.service'
 import { sunrise } from '../elgato/scenes/sunrise'

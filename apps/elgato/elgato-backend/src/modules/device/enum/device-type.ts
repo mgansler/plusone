@@ -1,3 +1,3 @@
-import { DeviceType } from '@plusone/elgato-persistence'
+import { DeviceType } from '@elgato/persistence'
 
 export { DeviceType }

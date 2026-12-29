@@ -8,13 +8,8 @@ import type {
   TrailCondition,
   TrailReportDto,
   UpdateTrailReportDtoWorkTypesItem,
-} from '@plusone/trailcare-api-client'
-import {
-  deleteCareEntry,
-  deleteTrailReport,
-  useUpdateCareEntry,
-  useUpdateTrailReport,
-} from '@plusone/trailcare-api-client'
+} from '@trailcare/api-client'
+import { deleteCareEntry, deleteTrailReport, useUpdateCareEntry, useUpdateTrailReport } from '@trailcare/api-client'
 
 import { errorMessage } from '../lib/api-error'
 import {

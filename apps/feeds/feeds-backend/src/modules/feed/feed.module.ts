@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
 
-import { PrismaModule } from '@plusone/feeds-persistence'
+import { PrismaModule } from '@feeds/persistence'
 
 import { ArticleModule } from '../article/article.module'
 import { AuthenticationModule } from '../authentication/authentication.module'

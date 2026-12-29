@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 
-import type { TrailAreaDto } from '@plusone/trailcare-api-client'
+import type { TrailAreaDto } from '@trailcare/api-client'
 
 function readIds(key: string): Array<number> {
   try {

@@ -1,7 +1,7 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpStatus } from '@nestjs/common'
 import { Response } from 'express'
 
-import { isStructuredError } from '@plusone/elgato-persistence'
+import { isStructuredError } from '@elgato/persistence'
 
 @Catch()
 export class PrismaExceptionFilter implements ExceptionFilter {

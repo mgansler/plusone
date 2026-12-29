@@ -4,8 +4,8 @@ import { useQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import L from 'leaflet'
 
-import { parseGpx } from '@plusone/gpx-toolbox-utils'
-import { getExportRouteQueryOptions, getGetRouteQueryOptions } from '@plusone/gpx-toolbox-api-client'
+import { parseGpx } from '@gpx-toolbox/utils'
+import { getExportRouteQueryOptions, getGetRouteQueryOptions } from '@gpx-toolbox/api-client'
 
 import { CompareElevationProfile, type ProfileHover, type ProfileTrack } from '../components/CompareElevationProfile'
 import { Map as MapView } from '../components/Map'

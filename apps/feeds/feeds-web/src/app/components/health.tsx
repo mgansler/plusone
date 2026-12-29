@@ -1,4 +1,4 @@
-import { useValidatedGetHealthStatus } from '@plusone/feeds/api-client'
+import { useValidatedGetHealthStatus } from '@feeds/api-client'
 
 export function Health() {
   const { data, isLoading } = useValidatedGetHealthStatus({ query: { refetchInterval: 30_000 } })

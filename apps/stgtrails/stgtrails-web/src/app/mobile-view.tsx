@@ -3,7 +3,7 @@ import './mobile.css'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { SunriseSunsetResponseDto, WeatherDataResponseDto } from '@plusone/stgtrails-api-client'
+import type { SunriseSunsetResponseDto, WeatherDataResponseDto } from '@stgtrails/api-client'
 
 import { DaySvg } from './day-svg'
 import { WEEKDAYS } from './svg/shared'

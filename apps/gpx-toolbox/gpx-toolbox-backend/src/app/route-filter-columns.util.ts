@@ -1,4 +1,4 @@
-import { computeBoundingBox } from '@plusone/gpx-toolbox-utils'
+import { computeBoundingBox } from '@gpx-toolbox/utils'
 
 import { PolylinePoint } from './polyline.util'
 

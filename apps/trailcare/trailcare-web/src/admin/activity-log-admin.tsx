@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 
-import { useGetAdminCareEntriesInfinite } from '@plusone/trailcare-api-client'
+import { useGetAdminCareEntriesInfinite } from '@trailcare/api-client'
 
 import { CARE_TYPE_LABEL, TRAIL_CONDITION_LABEL } from '../lib/care-types'
 import { formatDateTime, formatTime, formatWeekday } from '../lib/format'

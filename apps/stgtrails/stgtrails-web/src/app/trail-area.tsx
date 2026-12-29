@@ -5,7 +5,7 @@ import {
   useValidatedSunriseSunsetDataForTrailArea,
   useValidatedTrailsForTrailArea,
   useValidatedWeatherDataForTrailArea,
-} from '@plusone/stgtrails-api-client'
+} from '@stgtrails/api-client'
 
 import { DesktopView } from './desktop-view'
 import { getUtcOffsetHours } from './get-utc-offset-hours'

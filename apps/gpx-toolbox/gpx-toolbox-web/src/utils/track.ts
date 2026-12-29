@@ -1,4 +1,4 @@
-import { calculateHaversineDistance, type TrackPoint } from '@plusone/gpx-toolbox-utils'
+import { calculateHaversineDistance, type TrackPoint } from '@gpx-toolbox/utils'
 
 /**
  * Index of the first point whose cumulative distance from the start reaches `targetDistKm`.

@@ -1,8 +1,8 @@
 import { NotFoundException } from '@nestjs/common'
 import { HttpService } from '@nestjs/axios'
 
-import { PrismaService } from '@plusone/gpx-toolbox-persistence'
-import { parseGpx } from '@plusone/gpx-toolbox-utils'
+import { PrismaService } from '@gpx-toolbox/persistence'
+import { parseGpx } from '@gpx-toolbox/utils'
 
 import { createTestDatabase, TestDatabase } from '../test/test-database'
 

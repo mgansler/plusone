@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger'
 
-import { ActivityType } from '@plusone/gpx-toolbox-persistence'
+import { ActivityType } from '@gpx-toolbox/persistence'
 
 export class PolylinePointDto {
   @ApiProperty({ example: 48.77 })

@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common'
 import { PassportModule } from '@nestjs/passport'
 import { JwtModule, JwtSignOptions } from '@nestjs/jwt'
 
-import { PrismaModule } from '@plusone/gpx-toolbox-persistence'
+import { PrismaModule } from '@gpx-toolbox/persistence'
 
 import { AuthController } from './auth.controller'
 import { AuthService } from './auth.service'

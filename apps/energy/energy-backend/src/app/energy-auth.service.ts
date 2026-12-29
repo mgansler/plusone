@@ -24,7 +24,7 @@ import type {
 } from '@simplewebauthn/server'
 import type { Request, Response } from 'express'
 
-import { PrismaService } from '@plusone/energy-persistence'
+import { PrismaService } from '@energy/persistence'
 
 import {
   ENERGY_BOOTSTRAP_CODE,

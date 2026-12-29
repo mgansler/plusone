@@ -2,7 +2,7 @@ import { gzipSync } from 'node:zlib'
 
 import { BadRequestException } from '@nestjs/common'
 
-import { parseGpx } from '@plusone/gpx-toolbox-utils'
+import { parseGpx } from '@gpx-toolbox/utils'
 
 import { fitRecordsToGpx, readUploadedActivity } from './activity-upload.util'
 

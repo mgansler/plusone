@@ -1,4 +1,4 @@
-import { calculateHaversineDistance, type TrackPoint } from '@plusone/gpx-toolbox-utils'
+import { calculateHaversineDistance, type TrackPoint } from '@gpx-toolbox/utils'
 
 /** Distance in meters from the start to every point of the track */
 export function cumulativeDistances(points: Array<TrackPoint>): Array<number> {

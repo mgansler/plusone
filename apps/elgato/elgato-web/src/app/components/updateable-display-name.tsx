@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
-import { useSetDisplayName, useValidatedDeviceDetails } from '@plusone/elgato-api-client'
+import { useSetDisplayName, useValidatedDeviceDetails } from '@elgato/api-client'
 
 type DisplayNameFormFields = {
   displayName: string

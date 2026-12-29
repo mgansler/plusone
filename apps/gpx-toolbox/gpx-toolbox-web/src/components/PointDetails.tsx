@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import type { TrackPoint } from '@plusone/gpx-toolbox-utils'
+import type { TrackPoint } from '@gpx-toolbox/utils'
 
 import { mapPanelBackground, mapPanelClose, mapPanelLabel, mapPanelText } from '../utils/routeColors'
 

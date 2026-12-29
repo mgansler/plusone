@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { TrackPoint } from '@plusone/gpx-toolbox-utils'
+import type { TrackPoint } from '@gpx-toolbox/utils'
 
 import { downloadFile, findClosestIndex, slicePointsByDistance } from './track'
 

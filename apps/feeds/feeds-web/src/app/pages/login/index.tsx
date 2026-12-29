@@ -2,8 +2,8 @@ import { Button, Link as MuiLink, TextField, Typography } from '@mui/material'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
 
-import { LoginCard } from '@plusone/components'
-import { useLogin } from '@plusone/feeds/api-client'
+import { LoginCard } from '@shared/components'
+import { useLogin } from '@feeds/api-client'
 
 import { useUserContext } from '../../context/user'
 

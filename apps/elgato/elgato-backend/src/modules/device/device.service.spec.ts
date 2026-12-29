@@ -1,6 +1,6 @@
 import { Test } from '@nestjs/testing'
 
-import { PrismaService } from '@plusone/elgato-persistence'
+import { PrismaService } from '@elgato/persistence'
 
 import { getAccessoryInfoResponseStub } from '../../stubs/accessory-info-response.stub'
 import { getDevice } from '../../stubs/device.stub'

@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useEffect } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { TrackPoint } from '@plusone/gpx-toolbox-utils'
+import type { TrackPoint } from '@gpx-toolbox/utils'
 
 import { SegmentMap } from './SegmentMap'
 

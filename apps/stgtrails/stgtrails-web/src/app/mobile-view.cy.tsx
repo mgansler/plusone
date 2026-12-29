@@ -1,4 +1,4 @@
-import type { WeatherDataResponseDto } from '@plusone/stgtrails-api-client'
+import type { WeatherDataResponseDto } from '@stgtrails/api-client'
 
 import '../styles.css'
 

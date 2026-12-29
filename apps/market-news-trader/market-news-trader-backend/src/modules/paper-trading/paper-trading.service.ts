@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 
-import { isUniqueConstraintError, PrismaService } from '@plusone/market-news-trader-persistence'
+import { isUniqueConstraintError, PrismaService } from '@market-news-trader/persistence'
 
 import { MAX_QUOTE_AGE_MS, MarketDataService } from '../market-data/market-data.service'
 

@@ -1,6 +1,6 @@
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common'
 
-import { isUniqueConstraintError, PrismaService } from '@plusone/market-news-trader-persistence'
+import { isUniqueConstraintError, PrismaService } from '@market-news-trader/persistence'
 
 import type { CreateWatchlistItemDto, UpdateWatchlistItemDto } from './watchlist.dto'
 

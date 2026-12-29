@@ -1,4 +1,4 @@
-import { Activity, ActivityType } from '@plusone/gpx-toolbox-persistence'
+import { Activity, ActivityType } from '@gpx-toolbox/persistence'
 
 type RouteSummary = {
   id: string

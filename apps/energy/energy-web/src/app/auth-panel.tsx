@@ -11,7 +11,7 @@ import {
   logoutEnergySessionFromOpenApi,
   type EnergyPasskeyCredentialDto,
   type EnergyAuthStatusDto,
-} from '@plusone/energy-api-client'
+} from '@energy/api-client'
 
 type Props = {
   status: EnergyAuthStatusDto

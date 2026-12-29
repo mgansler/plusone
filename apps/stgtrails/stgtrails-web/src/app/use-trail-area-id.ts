@@ -1,4 +1,4 @@
-import type { TrailAreaResponseDto } from '@plusone/stgtrails-api-client'
+import type { TrailAreaResponseDto } from '@stgtrails/api-client'
 
 export function useTrailAreaId(trailAreas?: Array<TrailAreaResponseDto>, areaId?: string): number | undefined {
   const normalizedAreaId = Number(areaId)

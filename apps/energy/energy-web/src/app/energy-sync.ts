@@ -8,7 +8,7 @@ import {
   type GasBillingPeriodDto,
   type EnergyMeterDto,
   type EnergyReadingDto,
-} from '@plusone/energy-api-client'
+} from '@energy/api-client'
 import {
   energyDb,
   type EnergyDatabase,
@@ -16,7 +16,7 @@ import {
   type GasBillingPeriod,
   type Meter,
   type MeterReading,
-} from '@plusone/energy-local-store'
+} from '@energy/local-store'
 
 type EnergySyncRecord = EnergyMeterDto | EnergyReadingDto | GasBillingPeriodDto
 type EnergyReadingOrderConflict = Pick<

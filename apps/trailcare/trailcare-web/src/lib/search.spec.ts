@@ -1,5 +1,5 @@
-import type { TrailAreaDto, TrailDto } from '@plusone/trailcare-api-client'
-import { SweepStatus } from '@plusone/trailcare-api-client'
+import type { TrailAreaDto, TrailDto } from '@trailcare/api-client'
+import { SweepStatus } from '@trailcare/api-client'
 
 import { filterTrailAreas, normalize } from './search'
 

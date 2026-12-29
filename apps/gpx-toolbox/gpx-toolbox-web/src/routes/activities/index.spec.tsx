@@ -66,7 +66,7 @@ vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: ReactNode }) => <a href="/">{children}</a>,
 }))
 
-vi.mock('@plusone/gpx-toolbox-api-client', () => ({
+vi.mock('@gpx-toolbox/api-client', () => ({
   ListAllActivitiesSortBy: { riddenAt: 'riddenAt' },
   useListAllActivities: () => ({
     data: { items: activities, total: 1, page: 1, limit: 50, totalPages: 1 },

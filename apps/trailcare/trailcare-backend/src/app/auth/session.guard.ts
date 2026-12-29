@@ -2,7 +2,7 @@ import { CanActivate, ExecutionContext, ForbiddenException, Injectable, Unauthor
 import { Reflector } from '@nestjs/core'
 import { Request } from 'express'
 
-import { Role } from '@plusone/trailcare-persistence'
+import { Role } from '@trailcare/persistence'
 
 import {
   IS_ADMIN_ONLY,

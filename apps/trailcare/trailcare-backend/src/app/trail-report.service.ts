@@ -1,6 +1,6 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common'
 
-import { PrismaService, Role } from '@plusone/trailcare-persistence'
+import { PrismaService, Role } from '@trailcare/persistence'
 
 import { ActiveSession } from './auth/session.service'
 import { UNDO_WINDOW_MS } from './care-entry.mapper'

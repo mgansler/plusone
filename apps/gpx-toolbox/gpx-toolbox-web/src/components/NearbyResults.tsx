@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import type { NearbyRouteResponseDto } from '@plusone/gpx-toolbox-api-client'
+import type { NearbyRouteResponseDto } from '@gpx-toolbox/api-client'
 
 import type { RouteSelection } from '../hooks/useRouteSelection'
 import { routeColor } from '../utils/routeColors'

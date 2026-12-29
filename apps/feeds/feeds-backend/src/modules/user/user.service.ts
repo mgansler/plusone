@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 
-import { PrismaService, User } from '@plusone/feeds-persistence'
+import { PrismaService, User } from '@feeds/persistence'
 
 import { UserResponseDto } from '../authentication/authentication.dto'
 

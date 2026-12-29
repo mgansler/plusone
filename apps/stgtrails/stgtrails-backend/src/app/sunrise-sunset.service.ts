@@ -1,8 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common'
 import { Cron, CronExpression } from '@nestjs/schedule'
 
-import { SunriseSunsetApiService } from '@plusone/nestjs-services'
-import { PrismaService, TrailArea } from '@plusone/stgtrails-persistence'
+import { SunriseSunsetApiService } from '@shared/nestjs-services'
+import { PrismaService, TrailArea } from '@stgtrails/persistence'
 
 @Injectable()
 export class SunriseSunsetService {

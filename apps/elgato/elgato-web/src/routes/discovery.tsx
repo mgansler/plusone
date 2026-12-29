@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 
-import { useValidatedDiscoveredDevicesList } from '@plusone/elgato-api-client'
+import { useValidatedDiscoveredDevicesList } from '@elgato/api-client'
 
 import { DiscoveredDevice } from '../app/discovery/discovered-device'
 import { ManualDevice } from '../app/discovery/manual-device'

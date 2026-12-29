@@ -1,13 +1,13 @@
 import type { FormEvent } from 'react'
 import { useState } from 'react'
 
-import type { CareNeedCategoryDto } from '@plusone/trailcare-api-client'
+import type { CareNeedCategoryDto } from '@trailcare/api-client'
 import {
   useCreateCareNeedCategory,
   useDeleteCareNeedCategory,
   useGetAdminCareNeedCategories,
   useUpdateCareNeedCategory,
-} from '@plusone/trailcare-api-client'
+} from '@trailcare/api-client'
 
 import { useAdminMutationOptions } from './use-admin-mutation'
 

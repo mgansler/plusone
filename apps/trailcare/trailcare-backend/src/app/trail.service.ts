@@ -10,7 +10,7 @@ import {
   Trail,
   TrailArea,
   TrailCondition,
-} from '@plusone/trailcare-persistence'
+} from '@trailcare/persistence'
 
 import { isCareTeamOrAdmin } from './auth/auth.decorators'
 import { ActiveSession } from './auth/session.service'

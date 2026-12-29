@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-import { useValidatedBootInfo } from '@plusone/feeds/api-client'
+import { useValidatedBootInfo } from '@feeds/api-client'
 
 const APP_VERSION_KEY = 'feeds_app_version'
 

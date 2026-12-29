@@ -1,7 +1,7 @@
 import i18n from 'i18next'
 import type { ReactNode } from 'react'
 
-import type { SunriseSunsetResponseDto, WeatherDataResponseDto } from '@plusone/stgtrails-api-client'
+import type { SunriseSunsetResponseDto, WeatherDataResponseDto } from '@stgtrails/api-client'
 
 import '../styles.css'
 

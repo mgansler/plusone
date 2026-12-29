@@ -1,7 +1,7 @@
 import { Test } from '@nestjs/testing'
 
-import { WeatherApiService } from '@plusone/nestjs-services'
-import { PrismaService } from '@plusone/stgtrails-persistence'
+import { WeatherApiService } from '@shared/nestjs-services'
+import { PrismaService } from '@stgtrails/persistence'
 
 import { WeatherService } from './weather.service'
 

@@ -1,8 +1,8 @@
 import type { FormEvent } from 'react'
 import { useEffect, useState } from 'react'
 
-import type { SweepSettingsDto } from '@plusone/trailcare-api-client'
-import { useGetSweepSettings, useGetTrailAreas, useUpdateSweepSettings } from '@plusone/trailcare-api-client'
+import type { SweepSettingsDto } from '@trailcare/api-client'
+import { useGetSweepSettings, useGetTrailAreas, useUpdateSweepSettings } from '@trailcare/api-client'
 
 import { SweepThresholdFields } from './sweep-threshold-fields'
 import { useAdminMutationOptions } from './use-admin-mutation'

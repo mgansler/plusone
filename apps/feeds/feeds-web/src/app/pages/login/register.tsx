@@ -2,8 +2,8 @@ import { Button, TextField, Typography } from '@mui/material'
 import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 
-import { LoginCard } from '@plusone/components'
-import { useRegister } from '@plusone/feeds/api-client'
+import { LoginCard } from '@shared/components'
+import { useRegister } from '@feeds/api-client'
 
 type RegisterForm = {
   username: string

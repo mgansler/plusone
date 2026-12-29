@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common'
 import { Item } from 'rss-parser'
 
-import { RssReader } from '@plusone/rss'
+import { RssReader } from '@shared/rss'
 
 @Injectable()
 export class FetchService {

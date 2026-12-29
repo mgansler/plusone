@@ -1,5 +1,5 @@
-import type { BackupInfoDto } from '@plusone/trailcare-api-client'
-import { useCreateBackup, useListBackups } from '@plusone/trailcare-api-client'
+import type { BackupInfoDto } from '@trailcare/api-client'
+import { useCreateBackup, useListBackups } from '@trailcare/api-client'
 
 import { formatDate, formatFileSize } from '../lib/format'
 

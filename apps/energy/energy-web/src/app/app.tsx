@@ -16,9 +16,9 @@ import {
   type MeterReading,
   type MeterReadingOrderBounds,
   updateMeterReading,
-} from '@plusone/energy-local-store'
-import { getEnergyAuthStatusFromOpenApi } from '@plusone/energy-api-client'
-import type { EnergyAuthStatusDto } from '@plusone/energy-api-client'
+} from '@energy/local-store'
+import { getEnergyAuthStatusFromOpenApi } from '@energy/api-client'
+import type { EnergyAuthStatusDto } from '@energy/api-client'
 
 import { AuthPanel } from './auth-panel'
 import { getSyncErrorMessage, resolveEnergySyncConflict, synchronizeEnergyData } from './energy-sync'

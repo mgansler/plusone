@@ -1,7 +1,7 @@
 import { ForbiddenException, INestApplication } from '@nestjs/common'
 import request from 'supertest'
 
-import { CareType } from '@plusone/trailcare-persistence'
+import { CareType } from '@trailcare/persistence'
 
 import { CareController } from './care.controller'
 import { CareService } from './care.service'

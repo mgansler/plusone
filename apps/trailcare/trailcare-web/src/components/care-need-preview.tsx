@@ -1,4 +1,4 @@
-import type { CareNeedDto } from '@plusone/trailcare-api-client'
+import type { CareNeedDto } from '@trailcare/api-client'
 
 import { getCategoryLabel } from '../lib/care-needs'
 

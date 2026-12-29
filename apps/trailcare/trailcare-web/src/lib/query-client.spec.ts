@@ -1,4 +1,4 @@
-import { getGetSessionQueryKey, getGetTrailAreasQueryKey } from '@plusone/trailcare-api-client'
+import { getGetSessionQueryKey, getGetTrailAreasQueryKey } from '@trailcare/api-client'
 
 import { httpError } from '../test/fake-api'
 import { USER } from '../test/fixtures'

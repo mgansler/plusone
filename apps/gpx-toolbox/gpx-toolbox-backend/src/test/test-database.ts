@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
-import { PrismaService } from '@plusone/gpx-toolbox-persistence'
+import { PrismaService } from '@gpx-toolbox/persistence'
 
 const WORKSPACE_ROOT = resolve(__dirname, '../../../../../')
 const PRISMA_CONFIG = join(WORKSPACE_ROOT, 'libs/gpx-toolbox/persistence/prisma.config.ts')

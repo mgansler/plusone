@@ -1,7 +1,7 @@
 import { ConfigService } from '@nestjs/config'
 import { Test } from '@nestjs/testing'
 
-import { PrismaService, Role } from '@plusone/trailcare-persistence'
+import { PrismaService, Role } from '@trailcare/persistence'
 
 import { TRAILCARE_ADMIN_PASSWORD, TRAILCARE_INITIAL_ACCESS_PASSWORD } from '../config'
 

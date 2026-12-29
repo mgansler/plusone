@@ -10,8 +10,8 @@ import {
   getRecentlyReadArticlesQueryKey,
   useStarArticle,
   useToggleUnread,
-} from '@plusone/feeds/api-client'
-import type { ArticleDto, ArticleResponseDto } from '@plusone/feeds/api-client'
+} from '@feeds/api-client'
+import type { ArticleDto, ArticleResponseDto } from '@feeds/api-client'
 
 import { useFeedSettingsContext } from '../context/feed-settings'
 

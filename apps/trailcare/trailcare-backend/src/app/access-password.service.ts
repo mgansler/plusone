@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 
-import { AccessPassword, PrismaService } from '@plusone/trailcare-persistence'
+import { AccessPassword, PrismaService } from '@trailcare/persistence'
 
 import { generatePassword, hashPassword } from './auth/password-hash'
 import {

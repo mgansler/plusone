@@ -42,7 +42,7 @@ import {
   useRemoveWatchlistItem,
   useRunIngestion,
   useUpdateSource,
-} from '@plusone/market-news-trader-api-client'
+} from '@market-news-trader/api-client'
 
 const moneyFormatter = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'USD' })
 const quantityFormatter = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 6 })

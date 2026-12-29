@@ -1,7 +1,7 @@
 import { type ChangeEvent, type DragEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { parseGpx, type TrackPoint } from '@plusone/gpx-toolbox-utils'
+import { parseGpx, type TrackPoint } from '@gpx-toolbox/utils'
 
 import { MessageDialog } from './MessageDialog'
 import { SidebarDivider, SidebarLayout } from './SidebarLayout'

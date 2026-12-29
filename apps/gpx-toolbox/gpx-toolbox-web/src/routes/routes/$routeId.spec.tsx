@@ -31,7 +31,7 @@ const { mutation } = vi.hoisted(() => ({
   mutation: () => ({ mutateAsync: () => undefined, reset: () => undefined, isPending: false, isError: false }),
 }))
 
-vi.mock('@plusone/gpx-toolbox-api-client', () => ({
+vi.mock('@gpx-toolbox/api-client', () => ({
   getGetRouteQueryKey: () => [],
   getListAllActivitiesQueryKey: () => [],
   getListRouteActivitiesQueryKey: () => [],

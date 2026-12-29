@@ -7,8 +7,8 @@ import { PassportModule } from '@nestjs/passport'
 import { ServeStaticModule } from '@nestjs/serve-static'
 import { TerminusModule } from '@nestjs/terminus'
 
-import { RequestLoggerMiddleware } from '@plusone/nestjs-services'
-import { PrismaModule } from '@plusone/gpx-toolbox-persistence'
+import { RequestLoggerMiddleware } from '@shared/nestjs-services'
+import { PrismaModule } from '@gpx-toolbox/persistence'
 
 import { AppService } from './app.service'
 import { configSchema } from './config'

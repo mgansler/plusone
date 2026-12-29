@@ -1,6 +1,6 @@
 import { createParamDecorator, ExecutionContext, SetMetadata } from '@nestjs/common'
 
-import { Role } from '@plusone/trailcare-persistence'
+import { Role } from '@trailcare/persistence'
 
 import { ActiveSession } from './session.service'
 

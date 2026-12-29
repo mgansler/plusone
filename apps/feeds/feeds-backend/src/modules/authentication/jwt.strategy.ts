@@ -4,7 +4,7 @@ import { AuthGuard, PassportStrategy } from '@nestjs/passport'
 import { Request } from 'express'
 import { ExtractJwt, Strategy } from 'passport-jwt'
 
-import { User } from '@plusone/feeds-persistence'
+import { User } from '@feeds/persistence'
 
 import { Config, JWT_ACCESS_TOKEN_SECRET, JWT_REFRESH_TOKEN_SECRET } from '../../app/config'
 

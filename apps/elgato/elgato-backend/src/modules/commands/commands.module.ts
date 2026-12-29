@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
 
-import { PrismaModule } from '@plusone/elgato-persistence'
+import { PrismaModule } from '@elgato/persistence'
 
 import { DeviceModule } from '../device/device.module'
 

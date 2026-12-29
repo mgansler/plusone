@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type L from 'leaflet'
 
-import { useExportRoute, useGetRoute } from '@plusone/gpx-toolbox-api-client'
-import { calculateHaversineDistance, parseGpx, type TrackPoint } from '@plusone/gpx-toolbox-utils'
+import { useExportRoute, useGetRoute } from '@gpx-toolbox/api-client'
+import { calculateHaversineDistance, parseGpx, type TrackPoint } from '@gpx-toolbox/utils'
 
 import { fitRouteToMap } from '../utils/mapFit'
 

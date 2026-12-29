@@ -3,8 +3,8 @@ import { Octokit } from '@octokit/core'
 import type { ReactNode } from 'react'
 import { createContext, useContext, useMemo, useRef } from 'react'
 
-import { LoginCard } from '@plusone/components'
-import { useLocalStorage } from '@plusone/hooks'
+import { LoginCard } from '@shared/components'
+import { useLocalStorage } from '@shared/hooks'
 
 type Context = {
   octokit: Octokit

@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing'
 import { NotFoundException } from '@nestjs/common'
 import { Mock } from 'vitest'
 
-import { ActivityType, PrismaService } from '@plusone/gpx-toolbox-persistence'
+import { ActivityType, PrismaService } from '@gpx-toolbox/persistence'
 
 import { RoutesService } from './routes.service'
 

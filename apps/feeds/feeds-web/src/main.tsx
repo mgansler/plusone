@@ -6,8 +6,8 @@ import React, { StrictMode } from 'react'
 import * as ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 
-import { AUTHENTICATION_LOCAL_STORAGE_KEY } from '@plusone/feeds/api-client'
-import { DarkModeThemeProvider } from '@plusone/dark-mode-theme-provider'
+import { AUTHENTICATION_LOCAL_STORAGE_KEY } from '@feeds/api-client'
+import { DarkModeThemeProvider } from '@shared/dark-mode-theme-provider'
 
 import { App } from './app/app'
 import { AppVersion } from './app/components/app-version'

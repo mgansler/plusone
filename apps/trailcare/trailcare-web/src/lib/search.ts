@@ -1,4 +1,4 @@
-import type { TrailAreaDto } from '@plusone/trailcare-api-client'
+import type { TrailAreaDto } from '@trailcare/api-client'
 
 /** Lowercase and fold umlauts/accents, so "aeffle" and "Äffle" both match */
 export function normalize(text: string): string {

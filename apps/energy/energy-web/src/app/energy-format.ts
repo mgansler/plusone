@@ -1,4 +1,4 @@
-import type { Meter, MeterReading } from '@plusone/energy-local-store'
+import type { Meter, MeterReading } from '@energy/local-store'
 
 export function getLocalDate(date = new Date()): string {
   const year = date.getFullYear()

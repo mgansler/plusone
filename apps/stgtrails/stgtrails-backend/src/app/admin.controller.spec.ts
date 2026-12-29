@@ -4,7 +4,7 @@ import { HttpStatus, INestApplication, ValidationPipe } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 import request from 'supertest'
 
-import { PrismaService } from '@plusone/stgtrails-persistence'
+import { PrismaService } from '@stgtrails/persistence'
 
 import { AppModule } from './app.module'
 import { AppService } from './app.service'

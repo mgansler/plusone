@@ -1,4 +1,4 @@
-import { ActivityType } from '@plusone/gpx-toolbox-api-client'
+import { ActivityType } from '@gpx-toolbox/api-client'
 
 /** One row of the routes.csv of a Strava data export */
 export type ExportRoute = {

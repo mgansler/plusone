@@ -12,7 +12,7 @@ import {
   MaxLength,
 } from 'class-validator'
 
-import { CareType, TrailCondition } from '@plusone/trailcare-persistence'
+import { CareType, TrailCondition } from '@trailcare/persistence'
 
 import { UNDO_WINDOW_MS } from '../care-entry.mapper'
 

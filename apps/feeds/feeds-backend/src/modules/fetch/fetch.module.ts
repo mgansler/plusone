@@ -1,7 +1,7 @@
 import { HttpModule } from '@nestjs/axios'
 import { Module } from '@nestjs/common'
 
-import { RssReader } from '@plusone/rss'
+import { RssReader } from '@shared/rss'
 
 import { FetchService } from './fetch.service'
 

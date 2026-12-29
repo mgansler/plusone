@@ -9,7 +9,7 @@ import {
   ImportRouteUploadDtoSource,
   useListRoutes,
   type ListRoutesDto,
-} from '@plusone/gpx-toolbox-api-client'
+} from '@gpx-toolbox/api-client'
 
 import { CompareBar } from '../../components/CompareBar'
 import { COORDINATE_DECIMALS } from '../../components/CoordinateInput'

@@ -1,8 +1,8 @@
 import type { FormEvent } from 'react'
 import { useState } from 'react'
 
-import { TrailCondition } from '@plusone/trailcare-api-client'
-import type { CreateTrailReportDtoWorkTypesItem } from '@plusone/trailcare-api-client'
+import { TrailCondition } from '@trailcare/api-client'
+import type { CreateTrailReportDtoWorkTypesItem } from '@trailcare/api-client'
 
 import {
   TRAIL_CONDITIONS,

@@ -1,7 +1,7 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 
-import { getGetSessionQueryKey } from '@plusone/trailcare-api-client'
+import { getGetSessionQueryKey } from '@trailcare/api-client'
 
 export function createQueryClient(): QueryClient {
   /** A 401 means the session ended (logout elsewhere, rotated password): back to the login */

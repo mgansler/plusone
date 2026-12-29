@@ -3,14 +3,14 @@ import { createFileRoute, Link, redirect, useNavigate } from '@tanstack/react-ro
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { calculateAvgSpeed, calculateTotalDistance, parseGpx, type TrackPoint } from '@plusone/gpx-toolbox-utils'
+import { calculateAvgSpeed, calculateTotalDistance, parseGpx, type TrackPoint } from '@gpx-toolbox/utils'
 import {
   getGetActivityQueryKey,
   getGetRouteQueryKey,
   getListAllActivitiesQueryKey,
   useDeleteActivity,
   useGetActivity,
-} from '@plusone/gpx-toolbox-api-client'
+} from '@gpx-toolbox/api-client'
 
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { SegmentMap } from '../../components/SegmentMap'

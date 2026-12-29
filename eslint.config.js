@@ -36,7 +36,33 @@ module.exports = [
           depConstraints: [
             {
               sourceTag: '*',
-              onlyDependOnLibsWithTags: ['*'],
+              onlyDependOnLibsWithTags: [
+                'runtime:browser',
+                'runtime:node',
+                'runtime:universal',
+                'runtime:orchestration',
+              ],
+            },
+            {
+              sourceTag: 'runtime:browser',
+              onlyDependOnLibsWithTags: ['runtime:browser', 'runtime:universal'],
+            },
+            {
+              sourceTag: 'runtime:node',
+              onlyDependOnLibsWithTags: ['runtime:node', 'runtime:universal'],
+            },
+            {
+              sourceTag: 'runtime:universal',
+              onlyDependOnLibsWithTags: ['runtime:universal'],
+            },
+            {
+              sourceTag: 'runtime:orchestration',
+              onlyDependOnLibsWithTags: [
+                'runtime:browser',
+                'runtime:node',
+                'runtime:universal',
+                'runtime:orchestration',
+              ],
             },
           ],
         },
@@ -94,7 +120,8 @@ module.exports = [
           'newlines-between': 'always',
           pathGroups: [
             {
-              pattern: '@plusone/**',
+              pattern:
+                '@{elgato,energy,feeds,github-pipeline-status,gpx-toolbox,market-news-trader,shared,stgtrails,trailcare}/**',
               group: 'external',
               position: 'after',
             },

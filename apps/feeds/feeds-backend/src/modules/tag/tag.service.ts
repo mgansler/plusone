@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common'
 
-import { Feed, isUniqueConstraintError, PrismaService, User, UserTag } from '@plusone/feeds-persistence'
+import { Feed, isUniqueConstraintError, PrismaService, User, UserTag } from '@feeds/persistence'
 
 import { TagInputDto, TagResponseDto } from './tag.dto'
 

@@ -17,7 +17,7 @@ import {
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
 import { Transform } from 'class-transformer'
 
-import { ActivityType } from '@plusone/gpx-toolbox-persistence'
+import { ActivityType } from '@gpx-toolbox/persistence'
 
 const ROUTE_SORT_FIELDS = ['name', 'distance', 'elevationGain', 'createdAt', 'updatedAt'] as const
 type RouteSortField = (typeof ROUTE_SORT_FIELDS)[number]

@@ -14,10 +14,10 @@ import type { RefObject } from 'react'
 import React, { useEffect, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 
-import { useGitHubPagination } from '@plusone/github-hooks'
-import type { RepositoryFieldsFragment, RepositoryOverviewQuery } from '@plusone/github-schema'
-import { RepositoryOverviewDocument } from '@plusone/github-schema'
-import { useLocalStorage } from '@plusone/hooks'
+import { useGitHubPagination } from '@github-pipeline-status/hooks'
+import type { RepositoryFieldsFragment, RepositoryOverviewQuery } from '@github-pipeline-status/schema'
+import { RepositoryOverviewDocument } from '@github-pipeline-status/schema'
+import { useLocalStorage } from '@shared/hooks'
 
 import { useOctokit } from '../octokit-provider/octokit-provider'
 

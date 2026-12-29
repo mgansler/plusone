@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 
-import { CareType, CreateTrailReportDtoWorkTypesItem, SweepStatus, TrailCondition } from '@plusone/trailcare-api-client'
-import type { TrailReportDto } from '@plusone/trailcare-api-client'
+import { CareType, CreateTrailReportDtoWorkTypesItem, SweepStatus, TrailCondition } from '@trailcare/api-client'
+import type { TrailReportDto } from '@trailcare/api-client'
 
 import { toDayKey } from '../../lib/format'
 import { fakeApi, httpError } from '../../test/fake-api'

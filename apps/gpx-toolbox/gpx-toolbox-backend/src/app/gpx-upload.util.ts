@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common'
 import { XMLParser } from 'fast-xml-parser'
 
-import { ActivityType } from '@plusone/gpx-toolbox-persistence'
+import { ActivityType } from '@gpx-toolbox/persistence'
 
 /** The parts of the multer upload the GPX imports use */
 export type UploadedGpxFile = { buffer: Buffer; originalname?: string; size: number }

@@ -2,7 +2,7 @@ import { INestApplication, ModuleMetadata, ValidationPipe } from '@nestjs/common
 import { APP_GUARD } from '@nestjs/core'
 import { Test } from '@nestjs/testing'
 
-import { Role } from '@plusone/trailcare-persistence'
+import { Role } from '@trailcare/persistence'
 
 import { SESSION_COOKIE } from './auth/session-cookie'
 import { SessionGuard } from './auth/session.guard'

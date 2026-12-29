@@ -1,5 +1,5 @@
-import type { CareEntryDto, SessionResponseDto, TrailAreaDto, TrailDto } from '@plusone/trailcare-api-client'
-import { CareType, Role, SweepStatus } from '@plusone/trailcare-api-client'
+import type { CareEntryDto, SessionResponseDto, TrailAreaDto, TrailDto } from '@trailcare/api-client'
+import { CareType, Role, SweepStatus } from '@trailcare/api-client'
 
 export const USER: SessionResponseDto = { authenticated: true, role: Role.USER }
 export const ADMIN: SessionResponseDto = { authenticated: true, role: Role.ADMIN }

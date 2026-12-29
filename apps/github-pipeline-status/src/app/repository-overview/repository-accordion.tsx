@@ -17,7 +17,7 @@ import type {
   DefaultBranchRefFieldsFragment,
   PullRequest,
   RepositoryFieldsFragment,
-} from '@plusone/github-schema'
+} from '@github-pipeline-status/schema'
 
 import { CheckConclusion } from './check-conclusion'
 import { PullRequestRow } from './pull-request-row'

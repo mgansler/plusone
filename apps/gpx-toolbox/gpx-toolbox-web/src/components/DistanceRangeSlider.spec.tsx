@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
-import { calculateHaversineDistance, type TrackPoint } from '@plusone/gpx-toolbox-utils'
+import { calculateHaversineDistance, type TrackPoint } from '@gpx-toolbox/utils'
 
 import { DistanceRangeSlider } from './DistanceRangeSlider'
 

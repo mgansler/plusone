@@ -9,8 +9,8 @@ import type {
   PullRequestReview,
   PullRequestsFieldsFragment,
   User,
-} from '@plusone/github-schema'
-import { MergeableState, PullRequestReviewState } from '@plusone/github-schema'
+} from '@github-pipeline-status/schema'
+import { MergeableState, PullRequestReviewState } from '@github-pipeline-status/schema'
 
 import { ApproveButton } from './approve-button'
 import { CheckConclusion } from './check-conclusion'

@@ -4,8 +4,8 @@ import {
   getGetSunriseSunsetForTrailAreaQueryKey,
   getGetTrailsOfAreaQueryKey,
   getGetWeatherDataForTrailAreaQueryKey,
-} from '@plusone/stgtrails-api-client'
-import type { WeatherDataResponseDto } from '@plusone/stgtrails-api-client'
+} from '@stgtrails/api-client'
+import type { WeatherDataResponseDto } from '@stgtrails/api-client'
 
 import { getUtcOffsetHours } from './get-utc-offset-hours'
 import { TrailArea } from './trail-area'

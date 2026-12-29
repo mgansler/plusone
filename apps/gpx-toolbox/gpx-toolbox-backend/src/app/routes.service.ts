@@ -1,7 +1,7 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common'
 
-import { Activity, ActivityType, PrismaService, Route } from '@plusone/gpx-toolbox-persistence'
-import { analyzeGpx, parseGpx, TrackPoint } from '@plusone/gpx-toolbox-utils'
+import { Activity, ActivityType, PrismaService, Route } from '@gpx-toolbox/persistence'
+import { analyzeGpx, parseGpx, TrackPoint } from '@gpx-toolbox/utils'
 
 import { CreateRouteDto, QueryRouteDto, UpdateRouteDto } from './dto/route.dto'
 import { downsamplePolyline, parsePolyline } from './polyline.util'

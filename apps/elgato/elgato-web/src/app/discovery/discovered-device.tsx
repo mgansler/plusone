@@ -1,8 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query'
 import type { Attributes } from 'react'
 
-import type { DiscoveredDevicesResponseDto } from '@plusone/elgato-api-client'
-import { getDiscoveredDevicesQueryKey, useAddDiscoveredDevice } from '@plusone/elgato-api-client'
+import type { DiscoveredDevicesResponseDto } from '@elgato/api-client'
+import { getDiscoveredDevicesQueryKey, useAddDiscoveredDevice } from '@elgato/api-client'
 
 type DiscoveredDeviceProps = Attributes & {
   device: DiscoveredDevicesResponseDto['devices'][0]

@@ -1,7 +1,7 @@
 import { Test } from '@nestjs/testing'
 import { Mock } from 'vitest'
 
-import { PrismaService } from '@plusone/elgato-persistence'
+import { PrismaService } from '@elgato/persistence'
 
 import { DeviceService } from '../device/device.service'
 

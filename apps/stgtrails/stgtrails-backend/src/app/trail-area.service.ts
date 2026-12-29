@@ -3,7 +3,7 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common'
 import { AxiosResponse } from 'axios'
 import { lastValueFrom } from 'rxjs'
 
-import { PrismaService } from '@plusone/stgtrails-persistence'
+import { PrismaService } from '@stgtrails/persistence'
 
 import { AppService } from './app.service'
 import { CountryListResponseDto } from './dto/country-list-response.dto'

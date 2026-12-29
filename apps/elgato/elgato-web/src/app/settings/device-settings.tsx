@@ -1,8 +1,8 @@
 import type { Attributes } from 'react'
 import { useForm } from 'react-hook-form'
 
-import type { DeviceResponseDto } from '@plusone/elgato-api-client'
-import { useUpdateDeviceSettings, useValidatedDeviceList, useValidatedDeviceSettings } from '@plusone/elgato-api-client'
+import type { DeviceResponseDto } from '@elgato/api-client'
+import { useUpdateDeviceSettings, useValidatedDeviceList, useValidatedDeviceSettings } from '@elgato/api-client'
 
 type Fields = {
   sunrise: boolean
@@ -50,7 +50,9 @@ export function DevicesSettings() {
   return (
     <fieldset className={'max-w-xl border border-solid border-gray-300 flex flex-col'}>
       <legend>Devices</legend>
-      {devices?.map((device) => <DeviceSettings key={device.macAddress} device={device} />)}
+      {devices?.map((device) => (
+        <DeviceSettings key={device.macAddress} device={device} />
+      ))}
     </fieldset>
   )
 }

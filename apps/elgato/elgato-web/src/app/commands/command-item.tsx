@@ -1,8 +1,8 @@
 import type { Attributes } from 'react'
 import { useState } from 'react'
 
-import type { CommandResponseDto } from '@plusone/elgato-api-client'
-import { useDeleteCommand, useTriggerAppleShortcutsCommand } from '@plusone/elgato-api-client'
+import type { CommandResponseDto } from '@elgato/api-client'
+import { useDeleteCommand, useTriggerAppleShortcutsCommand } from '@elgato/api-client'
 
 import { UpdatableCommand } from './updatable-command'
 

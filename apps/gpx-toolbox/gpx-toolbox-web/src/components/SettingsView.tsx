@@ -7,7 +7,7 @@ import {
   deleteAllRoutes,
   getListAllActivitiesQueryKey,
   getListRoutesQueryKey,
-} from '@plusone/gpx-toolbox-api-client'
+} from '@gpx-toolbox/api-client'
 
 import { useAuth } from '../lib/auth-context'
 

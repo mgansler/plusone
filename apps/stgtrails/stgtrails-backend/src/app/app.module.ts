@@ -8,8 +8,8 @@ import { ScheduleModule } from '@nestjs/schedule'
 import { ServeStaticModule } from '@nestjs/serve-static'
 import { TerminusModule } from '@nestjs/terminus'
 
-import { RequestLoggerMiddleware, SunriseSunsetApiService, WeatherApiService } from '@plusone/nestjs-services'
-import { PrismaModule } from '@plusone/stgtrails-persistence'
+import { RequestLoggerMiddleware, SunriseSunsetApiService, WeatherApiService } from '@shared/nestjs-services'
+import { PrismaModule } from '@stgtrails/persistence'
 
 import { AdminController } from './admin.controller'
 import { AppService } from './app.service'

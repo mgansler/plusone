@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { segmentTrack, type TrackPoint } from '@plusone/gpx-toolbox-utils'
+import { segmentTrack, type TrackPoint } from '@gpx-toolbox/utils'
 
 type SegmentBreakdownProps = {
   points: Array<TrackPoint>

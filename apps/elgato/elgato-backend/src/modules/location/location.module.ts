@@ -1,8 +1,8 @@
 import { HttpModule } from '@nestjs/axios'
 import { Module } from '@nestjs/common'
 
-import { PrismaModule } from '@plusone/elgato-persistence'
-import { SunriseSunsetApiService } from '@plusone/nestjs-services'
+import { PrismaModule } from '@elgato/persistence'
+import { SunriseSunsetApiService } from '@shared/nestjs-services'
 
 import { LocationController } from './location.controller'
 import { LocationService } from './location.service'

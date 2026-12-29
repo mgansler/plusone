@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 
-import { CareType, SweepStatus, TrailCondition } from '@plusone/trailcare-api-client'
+import { CareType, SweepStatus, TrailCondition } from '@trailcare/api-client'
 
 import { toDayKey } from '../lib/format'
 import { fakeApi, httpError } from '../test/fake-api'

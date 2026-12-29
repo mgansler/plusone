@@ -6,7 +6,7 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { Cron, CronExpression } from '@nestjs/schedule'
 
-import { PrismaService } from '@plusone/trailcare-persistence'
+import { PrismaService } from '@trailcare/persistence'
 
 import { ValidatedConfig } from './config'
 

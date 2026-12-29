@@ -8,7 +8,7 @@ import {
   importGpx,
   listRoutes,
   type NearbyRouteResponseDto,
-} from '@plusone/gpx-toolbox-api-client'
+} from '@gpx-toolbox/api-client'
 import {
   calculateHaversineDistance,
   parseGpx,
@@ -16,7 +16,7 @@ import {
   segmentTrack,
   serializeGpx,
   type TrackPoint,
-} from '@plusone/gpx-toolbox-utils'
+} from '@gpx-toolbox/utils'
 
 import { slicePointsByDistance } from '../utils/track'
 

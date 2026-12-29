@@ -3,7 +3,7 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/gpx-toolbox/api-client/src",
   "projectType": "library",
-  "tags": [],
+  "tags": ["runtime:browser"],
   "targets": {
     "fetch-strava-spec": {
       "executor": "nx:run-commands",

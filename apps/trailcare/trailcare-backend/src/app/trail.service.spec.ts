@@ -1,8 +1,8 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 
-import { CareType, PrismaService, TrailCondition } from '@plusone/trailcare-persistence'
-import { createPrismaOrmMock } from '@plusone/prisma-orm-testing'
+import { CareType, PrismaService, TrailCondition } from '@trailcare/persistence'
+import { createPrismaOrmMock } from '@shared/prisma-orm-testing'
 
 import { USER_SESSION } from './controller-test-app'
 import { SweepStatus } from './sweep-status'

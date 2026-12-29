@@ -1,8 +1,8 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { AxiosRequestConfig } from 'axios'
 
-import type { AccessPasswordDto, AdminCareEntryDto, PaginatedAdminCareEntriesDto } from '@plusone/trailcare-api-client'
-import { AdminCareEntryDtoKind, CareType, TrailCondition } from '@plusone/trailcare-api-client'
+import type { AccessPasswordDto, AdminCareEntryDto, PaginatedAdminCareEntriesDto } from '@trailcare/api-client'
+import { AdminCareEntryDtoKind, CareType, TrailCondition } from '@trailcare/api-client'
 
 import { fakeApi, httpError } from '../../test/fake-api'
 import { ADMIN, AREAS } from '../../test/fixtures'

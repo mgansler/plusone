@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 
-import { PrismaService } from '@plusone/market-news-trader-persistence'
+import { PrismaService } from '@market-news-trader/persistence'
 
 import type { EventMatcher } from '../analysis/analysis-result.schema'
 import { EVENT_MATCHER } from '../analysis/analysis-result.schema'

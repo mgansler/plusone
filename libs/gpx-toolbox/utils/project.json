@@ -3,7 +3,7 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/gpx-toolbox/utils/src",
   "projectType": "library",
-  "tags": [],
+  "tags": ["runtime:universal"],
   "targets": {
     "build": {
       "executor": "@nx/js:tsc",

@@ -67,7 +67,7 @@ const mocks = vi.hoisted(() => ({
   }>,
 }))
 
-vi.mock('@plusone/market-news-trader-api-client', () => ({
+vi.mock('@market-news-trader/api-client', () => ({
   useAddWatchlistItem: () => ({ mutate: mocks.addWatchlistItem, isPending: false }),
   useAnalyzePendingArticles: () => ({ mutate: vi.fn(), isPending: false }),
   useCreateSource: () => ({ mutate: vi.fn(), isPending: false }),

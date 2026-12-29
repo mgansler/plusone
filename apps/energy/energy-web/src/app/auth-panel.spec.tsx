@@ -8,7 +8,7 @@ import {
   beginEnergyLoginFromOpenApi,
   finishEnergyBootstrapFromOpenApi,
   finishEnergyLoginFromOpenApi,
-} from '@plusone/energy-api-client'
+} from '@energy/api-client'
 
 import { AuthPanel } from './auth-panel'
 
@@ -27,7 +27,7 @@ vi.mock('@simplewebauthn/browser', () => ({
   startRegistration: vi.fn(),
 }))
 
-vi.mock('@plusone/energy-api-client', () => apiMocks)
+vi.mock('@energy/api-client', () => apiMocks)
 
 describe('AuthPanel', () => {
   beforeEach(() => {

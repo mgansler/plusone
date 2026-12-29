@@ -4,8 +4,8 @@ import { ConfigService } from '@nestjs/config'
 import { SchedulerRegistry } from '@nestjs/schedule'
 import type { Item } from 'rss-parser'
 
-import { RssReader } from '@plusone/rss'
-import { isUniqueConstraintError, PrismaService } from '@plusone/market-news-trader-persistence'
+import { RssReader } from '@shared/rss'
+import { isUniqueConstraintError, PrismaService } from '@market-news-trader/persistence'
 
 import { AnalysisService } from '../analysis/analysis.service'
 import { MarketDataService } from '../market-data/market-data.service'

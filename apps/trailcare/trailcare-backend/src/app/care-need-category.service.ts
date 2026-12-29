@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
 
-import { CareNeedCategory, PrismaService } from '@plusone/trailcare-persistence'
+import { CareNeedCategory, PrismaService } from '@trailcare/persistence'
 
 import { CareNeedCategoryDto, CreateCareNeedCategoryDto, UpdateCareNeedCategoryDto } from './dto/care-need-category.dto'
 

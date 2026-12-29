@@ -8,7 +8,7 @@ import {
   getGetUserFeedsQueryKey,
   useMarkArticlesRead,
   useValidatedFindArticlesInfinite,
-} from '@plusone/feeds/api-client'
+} from '@feeds/api-client'
 
 import { ArticleList } from '../../../components/article-list'
 import { FeedSettingsBar } from '../../../components/feed-settings-bar'

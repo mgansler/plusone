@@ -3,14 +3,14 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import L from 'leaflet'
 
-import { calculateHaversineDistance, parseGpx, type TrackPoint } from '@plusone/gpx-toolbox-utils'
+import { calculateHaversineDistance, parseGpx, type TrackPoint } from '@gpx-toolbox/utils'
 import {
   getListAllActivitiesQueryKey,
   getListRoutesQueryKey,
   importGpxActivity,
   ListAllActivitiesSortBy,
   useListAllActivities,
-} from '@plusone/gpx-toolbox-api-client'
+} from '@gpx-toolbox/api-client'
 
 import { Map as MapView } from '../../components/Map'
 import { SegmentOverlay } from '../../components/SegmentOverlay'

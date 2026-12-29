@@ -1,6 +1,6 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common'
 
-import { PrismaService } from '@plusone/market-news-trader-persistence'
+import { PrismaService } from '@market-news-trader/persistence'
 
 @Injectable()
 export class ArticlesService {

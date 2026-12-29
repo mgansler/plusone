@@ -5,7 +5,7 @@ import { ConfigModule } from '@nestjs/config'
 import { ServeStaticModule } from '@nestjs/serve-static'
 import { PassportModule } from '@nestjs/passport'
 
-import { RequestLoggerMiddleware } from '@plusone/nestjs-services'
+import { RequestLoggerMiddleware } from '@shared/nestjs-services'
 
 import { AdminModule } from '../modules/admin/admin.module'
 import { ArticleModule } from '../modules/article/article.module'

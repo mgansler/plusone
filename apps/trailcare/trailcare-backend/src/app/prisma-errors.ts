@@ -1,6 +1,6 @@
 import { ConflictException, NotFoundException } from '@nestjs/common'
 
-import { isUniqueConstraintError } from '@plusone/trailcare-persistence'
+import { isUniqueConstraintError } from '@trailcare/persistence'
 
 /** Translate well known Prisma errors into HTTP errors */
 export function rethrowPrismaError(error: unknown, conflictMessage: string): never {

@@ -4,8 +4,8 @@ import type { ReactNode } from 'react'
 import { createContext, useCallback, useContext, useEffect, useMemo } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
-import type { LoginResponseDto, UserResponseDto } from '@plusone/feeds/api-client'
-import { AUTHENTICATION_LOCAL_STORAGE_KEY, useLogout, useValidatedProfile } from '@plusone/feeds/api-client'
+import type { LoginResponseDto, UserResponseDto } from '@feeds/api-client'
+import { AUTHENTICATION_LOCAL_STORAGE_KEY, useLogout, useValidatedProfile } from '@feeds/api-client'
 
 type UserContextValue = {
   userInfo?: UserResponseDto

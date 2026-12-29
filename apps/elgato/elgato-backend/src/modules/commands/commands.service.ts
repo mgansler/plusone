@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 
 import { Injectable, Logger } from '@nestjs/common'
 
-import { PrismaService } from '@plusone/elgato-persistence'
+import { PrismaService } from '@elgato/persistence'
 
 import { DeviceService } from '../device/device.service'
 import { TransitionToColorRequestDto } from '../device/dto/transition-to-color-request.dto'

@@ -6,7 +6,7 @@ import type { UseFormReset, UseFormReturn } from 'react-hook-form'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
 
-import { getGetUserFeedsQueryKey, useAddFeed, useDiscoverFeed, useImportFeeds } from '@plusone/feeds/api-client'
+import { getGetUserFeedsQueryKey, useAddFeed, useDiscoverFeed, useImportFeeds } from '@feeds/api-client'
 
 type DiscoverFeedFormFields = {
   url: string

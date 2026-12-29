@@ -11,8 +11,8 @@ import {
   useUntagFeed,
   useValidatedGetFeedTags,
   useValidatedGetTags,
-} from '@plusone/feeds/api-client'
-import type { TagResponseDto } from '@plusone/feeds/api-client'
+} from '@feeds/api-client'
+import type { TagResponseDto } from '@feeds/api-client'
 
 type RemovableChipProps = {
   tag: TagResponseDto

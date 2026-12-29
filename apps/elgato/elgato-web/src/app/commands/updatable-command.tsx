@@ -7,7 +7,7 @@ import {
   useUpdateCommand,
   useValidatedDeviceList,
   useValidatedGetCommand,
-} from '@plusone/elgato-api-client'
+} from '@elgato/api-client'
 
 type UpdatableCommandFields = {
   name: string

@@ -1,8 +1,8 @@
 import { Stack } from '@mui/material'
 import { useEffect, useRef, useState } from 'react'
 
-import type { ArticleResponseDto, useFindArticlesInfinite } from '@plusone/feeds/api-client'
-import { useValidatedBootInfo } from '@plusone/feeds/api-client'
+import type { ArticleResponseDto, useFindArticlesInfinite } from '@feeds/api-client'
+import { useValidatedBootInfo } from '@feeds/api-client'
 
 import { isKeyCombo } from '../utils/keyboard'
 

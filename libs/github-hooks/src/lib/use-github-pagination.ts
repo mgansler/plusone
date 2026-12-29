@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 
-import type { Maybe, PageInfo } from '@plusone/github-schema'
+import type { Maybe, PageInfo } from '@github-pipeline-status/schema'
 
 type PageMeta = {
   currentPage: number

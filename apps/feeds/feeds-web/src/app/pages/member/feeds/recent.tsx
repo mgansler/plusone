@@ -1,7 +1,7 @@
 import { Stack } from '@mui/material'
 import React from 'react'
 
-import { useValidatedRecentlyReadArticles } from '@plusone/feeds/api-client'
+import { useValidatedRecentlyReadArticles } from '@feeds/api-client'
 
 import { FeedSettingsBar } from '../../../components/feed-settings-bar'
 import { RecentlyReadArticleList } from '../../../components/recent-article-list'

@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common'
 
-import { Device, PrismaService } from '@plusone/elgato-persistence'
+import { Device, PrismaService } from '@elgato/persistence'
 
 import { DeviceSettingsRequestDto } from './dto/device-settings-request.dto'
 

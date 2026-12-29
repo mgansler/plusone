@@ -1,4 +1,4 @@
-import { CareNeed, CareNeedCategory } from '@plusone/trailcare-persistence'
+import { CareNeed, CareNeedCategory } from '@trailcare/persistence'
 
 import { CareNeedCategoryRefDto, CareNeedDto } from './dto/care-need.dto'
 

@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 
-import type { TrailAreaDto, TrailDto } from '@plusone/trailcare-api-client'
-import { SweepStatus, useGetTrailAreas } from '@plusone/trailcare-api-client'
+import type { TrailAreaDto, TrailDto } from '@trailcare/api-client'
+import { SweepStatus, useGetTrailAreas } from '@trailcare/api-client'
 
 import { AppHeader } from '../components/app-header'
 import { AreaSorter } from '../components/area-sorter'

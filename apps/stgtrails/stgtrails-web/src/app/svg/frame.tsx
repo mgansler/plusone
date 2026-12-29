@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { SunriseSunsetResponseDto } from '@plusone/stgtrails-api-client'
+import type { SunriseSunsetResponseDto } from '@stgtrails/api-client'
 
 import { useIsDesktop } from '../use-is-desktop'
 

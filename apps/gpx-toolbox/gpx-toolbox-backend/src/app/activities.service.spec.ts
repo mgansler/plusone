@@ -1,7 +1,7 @@
 import { NotFoundException } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 
-import { PrismaService } from '@plusone/gpx-toolbox-persistence'
+import { PrismaService } from '@gpx-toolbox/persistence'
 
 import { ActivitiesService } from './activities.service'
 

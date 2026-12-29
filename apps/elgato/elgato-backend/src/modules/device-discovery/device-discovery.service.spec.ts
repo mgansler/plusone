@@ -1,6 +1,6 @@
 import { Test } from '@nestjs/testing'
 
-import { Device, DiscoveredDevice, PrismaModule, PrismaService } from '@plusone/elgato-persistence'
+import { Device, DiscoveredDevice, PrismaModule, PrismaService } from '@elgato/persistence'
 
 import { getAccessoryInfoResponseStub } from '../../stubs/accessory-info-response.stub'
 import { DeviceType } from '../device/enum/device-type'

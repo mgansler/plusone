@@ -8,8 +8,8 @@ import { ScheduleModule } from '@nestjs/schedule'
 import { TerminusModule } from '@nestjs/terminus'
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler'
 
-import { RequestLoggerMiddleware } from '@plusone/nestjs-services'
-import { PrismaModule } from '@plusone/trailcare-persistence'
+import { RequestLoggerMiddleware } from '@shared/nestjs-services'
+import { PrismaModule } from '@trailcare/persistence'
 
 import { AccessPasswordService } from './access-password.service'
 import { AdminController } from './admin.controller'

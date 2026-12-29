@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { RawSegment } from '@plusone/gpx-toolbox-utils'
+import type { RawSegment } from '@gpx-toolbox/utils'
 
 import { useCombineState } from '../hooks/useCombineState'
 import { routeColor } from '../utils/routeColors'

@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, Inject, Injectable } from '@nestjs/common'
 
-import { PrismaService } from '@plusone/energy-persistence'
-import type { GasBillingPeriod, Meter, MeterReading } from '@plusone/energy-persistence'
+import { PrismaService } from '@energy/persistence'
+import type { GasBillingPeriod, Meter, MeterReading } from '@energy/persistence'
 
 import type {
   EnergyMeterDto,

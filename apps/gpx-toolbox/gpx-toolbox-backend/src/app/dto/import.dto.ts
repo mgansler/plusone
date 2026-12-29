@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
 import { IsEnum, IsOptional, IsString } from 'class-validator'
 
-import { ActivityType } from '@plusone/gpx-toolbox-persistence'
+import { ActivityType } from '@gpx-toolbox/persistence'
 
 export class ImportResultDto {
   @ApiProperty({ description: 'Number of routes/activities imported' })

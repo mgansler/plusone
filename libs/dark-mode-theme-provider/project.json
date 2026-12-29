@@ -3,7 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/dark-mode-theme-provider/src",
   "projectType": "library",
-  "tags": [],
+  "tags": ["runtime:browser"],
   "targets": {
     "lint": {
       "inputs": [

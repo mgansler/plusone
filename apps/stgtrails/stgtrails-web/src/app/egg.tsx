@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { GetElevationForCoordinatesParams } from '@plusone/stgtrails-api-client'
-import { useValidatedElevationDataForCoordinates } from '@plusone/stgtrails-api-client'
+import type { GetElevationForCoordinatesParams } from '@stgtrails/api-client'
+import { useValidatedElevationDataForCoordinates } from '@stgtrails/api-client'
 
 function diameterToSize(diameter: number): string {
   if (diameter < 44) {

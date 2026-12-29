@@ -1,8 +1,8 @@
 import { Button } from '@mui/material'
 import { useMutation } from '@tanstack/react-query'
 
-import type { PullRequest } from '@plusone/github-schema'
-import { EnablePullRequestAutoMergeDocument } from '@plusone/github-schema'
+import type { PullRequest } from '@github-pipeline-status/schema'
+import { EnablePullRequestAutoMergeDocument } from '@github-pipeline-status/schema'
 
 import { useOctokit } from '../octokit-provider/octokit-provider'
 

@@ -12,7 +12,7 @@ vi.mock('@tanstack/react-router', () => ({
   createFileRoute: () => (options: object) => options,
 }))
 
-vi.mock('@plusone/gpx-toolbox-api-client', () => ({
+vi.mock('@gpx-toolbox/api-client', () => ({
   ActivityType: { Ride: 'Ride', Hike: 'Hike' },
   getListRoutesQueryKey: () => ['listRoutes'],
   useListRoutes: routeApi.useListRoutes,

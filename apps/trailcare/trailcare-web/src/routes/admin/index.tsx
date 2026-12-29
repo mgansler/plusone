@@ -1,7 +1,7 @@
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 
-import { useGetTrailAreas } from '@plusone/trailcare-api-client'
+import { useGetTrailAreas } from '@trailcare/api-client'
 
 import { AdminSection } from '../../admin/admin-section'
 import { ActivityLogAdmin } from '../../admin/activity-log-admin'

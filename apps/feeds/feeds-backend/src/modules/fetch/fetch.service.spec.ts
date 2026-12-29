@@ -1,6 +1,6 @@
 import { Item } from 'rss-parser'
 
-import { RssReader } from '@plusone/rss'
+import { RssReader } from '@shared/rss'
 
 import { FetchService } from './fetch.service'
 

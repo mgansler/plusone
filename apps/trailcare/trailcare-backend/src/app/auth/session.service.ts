@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'node:crypto'
 
 import { Injectable } from '@nestjs/common'
 
-import { PrismaService, Role } from '@plusone/trailcare-persistence'
+import { PrismaService, Role } from '@trailcare/persistence'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 

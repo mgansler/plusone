@@ -3,7 +3,7 @@ import { Cron, CronExpression } from '@nestjs/schedule'
 import { Item } from 'rss-parser'
 import { ZodError } from 'zod'
 
-import { Feed, isUniqueConstraintError } from '@plusone/feeds-persistence'
+import { Feed, isUniqueConstraintError } from '@feeds/persistence'
 
 import { ArticleService } from '../article/article.service'
 import { FeedService } from '../feed/feed.service'

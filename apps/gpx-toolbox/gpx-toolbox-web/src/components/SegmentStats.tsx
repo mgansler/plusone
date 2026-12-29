@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import type { TrackPoint } from '@plusone/gpx-toolbox-utils'
+import type { TrackPoint } from '@gpx-toolbox/utils'
 import {
   calculateAvgSpeed,
   calculateDuration,
@@ -10,7 +10,7 @@ import {
   calculateTotalDistance,
   getTimeRange,
   hasTimestamps,
-} from '@plusone/gpx-toolbox-utils'
+} from '@gpx-toolbox/utils'
 
 import { formatDistance, formatDuration } from '../utils/format'
 

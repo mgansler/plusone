@@ -1,4 +1,4 @@
-import { buildValidatedUseQueryWrapper } from '@plusone/validated-query-factory'
+import { buildValidatedUseQueryWrapper } from '@shared/validated-query-factory'
 
 import {
   useCurrentDeviceSettings,

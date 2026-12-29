@@ -2,8 +2,8 @@ import { createFileRoute, Link, useNavigate, useRouter } from '@tanstack/react-r
 import type { FormEvent } from 'react'
 import { useEffect, useState } from 'react'
 
-import type { TrailDto } from '@plusone/trailcare-api-client'
-import { useDeleteTrail, useGetTrail, useGetTrailAreas, useUpdateTrail } from '@plusone/trailcare-api-client'
+import type { TrailDto } from '@trailcare/api-client'
+import { useDeleteTrail, useGetTrail, useGetTrailAreas, useUpdateTrail } from '@trailcare/api-client'
 
 import { SweepThresholdFields } from '../../../admin/sweep-threshold-fields'
 import { useAdminMutationOptions } from '../../../admin/use-admin-mutation'

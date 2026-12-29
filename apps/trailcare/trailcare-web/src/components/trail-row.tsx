@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 
-import { SweepStatus, type TrailDto } from '@plusone/trailcare-api-client'
+import { SweepStatus, type TrailDto } from '@trailcare/api-client'
 
 import { CARE_TYPE_LABEL } from '../lib/care-types'
 import { relativeDay, sweptLabelFromDate } from '../lib/format'

@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
 
-import { PrismaService } from '@plusone/trailcare-persistence'
+import { PrismaService } from '@trailcare/persistence'
 
 import { isCareTeamOrAdmin } from './auth/auth.decorators'
 import { ActiveSession } from './auth/session.service'

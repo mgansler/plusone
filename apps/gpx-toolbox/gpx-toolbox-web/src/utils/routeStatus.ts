@@ -1,6 +1,6 @@
 import i18n from 'i18next'
 
-import type { UpdateRouteDtoStatus } from '@plusone/gpx-toolbox-api-client'
+import type { UpdateRouteDtoStatus } from '@gpx-toolbox/api-client'
 
 type RouteStatus = `${UpdateRouteDtoStatus}`
 

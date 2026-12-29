@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import React from 'react'
 import { Route, Routes } from 'react-router-dom'
 
-import { DarkModeThemeProvider } from '@plusone/dark-mode-theme-provider'
+import { DarkModeThemeProvider } from '@shared/dark-mode-theme-provider'
 
 import { OctokitProvider } from './octokit-provider/octokit-provider'
 import { Organizations } from './organizations/organizations'

@@ -3,7 +3,7 @@ import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger'
 import { JwtService } from '@nestjs/jwt'
 import { Request, Response } from 'express'
 
-import { PrismaService } from '@plusone/gpx-toolbox-persistence'
+import { PrismaService } from '@gpx-toolbox/persistence'
 
 import { AuthService } from './auth.service'
 import { JwtPayload } from './jwt.strategy'

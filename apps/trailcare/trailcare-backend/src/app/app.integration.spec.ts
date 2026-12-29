@@ -9,7 +9,7 @@ import { Test } from '@nestjs/testing'
 import { ThrottlerGuard } from '@nestjs/throttler'
 import request from 'supertest'
 
-import { PrismaService } from '@plusone/trailcare-persistence'
+import { PrismaService } from '@trailcare/persistence'
 
 import { TRAILCARE_ADMIN_PASSWORD, TRAILCARE_INITIAL_ACCESS_PASSWORD } from './config'
 

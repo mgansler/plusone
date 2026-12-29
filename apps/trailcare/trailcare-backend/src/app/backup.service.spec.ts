@@ -7,7 +7,7 @@ import { ConfigService } from '@nestjs/config'
 import { Test, TestingModule } from '@nestjs/testing'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { PrismaService } from '@plusone/trailcare-persistence'
+import { PrismaService } from '@trailcare/persistence'
 
 import { BackupService } from './backup.service'
 

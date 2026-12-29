@@ -3,7 +3,7 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/energy/energy-app",
   "projectType": "application",
-  "tags": [],
+  "tags": ["runtime:orchestration"],
   "implicitDependencies": ["energy-backend", "energy-web"],
   "targets": {
     "package": {

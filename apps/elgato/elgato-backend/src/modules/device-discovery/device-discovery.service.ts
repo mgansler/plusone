@@ -2,7 +2,7 @@ import { HttpException, HttpStatus, Injectable, Logger, OnModuleInit } from '@ne
 import { Cron, CronExpression } from '@nestjs/schedule'
 import Bonjour, { Browser, Service } from 'bonjour-service'
 
-import { DiscoveredDevice, PrismaService } from '@plusone/elgato-persistence'
+import { DiscoveredDevice, PrismaService } from '@elgato/persistence'
 
 import { mapProductNameToDeviceType } from '../../shared/map-product-name-to-device-type'
 import { DeviceType } from '../device/enum/device-type'

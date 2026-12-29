@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 
-import type { NearbyRouteResponseDto } from '@plusone/gpx-toolbox-api-client'
-import type { TrackPoint } from '@plusone/gpx-toolbox-utils'
+import type { NearbyRouteResponseDto } from '@gpx-toolbox/api-client'
+import type { TrackPoint } from '@gpx-toolbox/utils'
 
 import { defaultCenter } from '../components/Map'
 import { routeStyle } from '../utils/routeColors'

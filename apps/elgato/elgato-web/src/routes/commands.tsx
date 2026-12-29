@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { useValidatedCommandsList } from '@plusone/elgato-api-client'
+import { useValidatedCommandsList } from '@elgato/api-client'
 
 import { CommandItem } from '../app/commands/command-item'
 import { COMMAND_ID_DOES_NOT_EXIST, UpdatableCommand } from '../app/commands/updatable-command'

@@ -1,7 +1,7 @@
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import { createContext, useContext, useState } from 'react'
 
-import { Sort } from '@plusone/feeds/api-client'
+import { Sort } from '@feeds/api-client'
 
 type FeedSettingsContextValue = {
   sort: Sort

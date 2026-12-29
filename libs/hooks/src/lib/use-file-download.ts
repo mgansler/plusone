@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 
-import { downloadFile } from '@plusone/dom-utils'
+import { downloadFile } from '@shared/dom-utils'
 
 type UseFileDownloadProps = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

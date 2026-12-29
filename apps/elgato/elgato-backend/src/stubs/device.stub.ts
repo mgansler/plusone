@@ -1,4 +1,4 @@
-import { Device } from '@plusone/elgato-persistence'
+import { Device } from '@elgato/persistence'
 
 import { DeviceType } from '../modules/device/enum/device-type'
 

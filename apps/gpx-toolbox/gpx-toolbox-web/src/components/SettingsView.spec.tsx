@@ -2,14 +2,14 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { deleteAllActivities, deleteAllRoutes } from '@plusone/gpx-toolbox-api-client'
+import { deleteAllActivities, deleteAllRoutes } from '@gpx-toolbox/api-client'
 
 import { useAuth } from '../lib/auth-context'
 
 import { SettingsView } from './SettingsView'
 
 vi.mock('../lib/auth-context', () => ({ useAuth: vi.fn() }))
-vi.mock('@plusone/gpx-toolbox-api-client', () => ({
+vi.mock('@gpx-toolbox/api-client', () => ({
   deleteAllActivities: vi.fn(),
   deleteAllRoutes: vi.fn(),
   getListAllActivitiesQueryKey: vi.fn(() => ['activities']),

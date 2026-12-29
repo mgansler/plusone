@@ -1,7 +1,7 @@
 import { useMemo, useCallback, useState } from 'react'
 
-import type { TrackPoint } from '@plusone/gpx-toolbox-utils'
-import { calculateHaversineDistance } from '@plusone/gpx-toolbox-utils'
+import type { TrackPoint } from '@gpx-toolbox/utils'
+import { calculateHaversineDistance } from '@gpx-toolbox/utils'
 
 type ElevationProfileProps = {
   points: Array<TrackPoint>

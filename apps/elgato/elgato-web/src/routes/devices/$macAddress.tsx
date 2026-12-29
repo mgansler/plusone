@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { throttle } from 'lodash'
 import { convert } from 'colvertize'
 
-import { DeviceType, useTransitionToColor, useValidatedDeviceDetails } from '@plusone/elgato-api-client'
+import { DeviceType, useTransitionToColor, useValidatedDeviceDetails } from '@elgato/api-client'
 
 import { UpdatableDisplayName } from '../../app/components/updateable-display-name'
 import { LightColorPicker } from '../../app/components/color-picker'

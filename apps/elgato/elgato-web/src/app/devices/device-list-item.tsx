@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import type { Attributes } from 'react'
 
-import type { DeviceListResponseDto } from '@plusone/elgato-api-client'
+import type { DeviceListResponseDto } from '@elgato/api-client'
 
 import { Route as DeviceDetailsRoute } from '../../routes/devices/$macAddress'
 

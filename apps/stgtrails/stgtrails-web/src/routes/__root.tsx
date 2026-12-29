@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react'
 import { createRootRoute, useMatchRoute, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { useValidatedCountryList, useValidatedTrailAreas } from '@plusone/stgtrails-api-client'
+import { useValidatedCountryList, useValidatedTrailAreas } from '@stgtrails/api-client'
 
 import { TrailArea } from '../app/trail-area'
 import { AnyCountryOrState, useTrailAreaFilter } from '../app/use-trail-area-filter'

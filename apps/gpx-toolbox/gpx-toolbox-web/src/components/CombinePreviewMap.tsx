@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import L from 'leaflet'
 
-import type { TrackPoint } from '@plusone/gpx-toolbox-utils'
+import type { TrackPoint } from '@gpx-toolbox/utils'
 
 import { type ProfileHover } from '../components/CompareElevationProfile'
 import { useCombineState } from '../hooks/useCombineState'

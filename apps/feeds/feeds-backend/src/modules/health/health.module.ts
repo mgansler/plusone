@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common'
 import { TerminusModule } from '@nestjs/terminus'
 
-import { PrismaModule } from '@plusone/feeds-persistence'
+import { PrismaModule } from '@feeds/persistence'
 
 import { HealthController } from './health.controller'
 

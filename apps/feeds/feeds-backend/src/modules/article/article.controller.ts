@@ -15,7 +15,7 @@ import {
 } from '@nestjs/common'
 import { ApiBearerAuth, ApiBody, ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger'
 
-import { Feed } from '@plusone/feeds-persistence'
+import { Feed } from '@feeds/persistence'
 
 import { Pagination, Sort } from '../../app/shared'
 import { JwtAccessTokenGuard } from '../authentication/jwt.strategy'

@@ -1,14 +1,14 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
-import type { CareNeedDto } from '@plusone/trailcare-api-client'
+import type { CareNeedDto } from '@trailcare/api-client'
 import {
   createCareNeed,
   getGetCareNeedsQueryKey,
   updateCareNeed,
   useGetCareNeedCategories,
   useGetCareNeeds,
-} from '@plusone/trailcare-api-client'
+} from '@trailcare/api-client'
 
 import { getCategoryLabel } from '../lib/care-needs'
 

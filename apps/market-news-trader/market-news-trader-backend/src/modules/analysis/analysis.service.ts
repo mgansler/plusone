@@ -2,7 +2,7 @@ import { performance } from 'node:perf_hooks'
 
 import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common'
 
-import { PrismaService } from '@plusone/market-news-trader-persistence'
+import { PrismaService } from '@market-news-trader/persistence'
 
 import { RecommendationsService } from '../recommendations/recommendations.service'
 

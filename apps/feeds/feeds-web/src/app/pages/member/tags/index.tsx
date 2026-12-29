@@ -3,8 +3,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
 
-import { getGetTagsQueryKey, useAddTag, useRemoveTag, useValidatedGetTags } from '@plusone/feeds/api-client'
-import type { AddTagMutationBody, TagResponseDto } from '@plusone/feeds/api-client'
+import { getGetTagsQueryKey, useAddTag, useRemoveTag, useValidatedGetTags } from '@feeds/api-client'
+import type { AddTagMutationBody, TagResponseDto } from '@feeds/api-client'
 
 function AddTag() {
   const { register, handleSubmit, formState } = useForm<AddTagMutationBody>()

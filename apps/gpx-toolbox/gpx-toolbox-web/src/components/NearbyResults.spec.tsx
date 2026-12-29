@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ActivityType, type NearbyRouteResponseDto } from '@plusone/gpx-toolbox-api-client'
+import { ActivityType, type NearbyRouteResponseDto } from '@gpx-toolbox/api-client'
 
 import { compareList } from '../hooks/useCompareList'
 import type { RouteSelection } from '../hooks/useRouteSelection'

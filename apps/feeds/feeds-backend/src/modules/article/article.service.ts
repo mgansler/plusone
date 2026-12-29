@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config'
 import { Item } from 'rss-parser'
 import { websearchToTsquery } from '@prisma/orm-postgres/target/full-text'
 
-import { Article, Feed, PrismaService, User } from '@plusone/feeds-persistence'
+import { Article, Feed, PrismaService, User } from '@feeds/persistence'
 
 import { Config, PAGE_SIZE, RECENTLY_READ_COUNT } from '../../app/config'
 import { Pagination, Sort } from '../../app/shared'

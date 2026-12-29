@@ -1,7 +1,7 @@
 import { ArrowDownward, ArrowUpward, ExpandLess, ExpandMore } from '@mui/icons-material'
 import { Button, Checkbox, FormControlLabel } from '@mui/material'
 
-import { Sort } from '@plusone/feeds/api-client'
+import { Sort } from '@feeds/api-client'
 
 import { useFeedSettingsContext } from '../context/feed-settings'
 

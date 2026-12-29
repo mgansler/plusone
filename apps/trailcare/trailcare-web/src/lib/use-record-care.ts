@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 
-import type { CreateCareEntryDto } from '@plusone/trailcare-api-client'
-import { CareType, useCreateCareEntry } from '@plusone/trailcare-api-client'
+import type { CreateCareEntryDto } from '@trailcare/api-client'
+import { CareType, useCreateCareEntry } from '@trailcare/api-client'
 
 import { useUndo } from '../components/undo-toast'
 

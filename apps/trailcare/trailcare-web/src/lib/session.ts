@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 
-import { getGetSessionQueryKey, logout, Role, useGetSession } from '@plusone/trailcare-api-client'
+import { getGetSessionQueryKey, logout, Role, useGetSession } from '@trailcare/api-client'
 
 export function useSession() {
   const { data, isLoading, isError, refetch } = useGetSession({ query: { staleTime: 5 * 60_000 } })

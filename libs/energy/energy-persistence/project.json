@@ -3,7 +3,7 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/energy/energy-persistence/src",
   "projectType": "library",
-  "tags": [],
+  "tags": ["runtime:node"],
   "// targets": "to see all targets run: nx show project energy-persistence --web",
   "implicitDependencies": ["plugins-nx-prisma"],
   "targets": {

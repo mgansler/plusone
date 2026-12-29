@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { ActivityType } from '@plusone/gpx-toolbox-api-client'
+import { ActivityType } from '@gpx-toolbox/api-client'
 
 import type { RouteFilterValues } from './RouteFilters'
 import { RouteFilters } from './RouteFilters'

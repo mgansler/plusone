@@ -1,6 +1,6 @@
 import { Injectable, OnModuleInit } from '@nestjs/common'
 
-import { TrailArea } from '@plusone/stgtrails-persistence'
+import { TrailArea } from '@stgtrails/persistence'
 
 import { SunriseSunsetService } from './sunrise-sunset.service'
 import { WeatherService } from './weather.service'

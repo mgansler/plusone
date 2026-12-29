@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 
-import { calculateTotalDistance, type TrackPoint } from '@plusone/gpx-toolbox-utils'
+import { calculateTotalDistance, type TrackPoint } from '@gpx-toolbox/utils'
 
 /**
  * Holds the selected segment (in km) for a track. Resets to the full track whenever `points` changes.

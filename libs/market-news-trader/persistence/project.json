@@ -3,7 +3,7 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/market-news-trader/persistence/src",
   "projectType": "library",
-  "tags": [],
+  "tags": ["runtime:node"],
   "implicitDependencies": ["plugins-nx-prisma"],
   "targets": {
     "prisma-validate": {

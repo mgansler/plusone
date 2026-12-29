@@ -3,7 +3,7 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/gpx-toolbox/gpx-toolbox-backend/src",
   "projectType": "application",
-  "tags": [],
+  "tags": ["runtime:node"],
   "implicitDependencies": ["gpx-toolbox-web", "prisma-tools"],
   "targets": {
     "build": {

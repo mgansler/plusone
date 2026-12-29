@@ -1,8 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 
-import type { UserResponseDto } from '@plusone/feeds/api-client'
-import { getGetUsersQueryKey, useDeleteUser, useValidatedGetUsers } from '@plusone/feeds/api-client'
+import type { UserResponseDto } from '@feeds/api-client'
+import { getGetUsersQueryKey, useDeleteUser, useValidatedGetUsers } from '@feeds/api-client'
 
 type UserProps = {
   user: UserResponseDto

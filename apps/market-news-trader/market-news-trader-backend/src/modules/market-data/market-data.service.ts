@@ -2,7 +2,7 @@ import { BadRequestException, Inject, Injectable, Logger, ServiceUnavailableExce
 import { ConfigService } from '@nestjs/config'
 import { z } from 'zod'
 
-import { PrismaService } from '@plusone/market-news-trader-persistence'
+import { PrismaService } from '@market-news-trader/persistence'
 
 import { FinnhubQuoteSchema } from './finnhub-quote.schema'
 import { FinnhubRateLimitError, FinnhubRequestLimiter } from './finnhub-request-limiter'

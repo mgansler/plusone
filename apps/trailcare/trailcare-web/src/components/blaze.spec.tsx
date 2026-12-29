@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 
-import { SweepStatus } from '@plusone/trailcare-api-client'
+import { SweepStatus } from '@trailcare/api-client'
 
 import { Blaze } from './blaze'
 

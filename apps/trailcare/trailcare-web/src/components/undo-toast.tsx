@@ -2,8 +2,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 
-import type { CareEntryDto, TrailReportDto } from '@plusone/trailcare-api-client'
-import { deleteCareEntry, deleteTrailReport } from '@plusone/trailcare-api-client'
+import type { CareEntryDto, TrailReportDto } from '@trailcare/api-client'
+import { deleteCareEntry, deleteTrailReport } from '@trailcare/api-client'
 
 import { errorMessage } from '../lib/api-error'
 

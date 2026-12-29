@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Meter, MeterReading } from '@plusone/energy-local-store'
+import type { Meter, MeterReading } from '@energy/local-store'
 
 import { getLocalDate, getMeterConsumption, isMonthlyReadingReminderDue } from './energy-format'
 

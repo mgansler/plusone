@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
 
-import { PrismaModule } from '@plusone/gpx-toolbox-persistence'
+import { PrismaModule } from '@gpx-toolbox/persistence'
 
 import { RoutesController } from './routes.controller'
 import { RoutesService } from './routes.service'

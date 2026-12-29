@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import L from 'leaflet'
 
-import { calculateHaversineDistance, type TrackPoint } from '@plusone/gpx-toolbox-utils'
+import { calculateHaversineDistance, type TrackPoint } from '@gpx-toolbox/utils'
 
 import { slicePointsByDistance } from '../utils/track'
 import { mapClickHandler, mapHoverMarker } from '../utils/routeColors'

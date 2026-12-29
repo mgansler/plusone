@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { createMeter, createMeterReading, energyDb } from '@plusone/energy-local-store'
+import { createMeter, createMeterReading, energyDb } from '@energy/local-store'
 
 import App from './app'
 

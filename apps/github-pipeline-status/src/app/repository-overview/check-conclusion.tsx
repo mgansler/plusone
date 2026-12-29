@@ -2,7 +2,7 @@ import { Check, Error, FindReplace } from '@mui/icons-material'
 import { IconButton, Tooltip } from '@mui/material'
 import React from 'react'
 
-import type { CheckConclusionState, CheckSuite } from '@plusone/github-schema'
+import type { CheckConclusionState, CheckSuite } from '@github-pipeline-status/schema'
 
 const CheckConclusionIconMap: Record<CheckConclusionState | 'RUNNING', React.JSX.Element | undefined> = {
   ACTION_REQUIRED: undefined,

@@ -1,6 +1,6 @@
-import { PrismaService } from '@plusone/market-news-trader-persistence'
-import type { PrismaOrmMockOptions } from '@plusone/prisma-orm-testing'
-import { createPrismaOrmMock } from '@plusone/prisma-orm-testing'
+import { PrismaService } from '@market-news-trader/persistence'
+import type { PrismaOrmMockOptions } from '@shared/prisma-orm-testing'
+import { createPrismaOrmMock } from '@shared/prisma-orm-testing'
 
 /** Fields of the market-news-trader schema that identify a single row, so `first()` maps to `findUnique`. */
 const uniqueFields = [

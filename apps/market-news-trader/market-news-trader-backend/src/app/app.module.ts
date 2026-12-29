@@ -6,8 +6,8 @@ import { ConfigModule } from '@nestjs/config'
 import { ScheduleModule } from '@nestjs/schedule'
 import { ServeStaticModule } from '@nestjs/serve-static'
 
-import { RequestLoggerMiddleware } from '@plusone/nestjs-services'
-import { PrismaModule } from '@plusone/market-news-trader-persistence'
+import { RequestLoggerMiddleware } from '@shared/nestjs-services'
+import { PrismaModule } from '@market-news-trader/persistence'
 
 import { ArticlesModule } from '../modules/articles/articles.module'
 import { AnalysisModule } from '../modules/analysis/analysis.module'

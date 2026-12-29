@@ -4,7 +4,7 @@
   "sourceRoot": "apps/energy/energy-backend/src",
   "projectType": "application",
   "implicitDependencies": ["energy-persistence", "energy-web", "prisma-tools"],
-  "tags": [],
+  "tags": ["runtime:node"],
   "targets": {
     "build": {
       "executor": "nx:run-commands",

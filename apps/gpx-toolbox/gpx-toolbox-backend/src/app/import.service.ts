@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common'
 
-import { ActivityType, PrismaService, RouteStatus } from '@plusone/gpx-toolbox-persistence'
+import { ActivityType, PrismaService, RouteStatus } from '@gpx-toolbox/persistence'
 import {
   analyzePoints,
   calculateElevationLoss,
@@ -9,7 +9,7 @@ import {
   expandBoundingBox,
   parseGpx,
   TrackPoint,
-} from '@plusone/gpx-toolbox-utils'
+} from '@gpx-toolbox/utils'
 
 import { parsePolyline } from './polyline.util'
 import { routeFilterColumns } from './route-filter-columns.util'

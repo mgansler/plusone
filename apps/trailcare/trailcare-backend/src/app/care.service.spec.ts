@@ -2,8 +2,8 @@ import { BadRequestException, ForbiddenException, NotFoundException } from '@nes
 import { ConfigService } from '@nestjs/config'
 import { Test } from '@nestjs/testing'
 
-import { CareType, PrismaService } from '@plusone/trailcare-persistence'
-import { createPrismaOrmMock } from '@plusone/prisma-orm-testing'
+import { CareType, PrismaService } from '@trailcare/persistence'
+import { createPrismaOrmMock } from '@shared/prisma-orm-testing'
 
 import { CareService } from './care.service'
 import { UNDO_WINDOW_MS } from './care-entry.mapper'

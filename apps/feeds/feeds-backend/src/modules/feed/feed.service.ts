@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common'
 
-import { Feed, isUniqueConstraintError, PrismaService, User } from '@plusone/feeds-persistence'
+import { Feed, isUniqueConstraintError, PrismaService, User } from '@feeds/persistence'
 
 import { Sort } from '../../app/shared'
 import { ArticleService } from '../article/article.service'

@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 
-import { useDeviceSetPowerState, useToggleDevice, useValidatedDeviceDetails } from '@plusone/elgato-api-client'
+import { useDeviceSetPowerState, useToggleDevice, useValidatedDeviceDetails } from '@elgato/api-client'
 
 import { PowerControl } from '../components/power-control'
 

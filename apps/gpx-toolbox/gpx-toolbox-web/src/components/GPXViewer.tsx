@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import type { TrackPoint } from '@plusone/gpx-toolbox-utils'
+import type { TrackPoint } from '@gpx-toolbox/utils'
 
 import { useSegmentRange } from '../hooks/useSegmentRange'
 

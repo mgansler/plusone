@@ -3,7 +3,7 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { parseGpx, type TrackPoint } from '@plusone/gpx-toolbox-utils'
+import { parseGpx, type TrackPoint } from '@gpx-toolbox/utils'
 import {
   getGetRouteQueryKey,
   getListAllActivitiesQueryKey,
@@ -13,7 +13,7 @@ import {
   useDeleteRoute,
   useDeleteRouteActivity,
   useGetRoute,
-} from '@plusone/gpx-toolbox-api-client'
+} from '@gpx-toolbox/api-client'
 
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { SegmentMap } from '../../components/SegmentMap'

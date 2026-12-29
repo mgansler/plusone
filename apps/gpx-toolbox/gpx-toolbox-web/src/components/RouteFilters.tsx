@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import { ActivityType } from '@plusone/gpx-toolbox-api-client'
+import { ActivityType } from '@gpx-toolbox/api-client'
 
 export type RouteFilterValues = {
   name: string

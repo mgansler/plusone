@@ -3,7 +3,7 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/feeds/feeds-e2e/src",
   "projectType": "application",
-  "tags": [],
+  "tags": ["runtime:browser"],
   "implicitDependencies": ["feeds-web", "feeds-backend"],
   "targets": {
     "e2e": {

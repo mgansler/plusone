@@ -1,14 +1,14 @@
 import type { FormEvent } from 'react'
 import { useState } from 'react'
 
-import type { AccessPasswordDto, AccessPasswordWithSecretDto } from '@plusone/trailcare-api-client'
+import type { AccessPasswordDto, AccessPasswordWithSecretDto } from '@trailcare/api-client'
 import {
   useCreateAccessPassword,
   useDeleteAccessPassword,
   useGetAccessPasswords,
   useRotateAccessPassword,
   useUpdateAccessPassword,
-} from '@plusone/trailcare-api-client'
+} from '@trailcare/api-client'
 
 import { formatDate, relativeDay } from '../lib/format'
 

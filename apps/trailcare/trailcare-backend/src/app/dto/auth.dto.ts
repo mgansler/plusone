@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger'
 import { IsString, MinLength } from 'class-validator'
 
-import { Role } from '@plusone/trailcare-persistence'
+import { Role } from '@trailcare/persistence'
 
 export class LoginDto {
   @ApiProperty()
