@@ -46,6 +46,7 @@ describe('Persistence (SQLite integration)', () => {
   let imports: ImportService
   const httpService = { get: vi.fn() }
 
+  // Migrating the database spawns the Prisma CLI, which is slow on a busy CI runner
   beforeAll(async () => {
     db = await createTestDatabase()
     prisma = db.prisma
@@ -53,7 +54,7 @@ describe('Persistence (SQLite integration)', () => {
     activities = new ActivitiesService(prisma)
     rides = new RidesService(prisma, httpService as unknown as HttpService)
     imports = new ImportService(prisma)
-  })
+  }, 60_000)
 
   afterAll(async () => {
     await db?.close()
