@@ -63,7 +63,13 @@ export default defineConfig({
       strategies: 'injectManifest',
       srcDir: 'src',
       filename: 'sw.ts',
-      includeAssets: ['favicon.ico', 'elgato-icon.svg'],
+      includeAssets: [
+        'favicon.ico',
+        'elgato-icon.svg',
+        'elgato-icon-192.png',
+        'elgato-icon-512.png',
+        'apple-touch-icon.png',
+      ],
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,svg,ico,png,woff2}'],
       },
@@ -76,7 +82,11 @@ export default defineConfig({
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',
-        icons: [{ src: '/elgato-icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }],
+        icons: [
+          { src: '/elgato-icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/elgato-icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/elgato-icon.svg', sizes: 'any', type: 'image/svg+xml' },
+        ],
       },
     }),
     tailwindcss(),
